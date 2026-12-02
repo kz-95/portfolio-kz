@@ -1,0 +1,282 @@
+/* fx-splash.css - the OffTripFX launch splash, ported from the app's own
+   stylesheet (kz-OfflineCurrencyExchange, index.html, "Launch splash") and
+   scoped to .fxs: dark theme only, viewport units turned into container units
+   on a 1200 x 900 design canvas (.fxs-stage) that is scaled to fit the case
+   study's browser mockup. js/fx-splash.js builds it and plays it by scroll.
+   Changes from the app: the finished parts hide with visibility instead of
+   display (display would cancel their animations, and the scroll can play the
+   splash backwards), the baked sky is centred (the canvas is landscape; the
+   app frames its portrait picture for phones), and the app's reduced-motion
+   rules are left out (the portfolio shows the app's screen instead). */
+
+.fxs-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1200px;
+  height: 900px;
+  transform-origin: 0 0;
+  transform: scale(var(--k, 1));
+  container-type: size;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* the app's dark theme tokens */
+.fxs {
+  --white: #ffffff; --black: #000000;
+  --accent: #2bb3a3; --accent-ink: #06201d;
+  --bg: #0e1116; --text: #e8ebf0;
+  --art-launch: #f4f5f7;
+  --logo-a: #14b8a6; --logo-b: #0f5f59;
+  --sp-sky: linear-gradient(180deg, #02040d 0%, #071233 38%, #0d2147 66%, #123552 86%, #17404f 100%);
+  --sp-scrim: rgba(2, 5, 16, .8); --sp-vig: rgba(0, 0, 0, .6); --sp-soft: #d8dee8; --sp-coin-to: #fff;
+  --id-sky: #38a2ef; --id-blue: #789ae9; --id-violet: #ac8be4; --id-pink: #e279ae;
+}
+
+  /* ===== Launch splash =====
+     Picks up where the phone's own launch screen (manifest icon on #f4f5f7) ends: same logo, same spot.
+     Intro: the background blooms into a soft gradient with drifting shapes, the arrows spin, the name rises.
+     Exit: the plane winds up and flies off, the coin grows, FX crouches and hops into the coin, which dips
+     like water (thin rings spread out); the logo turns into the accent colour; then FX becomes a window
+     onto the app and zooms out until the app fills the screen.
+     Slow in and out with anticipation and follow-through. Once per launch (not on reloads), never blocks
+     a tap, a still fade on reduced motion. */
+  .fxs { position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center; background: var(--art-launch);
+    --sp-ease: cubic-bezier(.45, 0, .55, 1);
+    /* (the circle's clip holds its closed start from the first frame, so nothing about the splash changes when the
+       circle starts: a phone redrawing the whole splash as a new layer then showed the app through for a frame) */
+    animation: sp-iris 1000ms linear 3250ms both, sp-out 1ms linear 4250ms forwards; }
+  .fxs .sp-sky { position: absolute; inset: 0; background: var(--sp-sky); }
+  .fxs .sp-bg, .fxs .sp-layer { position: absolute; inset: 0; }
+  /* The plane unzips the launch screen: two panels in its colour meet along the flight line and swing apart behind
+     the plane (the zip pull) as it flies, then open all the way. They only turn, so the graphics chip moves them
+     smoothly even while the app is still starting underneath. */
+  /* Each panel is a plain solid rectangle (no cut-out shape), so the phone's graphics chip fills it without making
+     a picture of it; one edge lies on the flight line through the coin. */
+  .fxs .sp-zip { position: absolute; left: calc(50% - 5.3px - 150cqmax); width: 300cqmax; height: 300cqmax; background: var(--art-launch); will-change: transform; }
+  .fxs .sp-zipa { top: calc(50% + .6px - 300cqmax); height: calc(300cqmax + 3px); transform-origin: 50% calc(100% - 3px); transform: rotate(-45deg); animation: sp-zipa 1185ms linear 615ms both; }
+  .fxs .sp-zipb { top: calc(50% + .6px - 3px); height: calc(300cqmax + 3px); transform-origin: 50% 3px; transform: rotate(-45deg); animation: sp-zipb 1185ms linear 615ms both; }
+  @keyframes sp-zipa {
+    0.0% { transform: translate(0.0px, -0.0px) rotate(-0.00deg) translate(-0.0px, 0.0px) rotate(-45deg); animation-timing-function: linear; }
+    4.9% { transform: translate(2.9px, -2.9px) rotate(1.10deg) translate(-2.9px, 2.9px) rotate(-45deg); animation-timing-function: linear; }
+    9.9% { transform: translate(13.1px, -13.1px) rotate(2.20deg) translate(-13.1px, 13.1px) rotate(-45deg); animation-timing-function: linear; }
+    14.8% { transform: translate(32.0px, -32.0px) rotate(3.30deg) translate(-32.0px, 32.0px) rotate(-45deg); animation-timing-function: linear; }
+    19.7% { transform: translate(60.3px, -60.3px) rotate(4.40deg) translate(-60.3px, 60.3px) rotate(-45deg); animation-timing-function: linear; }
+    24.7% { transform: translate(98.5px, -98.5px) rotate(5.50deg) translate(-98.5px, 98.5px) rotate(-45deg); animation-timing-function: linear; }
+    29.6% { transform: translate(147.1px, -147.1px) rotate(6.60deg) translate(-147.1px, 147.1px) rotate(-45deg); animation-timing-function: linear; }
+    34.6% { transform: translate(206.5px, -206.5px) rotate(7.70deg) translate(-206.5px, 206.5px) rotate(-45deg); animation-timing-function: linear; }
+    39.5% { transform: translate(277.0px, -277.0px) rotate(8.80deg) translate(-277.0px, 277.0px) rotate(-45deg); animation-timing-function: linear; }
+    44.4% { transform: translate(358.9px, -358.9px) rotate(9.90deg) translate(-358.9px, 358.9px) rotate(-45deg); animation-timing-function: linear; }
+    49.4% { transform: translate(452.5px, -452.5px) rotate(11.00deg) translate(-452.5px, 452.5px) rotate(-45deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+    100% { transform: translate(452.5px, -452.5px) rotate(100.00deg) translate(-452.5px, 452.5px) rotate(-45deg); visibility: hidden; } }
+  @keyframes sp-zipb {
+    0.0% { transform: translate(0.0px, -0.0px) rotate(0.00deg) translate(-0.0px, 0.0px) rotate(-45deg); animation-timing-function: linear; }
+    4.9% { transform: translate(2.9px, -2.9px) rotate(-1.10deg) translate(-2.9px, 2.9px) rotate(-45deg); animation-timing-function: linear; }
+    9.9% { transform: translate(13.1px, -13.1px) rotate(-2.20deg) translate(-13.1px, 13.1px) rotate(-45deg); animation-timing-function: linear; }
+    14.8% { transform: translate(32.0px, -32.0px) rotate(-3.30deg) translate(-32.0px, 32.0px) rotate(-45deg); animation-timing-function: linear; }
+    19.7% { transform: translate(60.3px, -60.3px) rotate(-4.40deg) translate(-60.3px, 60.3px) rotate(-45deg); animation-timing-function: linear; }
+    24.7% { transform: translate(98.5px, -98.5px) rotate(-5.50deg) translate(-98.5px, 98.5px) rotate(-45deg); animation-timing-function: linear; }
+    29.6% { transform: translate(147.1px, -147.1px) rotate(-6.60deg) translate(-147.1px, 147.1px) rotate(-45deg); animation-timing-function: linear; }
+    34.6% { transform: translate(206.5px, -206.5px) rotate(-7.70deg) translate(-206.5px, 206.5px) rotate(-45deg); animation-timing-function: linear; }
+    39.5% { transform: translate(277.0px, -277.0px) rotate(-8.80deg) translate(-277.0px, 277.0px) rotate(-45deg); animation-timing-function: linear; }
+    44.4% { transform: translate(358.9px, -358.9px) rotate(-9.90deg) translate(-358.9px, 358.9px) rotate(-45deg); animation-timing-function: linear; }
+    49.4% { transform: translate(452.5px, -452.5px) rotate(-11.00deg) translate(-452.5px, 452.5px) rotate(-45deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+    100% { transform: translate(452.5px, -452.5px) rotate(-100.00deg) translate(-452.5px, 452.5px) rotate(-45deg); visibility: hidden; } }
+
+  /* The sky the plane opens. Day (light theme): soft blue to a warm horizon, a low sun glow, drifting clouds.
+     Night (dark theme): deep blue to a teal horizon, an aurora in the accent colour, twinkling stars and a shooting star. */
+  .fxs {
+    --sp-glow: radial-gradient(60% 34% at 78% 96%, rgba(253, 186, 116, .55), transparent 70%);
+    --sp-stars: 0; }
+  .fxs {
+    --sp-glow: radial-gradient(80% 30% at 50% 100%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 72%);
+    --sp-stars: 1; }
+  
+  .fxs .sp-bg { background: var(--sp-glow); }
+  .fxs .sp-stars { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--sp-stars); }
+  .fxs .sp-stars circle { fill: var(--white); }
+  .fxs .sp-glints { position: absolute; inset: 0; opacity: var(--sp-stars); }
+  .fxs .sp-gl { position: absolute; width: var(--z); height: var(--z); margin: calc(var(--z) / -2) 0 0 calc(var(--z) / -2); will-change: transform, opacity;
+    background: radial-gradient(circle, var(--white) 0 1.4px, rgba(255, 255, 255, .5) 2px, transparent 3.5px), linear-gradient(var(--white), var(--white)) 50% 50% / 100% .6px no-repeat, linear-gradient(var(--white), var(--white)) 50% 50% / .6px 100% no-repeat;
+    filter: drop-shadow(0 0 2px var(--white)); animation: sp-glint 1600ms ease-in-out var(--d) infinite alternate; }
+  .fxs .sp-shoot { position: absolute; left: 8%; top: 12%; width: 110px; height: 2px; border-radius: 2px; opacity: 0; transform: rotate(18deg);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95)); filter: drop-shadow(0 0 4px var(--white)); animation: sp-shoot 900ms cubic-bezier(.3, 0, .6, 1) 1700ms; display: var(--sp-shoot, none); }
+  .fxs { --sp-shoot: block; }
+  
+  @keyframes sp-shoot { 0% { opacity: 0; transform: translate(0, 0) rotate(18deg); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(220px, 72px) rotate(18deg); } }
+  /* Sky art, drawn as vectors and generated noise so it stays sharp on any screen.
+     Night: a Milky Way band of soft glow and fine star dust, aurora curtains in the accent colour, glowing stars.
+     Day: layered clouds with shaded undersides drifting, a sun with a soft flare. */
+  /* vignette: the edges of the sky fall off; a soft scrim sits behind the logo and the name so they read clearly */
+  .fxs .sp-vig { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(60% 34% at 50% 58%, var(--sp-scrim) 0, transparent 100%), radial-gradient(120% 90% at 50% 50%, transparent 50%, var(--sp-vig) 100%); }
+  .fxs .sp-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* the sky art is drawn once into a picture when the splash starts (generated textures are too heavy for a phone
+     to redraw while things move); the picture only drifts a touch */
+  .fxs img.sp-baked { object-fit: cover; object-position: 50% 50%; }
+  .fxs .sp-baked { }
+  /* while the picture is being made, the heavy live drawing is not shown at all */
+  .fxs.sp-wait svg.sp-art { display: none; }
+  .fxs .sp-night { opacity: var(--sp-stars); }
+  .fxs .sp-day { opacity: calc(1 - var(--sp-stars)); }
+  .fxs .sp-aur { opacity: .8; }
+  @keyframes sp-aur { from { transform: translateX(-8px) scaleY(.97); } to { transform: translateX(8px) scaleY(1.02); } }
+  .fxs .sp-au1 { stop-color: color-mix(in srgb, var(--accent) 80%, var(--white)); }
+  .fxs .sp-au2 { stop-color: color-mix(in srgb, var(--accent) 60%, var(--black)); }
+  @keyframes sp-glint { from { opacity: .55; transform: scale(.8); } to { opacity: 1; transform: scale(1.1); } }
+  .fxs .sp-deco { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .fxs .sp-route { fill: none; stroke: var(--accent); stroke-opacity: .28; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 2 9; }
+  .fxs .sp-ring { fill: none; stroke: var(--accent); stroke-opacity: .22; stroke-width: 2; transform-box: fill-box; transform-origin: center; }
+  /* a soft shadow between the logo and the sky: it presses in when FX lands and the coin dips, then springs back */
+  .fxs .sp-shadow { position: absolute; left: calc(50% - 44px); top: calc(50% - 44px); width: 88px; height: 88px; border-radius: 19px;
+    background: rgba(2, 6, 18, .38); filter: blur(6px); opacity: 0; transform: translate(0, 9px);
+    animation: sp-in 700ms var(--sp-ease) 900ms forwards, sp-press 700ms linear 2400ms, sp-fade 300ms var(--sp-ease) 3250ms forwards; }
+  @keyframes sp-press { 0% { transform: translate(0, 9px); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+    18% { transform: translate(0, 2px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+    45% { transform: translate(0, 13px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+    70% { transform: translate(0, 8px); } 100% { transform: translate(0, 9px); } }
+  .fxs .sp-zoom { position: relative; width: 88px; height: 88px; animation: sp-zoom 1000ms linear 3250ms forwards; }
+  .fxs .sp-zoom svg { width: 88px; height: 88px; overflow: visible; display: block; }
+  .fxs .sp-breathe { position: relative; width: 88px; height: 88px; animation: sp-breath 520ms cubic-bezier(.4, 0, .2, 1) both; }
+  .fxs .sp-word { position: absolute; left: 0; right: 0; top: calc(50% + 62px); margin: 0; text-align: center; font: 800 32px/1.1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: -.035em; color: var(--text); }
+  /* Title: each letter springs up in turn (squash, stretch, settle), a swoosh draws under the name and
+     runs off, FX pops with a wind-up. When FX lands in the coin, a wave runs through the letters
+     (follow-through). On the way out the letters hop and drop one after another. */
+  .fxs .sp-wm { position: relative; display: inline-block; }
+  @media (orientation: landscape) and (max-height: 560px) {
+    .fxs .sp-word { left: calc(50% + 70px); right: auto; top: calc(50% - 30px); text-align: left; }
+    .fxs .sp-tag { left: calc(50% + 72px); right: auto; top: calc(50% + 18px); text-align: left; }
+  }
+  .fxs .sp-wm::after { content: ""; position: absolute; left: 2px; right: 34px; bottom: -2px; height: 3px; border-radius: 2px; background: var(--accent);
+    clip-path: inset(0 100% 0 0); animation: sp-swoosh-in 520ms var(--sp-ease) 1800ms forwards, sp-swoosh-out 480ms var(--sp-ease) 2350ms forwards; }
+  .fxs .sp-word i { display: inline-block; font-style: normal; opacity: 0; transform-origin: 50% 100%;
+    animation: sp-letter-in 760ms linear calc(1300ms + var(--i) * 60ms) forwards, sp-wave 520ms var(--sp-ease) calc(2470ms + var(--i) * 45ms), sp-letter-out 460ms var(--sp-ease) calc(3120ms + var(--i) * 35ms) forwards; }
+  .fxs .sp-off { font-weight: 400; color: var(--sp-soft); }
+  .fxs .sp-fxb { display: inline-block; position: relative; overflow: hidden; margin-left: 4px; vertical-align: 14px; font-size: 13px; font-weight: 800; letter-spacing: .06em; line-height: 1; padding: 4px 6px 3px; border-radius: 7px; color: var(--white); background: linear-gradient(135deg, var(--logo-a), var(--logo-b)); box-shadow: 0 4px 10px rgba(15, 95, 89, .35);
+    opacity: 0; animation: sp-badge 820ms linear 1600ms forwards, sp-bump 420ms var(--sp-ease) 2520ms, sp-letter-out 460ms var(--sp-ease) 3400ms forwards; }
+  .fxs .sp-fxb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 78%, var(--white)), color-mix(in srgb, var(--accent) 70%, var(--black))); clip-path: circle(0 at 50% 50%); animation: sp-bfill 550ms var(--sp-ease) 2800ms forwards; }
+  @keyframes sp-bfill { to { clip-path: circle(75% at 50% 50%); } }
+  .fxs .sp-fxt { position: relative; z-index: 1; animation: sp-ink 300ms var(--sp-ease) 2950ms forwards; }
+  .fxs .sp-tag { position: absolute; left: 0; right: 0; top: calc(50% + 116px); margin: 0; text-align: center; font: 600 11px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--sp-soft); opacity: 0; animation: sp-in 700ms var(--sp-ease) 1750ms forwards, sp-leave 500ms var(--sp-ease) 3100ms forwards; }
+  .fxs .sp-larcs { transform-origin: 43.95% 50.66%; will-change: transform, opacity; animation: sp-spin 1300ms var(--sp-ease) 100ms both, sp-fade 400ms var(--sp-ease) 1250ms forwards; }
+  .fxs .sp-lplane { transform-origin: 43.95% 51.05%; will-change: transform; animation: sp-away 900ms linear 300ms both; }
+  .fxs .sp-larcs, .fxs .sp-lplane { position: absolute; inset: 0; width: 88px; height: 88px; overflow: visible; }
+  .fxs .sp-coin { transform-origin: 225px 259px; transform-box: view-box; animation: sp-coin 1700ms linear 1400ms both, sp-coin-ink 360ms var(--sp-ease) 2440ms forwards; }
+  /* in the day theme the coin turns dark as FX lands, so FX (and then the FX window onto the app) stands out as a clear silhouette */
+  .fxs { --sp-fxw: none; }
+  
+  @keyframes sp-coin-ink { to { fill: var(--sp-coin-to); } }
+  .fxs .sp-fx { transform-origin: 373px 128px; transform-box: view-box; animation: sp-hop 900ms linear 1800ms both; }
+  /* day theme: a white FX fades in over the hop's last moment, so FX reads white on the dark coin */
+  .fxs .sp-fxw { opacity: 0; display: var(--sp-fxw, inline); animation: sp-hop-t 900ms linear 1800ms both, sp-in 360ms var(--sp-ease) 2440ms forwards; }
+  .fxs .sp-ripple { fill: none; stroke: color-mix(in srgb, var(--accent) 72%, var(--black)); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 4000 0; vector-effect: non-scaling-stroke; opacity: 0; transform-origin: 0 0; transform-box: view-box; animation: sp-ripple 1500ms cubic-bezier(.08, .55, .25, 1) 2450ms forwards, sp-ring-fade 1500ms linear 2450ms forwards; will-change: transform, opacity; }
+  .fxs .sp-waves { position: absolute; left: 50%; top: 50%; width: 1px; height: 1px; overflow: visible; }
+  .fxs .sp-ripple { --rs: 12.5; }
+  .fxs .sp-ripple + .sp-ripple { --rs: 9.5; stroke-width: 2.1; animation-delay: 2570ms; } .fxs .sp-ripple + .sp-ripple + .sp-ripple { --rs: 7; stroke-width: 1.7; animation-delay: 2690ms; }
+  .fxs .sp-tcc { transform-origin: 256px 256px; transform-box: view-box; transform: scale(0); animation: sp-fill 650ms var(--sp-ease) 2700ms forwards; }
+  @keyframes sp-fill { to { transform: scale(1); } }
+  .fxs .sp-a1 { stop-color: color-mix(in srgb, var(--accent) 78%, var(--white)); }
+  .fxs .sp-a2 { stop-color: color-mix(in srgb, var(--accent) 70%, var(--black)); }
+  /* Firework of the app's icons when FX lands, from behind the logo (never over it or the name). Each one shoots out
+     fast and slows almost to a stop, with its own speed and acceleration, shrinking as it travels (a faster one shrinks
+     faster and ends smaller); random angle, strength, size, colour. Most then blink a few times and are gone;
+     about a third spin like a shuriken, getting smaller as they spin, and die by spinning down to nothing. Every one dies at its own time. */
+  .fxs .sp-pts { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .fxs .sp-pt { position: absolute; left: 0; top: 0; width: var(--z); height: var(--z); margin: calc(var(--z) / -2) 0 0 calc(var(--z) / -2); color: var(--c); opacity: 0;
+    animation: sp-shot var(--t) var(--e) var(--d) forwards, sp-show 60ms linear var(--d) forwards; }
+  .fxs .sp-pt svg { width: 100%; height: 100%; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; 
+    animation: sp-travel var(--t) var(--e) var(--d) both, sp-blink 300ms steps(1, end) var(--die) forwards; }
+  .fxs .sp-pt.sp-spin svg { animation: sp-whirl var(--t) var(--e) var(--d) both, sp-implode 420ms cubic-bezier(.4, 0, .7, .4) var(--die) forwards; }
+  .fxs .sp-pt.sp-star svg { fill: currentColor; stroke: none; }
+  @keyframes sp-shot { from { transform: translate(0, 0); } to { transform: translate(var(--dx), var(--dy)); } }
+  /* Five fireworks, one per launch: burst (above), ring, spiral, double and zip */
+  .fxs .fw-2 .sp-pt { animation: sp-spiral var(--t) var(--e) var(--d) forwards, sp-show 60ms linear var(--d) forwards; }
+  @keyframes sp-spiral { from { transform: rotate(var(--a)) translateX(0); } to { transform: rotate(calc(var(--a) + var(--sw))) translateX(var(--dist)); } }
+  .fxs .fw-4 .sp-pt { animation: sp-shot-half var(--t) var(--e) var(--d) forwards, sp-show 60ms linear var(--d) forwards, sp-zip 380ms cubic-bezier(.55, 0, 1, .45) var(--die) forwards; }
+  .fxs .fw-4 .sp-pt svg { animation: sp-travel var(--t) var(--e) var(--d) both; }
+  @keyframes sp-shot-half { from { transform: translate(0, 0); } to { transform: translate(calc(var(--dx) * .45), calc(var(--dy) * .45)); } }
+  @keyframes sp-zip { from { transform: translate(calc(var(--dx) * .45), calc(var(--dy) * .45)); } to { transform: translate(calc(var(--dx) * 3.4), calc(var(--dy) * 3.4)); opacity: 0; } }
+  @keyframes sp-show { to { opacity: 1; } }
+  @keyframes sp-travel { from { transform: scale(.2); } 10% { transform: none; } to { transform: scale(var(--es)); } }
+  @keyframes sp-blink { 0% { opacity: 0; } 20% { opacity: 1; } 40% { opacity: 0; } 60% { opacity: 1; } 80%, 100% { opacity: 0; } }
+  @keyframes sp-whirl { from { transform: rotate(0) scale(.2); } 12% { transform: rotate(calc(var(--r) * .45)) scale(1); } to { transform: rotate(var(--r)) scale(var(--es)); } }
+  @keyframes sp-implode { from { transform: rotate(var(--r)) scale(var(--es)); } to { transform: rotate(calc(var(--r) + 720deg)) scale(0); } }
+  @keyframes sp-base { to { background: var(--bg); } }
+  @keyframes sp-in { to { opacity: 1; } }
+  @keyframes sp-fade { to { opacity: 0; } }
+  @keyframes sp-ink { to { color: var(--accent-ink); } }
+  @keyframes sp-up { to { opacity: 1; transform: none; } }
+  @keyframes sp-badge { 0% { opacity: 0; transform: scale(0) rotate(-25deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+    40% { opacity: 1; transform: scale(1.3) rotate(10deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+    65% { opacity: 1; transform: scale(.88) rotate(-5deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+    85% { opacity: 1; transform: scale(1.06) rotate(2deg); } 100% { opacity: 1; transform: none; } }
+  @keyframes sp-bump { 0%, 100% { transform: none; } 35% { transform: scale(.85); } 65% { transform: scale(1.18) rotate(-6deg); } }
+  /* a letter: rises squashed, stretches past its place, squashes on the way back, settles */
+  @keyframes sp-letter-in { 0% { opacity: 0; transform: translateY(24px) scale(1.15, .55); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+    45% { opacity: 1; transform: translateY(-9px) scale(.9, 1.16); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+    70% { opacity: 1; transform: translateY(2px) scale(1.06, .93); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+    100% { opacity: 1; transform: none; } }
+  @keyframes sp-wave { 0%, 100% { transform: none; } 35% { transform: translateY(-8px) scale(.96, 1.06); } 70% { transform: translateY(2px) scale(1.03, .97); } }
+  @keyframes sp-letter-out { 0% { opacity: 1; transform: none; } 30% { opacity: 1; transform: translateY(-6px); } 100% { opacity: 0; transform: translateY(22px) scale(.9); } }
+  @keyframes sp-swoosh-in { to { clip-path: inset(0 0 0 0); } }
+  @keyframes sp-swoosh-out { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
+  @keyframes sp-leave { 0% { transform: none; } 30% { transform: translateY(-4px); } 100% { opacity: 0; transform: translateY(20px); } }
+  @keyframes sp-drift1 { from { transform: translate(-30px, 20px) scale(.8); } to { transform: translate(40px, -30px) scale(1.1); } }
+  @keyframes sp-drift2 { from { transform: translate(30px, 30px) scale(.8); } to { transform: translate(-40px, -20px) scale(1.15); } }
+  /* starts at the size and place the phone's own launch screen draws the logo (71 px, centred: Android draws it at a
+     fixed size in phone units, which match the page's px on every Android phone; measured against the launch screen
+     frame by frame on the tile's full colour range), so the handover is seamless, then glides to its own size */
+  @keyframes sp-breath { 0%, 12% { transform: scale(.807); } 100% { transform: none; } }
+  @keyframes sp-spin { 0% { transform: none; } 82% { transform: rotate(375deg); } 100% { transform: rotate(360deg); } }
+  /* plane: winds back (anticipation), then darts off and away */
+  @keyframes sp-away { 0% { transform: none; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+    35% { transform: translate(-4.5px, 4.5px) rotate(-10deg) scale(.9); animation-timing-function: linear; }
+    41.5% { transform: translate(2.9px, -2.9px) rotate(-8deg) scale(0.93); animation-timing-function: linear; }
+    48.0% { transform: translate(13.1px, -13.1px) rotate(-6deg) scale(1.02); animation-timing-function: linear; }
+    54.5% { transform: translate(32.0px, -32.0px) rotate(-5deg) scale(1.19); animation-timing-function: linear; }
+    61.0% { transform: translate(60.3px, -60.3px) rotate(-3deg) scale(1.45); animation-timing-function: linear; }
+    67.5% { transform: translate(98.5px, -98.5px) rotate(-1deg) scale(1.79); animation-timing-function: linear; }
+    74.0% { transform: translate(147.1px, -147.1px) rotate(1deg) scale(2.23); animation-timing-function: linear; }
+    80.5% { transform: translate(206.4px, -206.4px) rotate(3deg) scale(2.77); animation-timing-function: linear; }
+    87.0% { transform: translate(277.1px, -277.1px) rotate(4deg) scale(3.41); animation-timing-function: linear; }
+    93.5% { transform: translate(358.9px, -358.9px) rotate(6deg) scale(4.15); animation-timing-function: linear; }
+    100.0% { transform: translate(452.5px, -452.5px) rotate(8deg) scale(5.00); } }
+  /* coin: grows with an overshoot, then dips when FX lands and wobbles out like water (follow-through) */
+  @keyframes sp-coin { 0% { transform: none; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+    12% { transform: scale(.84); animation-timing-function: cubic-bezier(.5, 0, .3, 1.3); }
+    30% { transform: translate(31px, -3.4px) scale(1.4); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+    38%, 61% { transform: translate(31px, -3.4px) scale(1.3); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+    65% { transform: translate(31px, -3.4px) scale(1.44, 1.14); } 71% { transform: translate(31px, -3.4px) scale(1.2, 1.4); } 78% { transform: translate(31px, -3.4px) scale(1.36, 1.24); } 86% { transform: translate(31px, -3.4px) scale(1.27, 1.33); }
+    100% { transform: translate(31px, -3.4px) scale(1.3); } }
+  /* FX: crouches (anticipation), stretches up and over, squashes on landing, rebounds and settles */
+  @keyframes sp-hop { 0% { transform: none; stroke: var(--white); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+    16% { transform: translate(0, 8px) scale(1.18, .78); stroke: var(--white); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+    50% { transform: translate(-70px, -120px) scale(1.35, 1.75) rotate(-14deg); stroke: var(--white); animation-timing-function: cubic-bezier(.6, 0, .8, .5); }
+    60% { stroke: color-mix(in srgb, var(--accent) 72%, var(--black)); }
+    72% { transform: translate(-117px, 133px) scale(2.2, 1.35); stroke: color-mix(in srgb, var(--accent) 72%, var(--black)); animation-timing-function: cubic-bezier(.3, .6, .4, 1); }
+    84% { transform: translate(-117px, 125px) scale(1.62, 2.02); stroke: color-mix(in srgb, var(--accent) 72%, var(--black)); }
+    93% { transform: translate(-117px, 129px) scale(1.88, 1.74); stroke: color-mix(in srgb, var(--accent) 72%, var(--black)); }
+    100% { transform: translate(-117px, 128px) scale(1.8); stroke: color-mix(in srgb, var(--accent) 72%, var(--black)); } }
+  @keyframes sp-hop-t { 0% { transform: none; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+    16% { transform: translate(0, 8px) scale(1.18, .78); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+    50% { transform: translate(-70px, -120px) scale(1.35, 1.75) rotate(-14deg); animation-timing-function: cubic-bezier(.6, 0, .8, .5); }
+    72% { transform: translate(-117px, 133px) scale(2.2, 1.35); animation-timing-function: cubic-bezier(.3, .6, .4, 1); }
+    84% { transform: translate(-117px, 125px) scale(1.62, 2.02); }
+    93% { transform: translate(-117px, 129px) scale(1.88, 1.74); }
+    100% { transform: translate(-117px, 128px) scale(1.8); } }
+  @keyframes sp-ripple { 0% { transform: scale(1.2); stroke-dasharray: 4000 0; } 30% { stroke-dasharray: 14 2; } 60% { stroke-dasharray: 3 7; } 100% { transform: scale(var(--rs)); stroke-dasharray: 0 11; visibility: hidden; } }
+  /* the rings fade evenly: full, 80% at halfway, then to nothing */
+  @keyframes sp-ring-fade { 0% { opacity: 1; } 50% { opacity: .8; } 100% { opacity: 0; } }
+  /* exit: the logo pulls back a little (anticipation), then zooms in through the FX window; the window grows with it */
+  @keyframes sp-zoom { 0% { transform: none; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+    35% { transform: scale(.8); animation-timing-function: cubic-bezier(.55, 0, .75, .15); }
+    75% { transform: scale(3.2); animation-timing-function: cubic-bezier(.3, .4, .6, 1); }
+    100% { transform: scale(7); } }
+  /* the logo zooms in and a circle opens from its middle to the corners; the splash box is 132cqw x 132cqh, its middle at 66cqw 66cqh. The splash itself never scales: a
+     phone renders a scaled layer at its largest size, which ran out of graphics memory */
+  /* while the circle opens, everything that is finished or out of sight is taken away, so each frame the phone only
+     re-cuts the sky and the logo (the circle cannot be moved by the graphics chip alone) */
+  .fxs.sp-iris .sp-pts, .fxs.sp-iris .sp-waves, .fxs.sp-iris .sp-stars, .fxs.sp-iris .sp-glints, .fxs.sp-iris .sp-shoot,
+  .fxs.sp-iris .sp-word, .fxs.sp-iris .sp-tag, .fxs.sp-iris .sp-shadow, .fxs.sp-iris .sp-zip, .fxs.sp-iris .sp-deco,
+  .fxs.sp-iris .sp-larcs, .fxs.sp-iris .sp-lplane { visibility: hidden; }
+  @keyframes sp-out { to { opacity: 0; visibility: hidden; } }

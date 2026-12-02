@@ -147,8 +147,10 @@
       "url": "https://kzfx.zen95-kz.workers.dev/"
     },
     "mockupUrl": "kzfx.zen95-kz.workers.dev",
-    "mockupVideo": "vid/offtripfx-scrub.mp4",
-    "mockupBrowser": "img/offtripfx-splash-poster.webp",
+    "mockupSplash": {
+      "sky": "img/offtripfx-sky.webp"
+    },
+    "mockupBrowser": "img/offtripfx-app.webp",
     "mockupPhones": [
       "img/offtripfx-phone-convert.webp",
       "img/offtripfx-phone-trip.webp",

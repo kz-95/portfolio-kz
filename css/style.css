@@ -2843,19 +2843,8 @@ iframe.svc-preview__el {
 
 .mhs-browser__media {
   position: relative;
+  overflow: hidden;
   background: #0b1018;
-}
-.mhs-browser__video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.4s var(--ease-out);
-}
-.mhs-browser__media.has-video .mhs-browser__video {
-  opacity: 1;
 }
 .mhs-phone__stack {
   position: absolute;

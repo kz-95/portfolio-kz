@@ -11,6 +11,8 @@
    already loaded, and has a still version under reduced motion. */
 (function () {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* this script's cache-busting query, reused for the stylesheets it loads */
+  const VER = (document.currentScript && new URL(document.currentScript.src).search) || '';
   const hasST = () => typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
 
   /* run fn once el comes within `margin` of the screen */
@@ -140,7 +142,6 @@
     const stage = document.querySelector('.case__stage');
     if (!stage) return;
     const media = stage.querySelector('.mhs-browser__media');
-    const video = stage.querySelector('.mhs-browser__video');
     const phones = [...stage.querySelectorAll('.mhs-phone__img')];
 
     if (phones.length > 1 && hasST() && !reduced) {
@@ -153,31 +154,36 @@
       });
     }
 
-    if (!video || !video.dataset.src || reduced || !hasST()) return;
+    /* the app's own launch splash over its screen, played by scroll; under
+       reduced motion (or without the player) the screen alone shows */
+    const sky = media && media.dataset.splashSky;
+    if (!sky || reduced || !hasST() || !window.FxSplash) return;
     whenNear(stage, () => {
-      video.src = video.dataset.src;
-      video.preload = 'auto';
-      video.load();
-      let target = 0, raf = 0;
-      const seek = () => {
-        raf = 0;
-        if (video.readyState >= 1 && Math.abs(video.currentTime - target) > 0.01) video.currentTime = target;
-      };
-      /* the video sits over the poster at the same size, so nothing moves */
-      video.addEventListener('loadeddata', () => media.classList.add('has-video'), { once: true });
-      const scrub = (vars) => ScrollTrigger.create({
-        ...vars, scrub: true,
-        onUpdate(self) {
-          if (!video.duration) return;
-          target = self.progress * (video.duration - 0.05);
-          if (!raf) raf = requestAnimationFrame(seek);
-        },
-      });
-      /* desktop: the stage is sticky, so the splash plays across the copy
-         beside it; narrow: the stage sits below the copy and plays as it passes */
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 1025px)', () => { scrub({ trigger: '.case__body', start: 'top 70%', end: 'bottom 85%' }); });
-      mm.add('(max-width: 1024px)', () => { scrub({ trigger: stage, start: 'top 80%', end: 'bottom 35%' }); });
+      window.FxSplash.mount(media, { sky, css: 'css/fx-splash.css' + VER }).then((splash) => {
+        let target = 0, shown = -1, raf = 0;
+        const paint = () => {
+          raf = 0;
+          if (Math.abs(target - shown) > 0.5) { splash.set(target); shown = target; }
+        };
+        /* a short hold on the launch screen and on the app at either end */
+        const play = (p) => {
+          target = Math.max(0, Math.min(1, (p - 0.04) / 0.9)) * splash.duration;
+          if (!raf) raf = requestAnimationFrame(paint);
+        };
+        const scrub = (vars) => {
+          const proxy = { p: 0 };
+          const tween = gsap.to(proxy, { p: 1, ease: 'none', duration: 1, paused: true, onUpdate: () => play(proxy.p) });
+          const st = ScrollTrigger.create({ ...vars, animation: tween, scrub: 0.5 });
+          tween.progress(st.progress);
+          play(st.progress);
+        };
+        /* desktop: the stage is sticky, so the splash plays across the copy
+           beside it; narrow: the stage sits below the copy and plays as it passes */
+        const mm = gsap.matchMedia();
+        /* (it starts with the logo already on screen, so the unzip is seen) */
+        mm.add('(min-width: 1025px)', () => { scrub({ trigger: '.case__body', start: 'top 40%', end: 'bottom 92%' }); });
+        mm.add('(max-width: 1024px)', () => { scrub({ trigger: stage, start: 'top 70%', end: 'bottom 30%' }); });
+      }).catch(() => { /* the app's screen stays */ });
     }, '800px 0px');
   }
 

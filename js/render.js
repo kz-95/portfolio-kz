@@ -252,7 +252,8 @@ function renderCaseStudy(cs) {
   const stage = caseEl.querySelector(S.caseStage);
   if (stage) stage.dataset.workId = cs.id || '';
 
-  /* browser mockup: a still, and a video that case-studies.js scrubs with scroll */
+  /* browser mockup: the app's screen, with the app's launch splash over it,
+     which case-studies.js plays by scroll (js/fx-splash.js) */
   const url = caseEl.querySelector('.mhs-browser__url');
   if (url) url.textContent = cs.mockupUrl || '';
   const browserImg = caseEl.querySelector('.mhs-browser__img');
@@ -260,8 +261,8 @@ function renderCaseStudy(cs) {
     browserImg.src = cs.mockupBrowser;
     browserImg.alt = `${cs.titleLine1 || ''}${cs.titleLine2 || ''} screenshot`;
   }
-  const browserVid = caseEl.querySelector('.mhs-browser__video');
-  if (browserVid && cs.mockupVideo) browserVid.dataset.src = cs.mockupVideo;
+  const media = caseEl.querySelector('.mhs-browser__media');
+  if (media && cs.mockupSplash && cs.mockupSplash.sky) media.dataset.splashSky = cs.mockupSplash.sky;
 
   /* phone mockup: a stack of screens that change as the section scrolls */
   const stack = caseEl.querySelector('.mhs-phone__stack');
