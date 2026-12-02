@@ -1,5 +1,5 @@
 /* main.js - GSAP, Lenis, cursor, preloader, hero arch shader, ZEN field loader */
-import { createContext, createProgram, createQuad, fitCanvas, sizeWatcher, themeColors, toLinear, visibleLoop, QUAD_VS } from './gl.js?v=25';
+import { createContext, createProgram, createQuad, fitCanvas, sizeWatcher, themeColors, toLinear, visibleLoop, QUAD_VS } from './gl.js?v=26';
 
 if (window.__domReady) initAll();
 else document.addEventListener('dom:ready', initAll, { once: true });
@@ -366,9 +366,7 @@ async function initArch(prefersReduced, isTouch) {
   const gl = createContext(canvas);
   if (!gl) return;
 
-  let prog;
-  try {
-    prog = createProgram(gl, QUAD_VS, /* glsl */ `
+  const ARCH_FS = /* glsl */ `
       #ifdef GL_FRAGMENT_PRECISION_HIGH
       precision highp float;
       #else
@@ -450,12 +448,34 @@ async function initArch(prefersReduced, isTouch) {
         col = mix(iridescent, col, ib);
 
         gl_FragColor = vec4(col, 1.0);
-      }`);
+      }`;
+  /* GPU objects; made again if the phone takes the context away and returns it */
+  let prog, quad, lost = false;
+  const initGL = () => {
+    prog = createProgram(gl, QUAD_VS, ARCH_FS);
+    quad = createQuad(gl);
+  };
+  try {
+    initGL();
   } catch (err) {
     console.warn('[arch]', err);
-    return;
+    return; /* the CSS gradient under the canvas stays */
   }
-  const quad = createQuad(gl);
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    lost = true;
+    canvas.classList.remove('is-on');
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    try {
+      initGL();
+      lost = false;
+      canvas.classList.add('is-on');
+    } catch (err) {
+      console.warn('[arch]', err);
+    }
+  });
+
   const archColors = () => {
     const c = themeColors();
     return { accent: toLinear(c.accent), bg: toLinear(c.bg), text: toLinear(c.text) };
@@ -474,6 +494,7 @@ async function initArch(prefersReduced, isTouch) {
 
   const size = sizeWatcher(holder);
   visibleLoop(holder, (t) => {
+    if (lost) return;
     if (size.take()) fitCanvas(gl, canvas, holder, maxDpr);
     mouse.x += (mouse.tx - mouse.x) * 0.04;
     mouse.y += (mouse.ty - mouse.y) * 0.04;
@@ -498,7 +519,7 @@ function initZenField(prefersReduced, isTouch) {
   const io = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     io.disconnect();
-    import('./zen-field.js?v=25')
+    import('./zen-field.js?v=26')
       .then((m) => m.mountZenField(panel, canvas, { prefersReduced, isTouch }))
       .catch((err) => console.warn('[zen-field]', err));
   }, { rootMargin: '600px 0px' });

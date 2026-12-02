@@ -10,7 +10,7 @@
    canvas is transparent. It only runs while visible, drops to 30 fps when
    idle, and draws one still frame under reduced motion. */
 
-import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=25';
+import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=26';
 
 const RAMP = '.:-=+*#%@';          /* edge -> core density */
 const CODE = '01<>/{};=[]';        /* glyphs inside solid areas and in the dust */
@@ -175,7 +175,10 @@ function sampleShape(name, cols, rows, rand) {
   return out;
 }
 
+/* Kept conservative for mobile GPUs: explicit precision, varyings declared with
+   the same precision in both stages, and no inout parameters. */
 const VS = /* glsl */ `
+precision highp float;
 attribute vec4 aS01;
 attribute vec4 aS23;
 attribute vec4 aG;
@@ -192,18 +195,18 @@ uniform vec2 uM0;
 uniform vec2 uM1;
 uniform vec2 uM2;
 uniform float uMStr;
-varying float vGlyph;
-varying float vHeat;
-varying float vAlpha;
+varying mediump float vGlyph;
+varying mediump float vHeat;
+varying mediump float vAlpha;
 
 vec2 pick(vec4 w) { return aS01.xy * w.x + aS01.zw * w.y + aS23.xy * w.z + aS23.zw * w.w; }
 
-float push(inout vec2 px, vec2 m, float w) {
+/* xy: how far the cursor pushes this glyph, z: how much it heats it */
+vec3 push(vec2 px, vec2 m, float w) {
   vec2 d = px - m * uRes;
   float dist = length(d);
   float f = (1.0 - smoothstep(0.0, uRadius, dist)) * w * uMStr;
-  px += d / max(dist, 1.0) * f * uRadius * 0.5;
-  return f;
+  return vec3(d / max(dist, 1.0) * f * uRadius * 0.5, f);
 }
 
 void main() {
@@ -219,10 +222,11 @@ void main() {
   p += vec2(sin(uTime * 0.9 + aR.x * 6.28), cos(uTime * 0.7 + aR.x * 4.7)) * 0.0016;
 
   vec2 px = p * uRes;
-  float heat = burst * 0.9;
-  heat += push(px, uM0, 1.0);
-  heat += push(px, uM1, 0.6);
-  heat += push(px, uM2, 0.35);
+  vec3 k0 = push(px, uM0, 1.0);
+  vec3 k1 = push(px, uM1, 0.6);
+  vec3 k2 = push(px, uM2, 0.35);
+  px += k0.xy + k1.xy + k2.xy;
+  float heat = burst * 0.9 + k0.z + k1.z + k2.z;
 
   gl_Position = vec4(px / uRes * 2.0 - 1.0, 0.0, 1.0);
   gl_Position.y = -gl_Position.y;
@@ -239,9 +243,9 @@ uniform vec2 uGrid;
 uniform vec3 uBase;
 uniform vec3 uHot;
 uniform vec3 uCore;
-varying float vGlyph;
-varying float vHeat;
-varying float vAlpha;
+varying mediump float vGlyph;
+varying mediump float vHeat;
+varying mediump float vAlpha;
 void main() {
   float gi = floor(vGlyph + 0.5);
   vec2 cell = vec2(mod(gi, uGrid.x), floor(gi / uGrid.x));
@@ -258,32 +262,78 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
   const maxParticles = lowEnd ? 1800 : isTouch ? 3200 : 6000;
   const steps = [...panel.querySelectorAll('.zen-steps li')];
   const setStep = (i) => steps.forEach((li, k) => li.classList.toggle('is-on', k === i));
+  const debug = /[?&]debug\b/.test(location.search);
+
+  /* Record how the panel is drawn. With ?debug in the address, the reason also
+     shows under the panel, so a phone without devtools can report it. */
+  const report = (mode, detail = '') => {
+    panel.dataset.zen = detail ? `${mode}:${detail}` : mode;
+    if (!debug) return;
+    let el = panel.parentElement.querySelector('.zen-debug');
+    if (!el) {
+      el = document.createElement('p');
+      el.className = 'zen-debug mono';
+      panel.after(el);
+    }
+    el.textContent = `zen: ${panel.dataset.zen}`.slice(0, 240);
+  };
+
+  /* Any failure lands here. A canvas that already has a WebGL context cannot
+     give out a 2D one, so the fallback always draws on a fresh canvas. */
+  let fellBack = false;
+  const fallback = (reason, err) => {
+    if (fellBack) return;
+    fellBack = true;
+    if (err) console.warn('[zen-field]', reason, err);
+    const fresh = document.createElement('canvas');
+    fresh.className = canvas.className;
+    canvas.replaceWith(fresh);
+    setStep(0);
+    report('fallback', reason + (err ? ` (${String(err.message || err).replace(/\s+/g, ' ').trim()})` : ''));
+    drawFallback(panel, fresh);
+    if (prefersReduced || !('ResizeObserver' in window)) return;
+    let w = panel.clientWidth;
+    new ResizeObserver(() => {
+      if (panel.clientWidth === w) return;
+      w = panel.clientWidth;
+      drawFallback(panel, fresh);
+    }).observe(panel);
+  };
 
   return waitFonts().then(() => {
     const gl = createContext(canvas, { alpha: true });
-    if (!gl) return drawFallback(panel, canvas);
-
-    let prog;
+    if (!gl) return fallback('no-webgl');
     try {
-      prog = createProgram(gl, VS, FS);
+      startWebGL(gl);
     } catch (err) {
-      console.warn('[zen-field]', err);
-      return drawFallback(panel, canvas);
+      fallback('setup-failed', err);
     }
+  });
 
-    /* atlas texture (NPOT is fine with clamp + no mipmaps) */
-    const tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, buildAtlas());
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-
-    const buf = gl.createBuffer();
+  function startWebGL(gl) {
+    let prog, tex, buf, attribs;
     const STRIDE = 20; /* floats per particle: 5 x vec4 */
-    let count = 0, cellCss = 9;
+    let count = 0, cellCss = 9, data = null, lost = false;
+
+    /* GPU objects; rebuilt from the same data after a lost context returns */
+    function initGL() {
+      prog = createProgram(gl, VS, FS);
+      tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, buildAtlas());
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      buf = gl.createBuffer();
+      attribs = ['aS01', 'aS23', 'aG', 'aA', 'aR'].map((n) => prog.attrib(n));
+      if (data) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      }
+    }
+    initGL();
 
     function build() {
       const w = panel.clientWidth, h = panel.clientHeight;
@@ -293,6 +343,8 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       const rand = rng(9157);
       const shapes = SHAPES.map((n) => sampleShape(n, cols, rows, rand));
       const real = Math.max(...shapes.map((s) => s.length));
+      /* nothing sampled means canvas readback is blocked or blanked */
+      if (!real) throw new Error('blank-sampling');
       count = Math.min(maxParticles, Math.round(real * 1.3));
       const arr = new Float32Array(count * STRIDE);
       const dust = () => ({
@@ -309,11 +361,11 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
         arr.set([t[0].a, t[1].a, t[2].a, t[3].a], o + 12);
         arr.set([rand(), rand(), rand(), rand()], o + 16);
       }
+      data = arr;
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
     }
 
-    const attribs = ['aS01', 'aS23', 'aG', 'aA', 'aR'].map((n) => prog.attrib(n));
     function bindAttribs() {
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       attribs.forEach((loc, k) => {
@@ -324,7 +376,7 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
     }
 
     let colors = themeColors();
-    window.addEventListener('themechange', () => { colors = themeColors(); if (prefersReduced) draw(0); });
+    window.addEventListener('themechange', () => { colors = themeColors(); if (prefersReduced) safeDraw(0); });
 
     /* morph state: hold on `cur`, then dissolve to the next shape */
     let cur = 0, next = 0, phaseT = 0, morphing = false, pendingSkip = false;
@@ -335,7 +387,7 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
     const target = [0.5, -1];
     let strength = 0, lastMove = -10, now = 0;
     const toPanel = (e) => {
-      const r = canvas.getBoundingClientRect();
+      const r = panel.getBoundingClientRect();
       return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
     };
     const onMove = (e) => {
@@ -384,17 +436,45 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       gl.drawArrays(gl.POINTS, 0, count);
     }
 
+    /* a draw that fails (blocked readback, driver error) hands over to the fallback */
+    let loop = null;
+    function safeDraw(t) {
+      if (fellBack || lost) return;
+      try {
+        draw(t);
+      } catch (err) {
+        loop?.stop();
+        fallback(err.message === 'blank-sampling' ? 'blank-sampling' : 'draw-failed', err.message === 'blank-sampling' ? null : err);
+      }
+    }
+
+    /* phones can take the GPU back (memory pressure, tab in the background);
+       ask for the context back and rebuild from the data already made */
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; report('webgl', 'context-lost'); });
+    canvas.addEventListener('webglcontextrestored', () => {
+      try {
+        initGL();
+        lost = false;
+        report('webgl');
+        if (prefersReduced) safeDraw(0);
+      } catch (err) {
+        loop?.stop();
+        fallback('restore-failed', err);
+      }
+    });
+
     /* the still frame (reduced motion) redraws itself when the panel resizes */
-    if (prefersReduced && 'ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(() => draw(0))).observe(panel);
+    if (prefersReduced && 'ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(() => safeDraw(0))).observe(panel);
 
     setStep(0);
+    report('webgl');
     if (prefersReduced) {
-      draw(0);
-      panel.classList.add('is-live');
+      safeDraw(0);
+      if (!fellBack) panel.classList.add('is-live');
       return;
     }
 
-    const loop = visibleLoop(panel, (t, dt) => {
+    loop = visibleLoop(panel, (t, dt) => {
       now = t;
       phaseT += dt;
       if (!morphing && (phaseT > HOLD || pendingSkip)) {
@@ -413,10 +493,10 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
         p[1] += (src[1] - p[1]) * k[i];
       });
       loop.setFps(morphing || strength > 0.02 ? 60 : 30);
-      draw(t);
+      safeDraw(t);
     });
     panel.classList.add('is-live');
-  });
+  }
 }
 
 /* The panel is dark in both themes, so glyphs take whichever token is lighter. */
@@ -425,26 +505,48 @@ function glyphBase(c) {
   return lum(c.bg) > lum(c.text) ? c.bg : c.text;
 }
 
-/* No WebGL: draw the ZEN shape once with canvas 2D. */
+/* No WebGL: draw ZEN once with canvas 2D. Glyphs on the lattice when canvas
+   readback works; otherwise the word itself over a field of dust glyphs, which
+   needs no readback at all. */
 function drawFallback(panel, canvas) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = panel.clientWidth, h = panel.clientHeight;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
+  if (!w || !h) return;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
   const cell = Math.max(7, Math.min(11, Math.round(w / 46)));
   const cols = Math.round(w / cell), rows = Math.round(h / cell);
-  const pts = sampleShape('ZEN', cols, rows, rng(9157));
-  const c = themeColors();
-  ctx.scale(dpr, dpr);
-  ctx.font = `700 ${cell * 1.05}px "Space Mono", ui-monospace, monospace`;
+  const rand = rng(9157);
+  let pts = [];
+  try { pts = sampleShape('ZEN', cols, rows, rand); } catch (_) { pts = []; }
+  const rgb = `rgb(${glyphBase(themeColors()).map((v) => Math.round(v * 255)).join(',')})`;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = rgb;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  pts.forEach((p) => {
-    ctx.globalAlpha = p.a;
-    ctx.fillStyle = `rgb(${glyphBase(c).map((v) => Math.round(v * 255)).join(',')})`;
-    ctx.fillText(ATLAS_CHARS[p.g], p.x * w, p.y * h);
-  });
+  ctx.font = `700 ${cell * 1.05}px "Space Mono", ui-monospace, monospace`;
+  /* dust */
+  for (let i = 0; i < Math.round(cols * rows * 0.12); i++) {
+    ctx.globalAlpha = 0.06 + rand() * 0.1;
+    ctx.fillText(CODE[Math.floor(rand() * CODE.length)], (Math.floor(rand() * cols) + 0.5) * cell, (Math.floor(rand() * rows) + 0.5) * cell);
+  }
+  if (pts.length) {
+    pts.forEach((p) => {
+      ctx.globalAlpha = p.a;
+      ctx.fillText(ATLAS_CHARS[p.g], p.x * w, p.y * h);
+    });
+  } else {
+    ctx.globalAlpha = 0.92;
+    let size = h * 0.5;
+    ctx.font = `640 ${size}px "Fraunces", Georgia, serif`;
+    size *= Math.min(1, (w * 0.84) / ctx.measureText('ZEN').width);
+    ctx.font = `640 ${size}px "Fraunces", Georgia, serif`;
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('ZEN', w / 2, h * 0.46 + size * 0.34);
+  }
+  ctx.globalAlpha = 1;
   panel.classList.add('is-live');
 }

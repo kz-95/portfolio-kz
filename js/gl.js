@@ -133,7 +133,7 @@ export function sizeWatcher(el) {
 /* Animation loop that only runs while `el` is on screen and the tab is visible.
    frame(timeSeconds, dtSeconds) is called once per drawn frame; fps caps the rate. */
 export function visibleLoop(el, frame, { fps = 60 } = {}) {
-  let raf = 0, onScreen = false, last = 0, elapsed = 0, prev = 0;
+  let raf = 0, onScreen = false, last = 0, elapsed = 0, prev = 0, stopped = false;
   const tick = (now) => {
     raf = requestAnimationFrame(tick);
     if (now - last < 1000 / fps - 2) return;
@@ -144,7 +144,7 @@ export function visibleLoop(el, frame, { fps = 60 } = {}) {
     frame(elapsed, dt);
   };
   const sync = () => {
-    const run = onScreen && document.visibilityState === 'visible';
+    const run = !stopped && onScreen && document.visibilityState === 'visible';
     if (run && !raf) { prev = 0; raf = requestAnimationFrame(tick); }
     if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
   };
@@ -152,6 +152,7 @@ export function visibleLoop(el, frame, { fps = 60 } = {}) {
   document.addEventListener('visibilitychange', sync);
   return {
     setFps(n) { fps = n; },
+    stop() { stopped = true; sync(); },
     get running() { return !!raf; },
   };
 }

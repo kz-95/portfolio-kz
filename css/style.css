@@ -1398,6 +1398,14 @@ body.dark .mhs-browser {
 .zen-steps li.is-on {
   color: var(--accent-lite);
 }
+/* only with ?debug in the address: how the ZEN panel ended up drawing */
+.zen-debug {
+  margin-top: 0.35rem;
+  font-size: 0.62rem;
+  color: var(--muted);
+  text-align: center;
+  word-break: break-word;
+}
 .about__now {
   margin-top: 0.35rem;
   text-align: center;
