@@ -10,7 +10,7 @@
    canvas is transparent. It only runs while visible, drops to 30 fps when
    idle, and draws one still frame under reduced motion. */
 
-import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=62';
+import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=63';
 
 const RAMP = '.:-=+*#%@';          /* edge -> core density */
 const CODE = '01<>/{};=[]';        /* glyphs inside solid areas and in the dust */
@@ -418,8 +418,16 @@ void main() {
   p += vec2(sin(uTime * 0.9 + aR.x * 6.28), cos(uTime * 0.7 + aR.x * 4.7)) * 0.0016;
 
   vec2 px = p * uRes;
-  /* parallax: nearer glyphs (aR.x) lean further with the pointer or the tilt */
-  px += uTilt * uRes.y * (0.01 + 0.05 * aR.x);
+  /* the whole field tilts as one card toward the pointer (or with the
+     phone's tilt), in perspective about the panel's centre, so every glyph
+     moves together and the shape stays neat */
+  vec2 q = px - 0.5 * uRes;
+  float ay = uTilt.x * 0.22;                     /* turn about the vertical axis */
+  float ax = -uTilt.y * 0.18;                    /* and about the horizontal one */
+  float x1 = q.x * cos(ay), z1 = -q.x * sin(ay);
+  float y2 = q.y * cos(ax) - z1 * sin(ax), z2 = q.y * sin(ax) + z1 * cos(ax);
+  float fl = uRes.y * 1.6;                       /* focal length */
+  px = 0.5 * uRes + vec2(x1, y2) * (fl / (fl - z2)) + uTilt * uRes.y * 0.018;
   /* wake: glyphs near the cursor are swept along with its motion */
   float wake = (1.0 - smoothstep(0.0, uRadius * 1.6, length(px - uM0 * uRes))) * uMStr;
   px += uVel * uRes * wake * (0.035 + 0.03 * aR.y);
