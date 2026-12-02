@@ -72,39 +72,66 @@
     const input = form.querySelector('.fx-try__input');
     const eq = form.querySelector('.fx-try__eq');
     const out = form.querySelector('.fx-try__out');
-    const codes = Object.keys(cfg.rates || {});
-    const decimals = (c) => (c === 'USD' ? 2 : 0);
+    const bases = form.querySelector('.fx-try__bases');
+    const baseLabel = form.querySelector('.fx-try__base');
+    const rates = cfg.rates || {};                       /* MYR per one unit of each */
+    const codes = (cfg.codes || Object.keys(rates)).filter((c) => rates[c] > 0);
+    if (!codes.length) return;
+    let base = codes.includes(cfg.base) ? cfg.base : codes[0];
+    const decimals = (c) => (cfg.decimals && c in cfg.decimals ? cfg.decimals[c] : 2);
     const fmt = (v, c) => v.toLocaleString('en-US', { minimumFractionDigits: decimals(c), maximumFractionDigits: decimals(c) });
-    out.innerHTML = codes.map((c) => `<li><span class="fx-try__sign">${cfg.signs?.[c] || ''}</span><b data-code="${c}">0</b><span class="fx-try__code mono">${c}</span></li>`).join('');
-    const cells = [...out.querySelectorAll('b')];
-    const shown = codes.map(() => 0);
+    let cells = [], shown = {};
+
+    bases.innerHTML = codes.map((c) => `<button type="button" data-code="${c}">${c}</button>`).join('');
+    const chips = [...bases.querySelectorAll('button')];
+
+    /* the four that are not the base, each counting up from where it was */
+    function layout() {
+      const targets = codes.filter((c) => c !== base);
+      out.innerHTML = targets.map((c) => `<li><span class="fx-try__sign">${cfg.signs?.[c] || ''}</span><b data-code="${c}">${fmt(shown[c] || 0, c)}</b><span class="fx-try__code mono">${c}</span></li>`).join('');
+      cells = [...out.querySelectorAll('b')];
+      chips.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.code === base)));
+      if (baseLabel) baseLabel.textContent = base;
+    }
 
     function update(animate) {
       const v = calc(input.value);
       const isSum = /[+\-*/×xX÷()]/.test(input.value.replace(/^-/, ''));
-      eq.textContent = v !== null && isSum ? `= ${fmt(v, 'USD')}` : '';
+      eq.textContent = v !== null && isSum ? `= ${fmt(v, base)}` : '';
       form.classList.toggle('is-bad', v === null && input.value.trim() !== '');
       if (v === null) return;
-      codes.forEach((c, k) => {
-        const target = v / cfg.rates[c];
+      const inMyr = v * rates[base];
+      cells.forEach((cell) => {
+        const c = cell.dataset.code;
+        const target = inMyr / rates[c];
         if (animate && !reduced && typeof gsap !== 'undefined') {
-          const o = { n: shown[k] };
+          const o = { n: shown[c] || 0 };
           gsap.to(o, { n: target, duration: 0.6, ease: 'power3.out', overwrite: true,
-            onUpdate: () => { cells[k].textContent = fmt(o.n, c); }, onComplete: () => { shown[k] = target; } });
+            onUpdate: () => { cell.textContent = fmt(o.n, c); shown[c] = o.n; } });
         } else {
-          cells[k].textContent = fmt(target, c);
-          shown[k] = target;
+          cell.textContent = fmt(target, c);
+          shown[c] = target;
         }
       });
     }
+
+    bases.addEventListener('click', (e) => {
+      const chip = e.target.closest('button[data-code]');
+      if (!chip || chip.dataset.code === base) return;
+      base = chip.dataset.code;
+      layout();
+      update(true);
+    });
     input.addEventListener('input', () => update(true));
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const v = calc(input.value);
       if (v !== null) { input.value = String(+v.toFixed(2)); update(true); }
     });
-    whenNear(form, () => update(true), '0px');
-    update(false);
+    layout();
+    /* the numbers count up the first time the card is seen */
+    if (reduced || typeof gsap === 'undefined') update(false);
+    else whenNear(form, () => update(true), '0px');
   }
 
   /* ── 01 scroll-scrubbed splash + phone screens ───────────── */
@@ -138,14 +165,19 @@
       };
       /* the video sits over the poster at the same size, so nothing moves */
       video.addEventListener('loadeddata', () => media.classList.add('has-video'), { once: true });
-      ScrollTrigger.create({
-        trigger: stage, start: 'top 80%', end: 'bottom 35%', scrub: true,
+      const scrub = (vars) => ScrollTrigger.create({
+        ...vars, scrub: true,
         onUpdate(self) {
           if (!video.duration) return;
           target = self.progress * (video.duration - 0.05);
           if (!raf) raf = requestAnimationFrame(seek);
         },
       });
+      /* desktop: the stage is sticky, so the splash plays across the copy
+         beside it; narrow: the stage sits below the copy and plays as it passes */
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 1025px)', () => { scrub({ trigger: '.case__body', start: 'top 70%', end: 'bottom 85%' }); });
+      mm.add('(max-width: 1024px)', () => { scrub({ trigger: stage, start: 'top 80%', end: 'bottom 35%' }); });
     }, '800px 0px');
   }
 
@@ -199,10 +231,11 @@
       range.value = String(Math.round(v));
       set(v);
     };
-    stage.addEventListener('pointerdown', (e) => { dragging = true; stage.setPointerCapture(e.pointerId); fromPointer(e); });
+    const drag = (on) => { dragging = on; root.classList.toggle('is-dragging', on); };
+    stage.addEventListener('pointerdown', (e) => { drag(true); stage.setPointerCapture(e.pointerId); fromPointer(e); });
     stage.addEventListener('pointermove', (e) => { if (dragging) fromPointer(e); });
-    stage.addEventListener('pointerup', () => { dragging = false; });
-    stage.addEventListener('pointercancel', () => { dragging = false; });
+    stage.addEventListener('pointerup', () => drag(false));
+    stage.addEventListener('pointercancel', () => drag(false));
 
     set(+range.value);
     /* first view: the fix plays itself once, then it is the visitor's */

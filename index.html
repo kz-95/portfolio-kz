@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,340;0,9..144,400;0,9..144,560;0,9..144,640;1,9..144,340;1,9..144,460&family=Archivo:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=38">
+  <link rel="stylesheet" href="css/style.css?v=44">
 </head>
 <body>
 
@@ -129,6 +129,7 @@
               <input id="fx-try-amount" class="fx-try__input" inputmode="decimal" spellcheck="false" value="250">
               <span class="fx-try__eq mono" aria-hidden="true"></span>
             </div>
+            <div class="fx-try__bases" role="group" aria-label="Amount in"><!-- filled by case-studies.js --></div>
             <ul class="fx-try__out" aria-live="polite"><!-- filled by case-studies.js --></ul>
           </form>
           <ul class="case__points"><!-- filled --></ul>
@@ -172,7 +173,8 @@
           <p class="case2__problem reveal-up"><!-- filled --></p>
           <!-- drag-to-fix: the same filter row, wrong and right, with the check's verdict -->
           <div class="fixer reveal-up">
-            <div class="fixer__stage">
+            <div class="fixer__stage" data-cursor="drag">
+              <!-- each tag lives in its pane, so it hides with its side -->
               <div class="fixer__pane fixer__pane--wrong" aria-hidden="true">
                 <div class="mini-table">
                   <div class="mini-table__row mini-table__head"><span>Order</span><span>Status</span><span>Total</span></div>
@@ -180,6 +182,7 @@
                   <div class="mini-table__row"><span>#1042</span><span>Paid</span><span>RM 320</span></div>
                   <div class="mini-table__row"><span>#1041</span><span>Pending</span><span>RM 85</span></div>
                 </div>
+                <span class="fixer__tag fixer__tag--wrong mono">WRONG</span>
               </div>
               <div class="fixer__pane fixer__pane--right" aria-hidden="true">
                 <div class="mini-table">
@@ -188,10 +191,10 @@
                   <div class="mini-table__row"><span>#1042</span><span>Paid</span><span>RM 320</span></div>
                   <div class="mini-table__panel"><span>☑ Paid <em>18</em></span><span>☑ Pending <em>6</em></span><span>☐ Refunded <em>2</em></span></div>
                 </div>
+                <span class="fixer__tag fixer__tag--right mono">RIGHT</span>
               </div>
-              <div class="fixer__handle" aria-hidden="true"><span></span></div>
-              <span class="fixer__tag fixer__tag--wrong mono" aria-hidden="true">WRONG</span>
-              <span class="fixer__tag fixer__tag--right mono" aria-hidden="true">RIGHT</span>
+              <div class="fixer__handle" aria-hidden="true"></div>
+              <div class="fixer__knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></div>
             </div>
             <input class="fixer__range" type="range" min="0" max="100" value="12" aria-label="Drag to fix the filter row">
             <pre class="fixer__term mono" aria-live="polite"></pre>
@@ -294,25 +297,25 @@
   <script src="vendor/lenis.min.js"></script>
 
   <!-- Theme toggle -->
-  <script src="js/theme.js?v=38"></script>
+  <script src="js/theme.js?v=44"></script>
   <!-- Data & render (non-module, runs first) -->
-  <script src="js/data.js?v=38"></script>
-  <script src="js/selectors.js?v=38"></script>
-  <script src="js/render.js?v=38"></script>
+  <script src="js/data.js?v=44"></script>
+  <script src="js/selectors.js?v=44"></script>
+  <script src="js/render.js?v=44"></script>
 
   <!-- Interaction modules -->
-  <script src="js/router.js?v=38"></script>
-  <script src="js/contact-modal.js?v=38"></script>
-  <script src="js/work-detail.js?v=38"></script>
-  <script src="js/work-cards.js?v=38"></script>
-  <script src="js/service-detail.js?v=38"></script>
-  <script src="js/hover-preview.js?v=38"></script>
-  <script src="js/preview-warm.js?v=38"></script>
-  <script src="js/case-studies.js?v=38"></script>
-  <script src="js/hacker-decode.js?v=38"></script>
+  <script src="js/router.js?v=44"></script>
+  <script src="js/contact-modal.js?v=44"></script>
+  <script src="js/work-detail.js?v=44"></script>
+  <script src="js/work-cards.js?v=44"></script>
+  <script src="js/service-detail.js?v=44"></script>
+  <script src="js/hover-preview.js?v=44"></script>
+  <script src="js/preview-warm.js?v=44"></script>
+  <script src="js/case-studies.js?v=44"></script>
+  <script src="js/hacker-decode.js?v=44"></script>
 
   <!-- Main (adapted to dom:ready) -->
-  <script type="module" src="js/main.js?v=38"></script>
+  <script type="module" src="js/main.js?v=44"></script>
 
   <!-- Local-only dev resizer (no-op on deployed site; files are gitignored) -->
   <script>

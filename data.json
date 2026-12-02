@@ -157,17 +157,29 @@
     "converter": {
       "base": "MYR",
       "amount": "250",
+      "codes": [
+        "MYR",
+        "USD",
+        "JPY",
+        "EUR",
+        "RMB"
+      ],
       "rates": {
+        "MYR": 1,
         "USD": 4.2,
-        "KRW": 0.003,
         "JPY": 0.03,
-        "VND": 0.0001597
+        "EUR": 4.9,
+        "RMB": 0.58
       },
       "signs": {
+        "MYR": "RM",
         "USD": "$",
-        "KRW": "₩",
         "JPY": "¥",
-        "VND": "₫"
+        "EUR": "€",
+        "RMB": "¥"
+      },
+      "decimals": {
+        "JPY": 0
       }
     },
     "stats": [
@@ -232,6 +244,7 @@
     "sectionLabel": "(02) - CASE STUDY · AI TOOLING",
     "titleLine1": "kz",
     "titleLine2": "skills",
+    "titleJoin": " ",
     "subtitle": "UI rules for AI coding agents, with checks that measure them.",
     "problem": "AI agents ship the same interface mistakes, confidently, and a screenshot rarely shows them. Each rule here names the mistake, what breaks, and the browser check that fails it.",
     "points": [
@@ -364,6 +377,16 @@
         "url": "https://operativesrevolve.com/",
         "gallery": [
           {
+            "type": "video",
+            "src": "vid/operatives-site-scroll.mp4",
+            "poster": "img/operatives-site-scroll-poster.webp",
+            "full": true,
+            "loop": true,
+            "fit": "contain",
+            "bg": "#100d0b",
+            "caption": "The live site, top to bottom: the pitch and its two calls to action, the features, the Steam demo, news and screenshots."
+          },
+          {
             "src": "img/operatives-site-1.webp",
             "fit": "contain",
             "bg": "#100d0b",
@@ -391,51 +414,6 @@
         "description": "Helped a friend move the official site of OPERATIVES: Revolve, the MDEC-funded roguelike deckbuilder by Enigma Equation, off Google Sites onto a custom static Next.js site for full SEO control: per-page meta, JSON-LD, sitemap, eight languages and press kits, plus a cleaner flow with obvious calls to action.",
         "liveUrl": "https://operativesrevolve.com/",
         "liveLabel": "Visit the site"
-      },
-      {
-        "id": "my-home-servicer",
-        "title": "My Home Servicer",
-        "year": "JUN 2026",
-        "tags": "MARKETPLACE · ANGULAR · EXPRESS",
-        "thumbStyle": "thumb-invoice",
-        "thumbInitials": "MHS",
-        "thumb": "img/thumbs/my-home-servicer.webp",
-        "url": "https://myhomeservicer.pages.dev",
-        "gallery": [
-          {
-            "src": "img/mhs-browser.webp",
-            "caption": "Marketplace landing - homeowners browse and request quotes across 30+ service categories."
-          },
-          {
-            "src": "img/mhs-customer.webp",
-            "caption": "Customer portal with the AI Help Assistant answering booking questions in real time."
-          },
-          {
-            "src": "img/mhs-servicer.webp",
-            "caption": "Servicer dashboard - earnings, active jobs, and payout tracking at a glance."
-          },
-          {
-            "src": "img/mhs-admin.webp",
-            "caption": "Admin console - platform-wide revenue, escrow, and review queues in one view."
-          },
-          {
-            "src": "img/mhs-phone.webp",
-            "caption": "Fully responsive - the entire booking flow scales from desktop to mobile."
-          },
-          {
-            "type": "youtube",
-            "id": "LmWT_AoDC6I",
-            "caption": "Financial Report generator - live walkthrough, part 1."
-          },
-          {
-            "type": "youtube",
-            "id": "d8G5VhHBY4k",
-            "caption": "Financial Report generator - live walkthrough, part 2."
-          }
-        ],
-        "description": "Two-sided marketplace connecting freelance home pros with the tenants who need them. Angular and Express end to end, four gated role layers, escrow-aware REST API, an AI help assistant, and quote-to-payment tracking across six order states.",
-        "liveUrl": "https://myhomeservicer.pages.dev",
-        "liveLabel": "Explore the live product"
       },
       {
         "id": "senang-invoice",
@@ -656,12 +634,6 @@
             "title": "Operatives: Revolve site",
             "url": "https://operativesrevolve.com/",
             "caption": "Moved a game's official site off Google Sites to static Next.js: eight languages, structured data and a clearer flow."
-          },
-          {
-            "src": "img/mhs-customer.webp",
-            "title": "My Home Servicer",
-            "url": "https://myhomeservicer.pages.dev/",
-            "caption": "Two-sided marketplace on Angular + Express, with four gated role layers and escrow-aware booking."
           },
           {
             "src": "img/quickbeak-1.webp",

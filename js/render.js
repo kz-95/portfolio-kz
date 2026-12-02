@@ -197,9 +197,7 @@ function renderCaseStudy(cs) {
   /* title */
   const title = caseEl.querySelector(S.caseTitle);
   if (title) {
-    title.innerHTML = `
-      <span class="line-mask"><span class="line-inner">${esc(cs.titleLine1)}</span></span>
-      <span class="line-mask"><span class="line-inner"><em>${esc(cs.titleLine2)}</em></span></span>`;
+    title.innerHTML = caseTitle(cs);
   }
 
   /* subtitle */
@@ -296,9 +294,7 @@ function renderCaseStudy2(cs) {
   if (label) label.textContent = cs.sectionLabel || '';
   const title = el.querySelector('.case2__title');
   if (title) {
-    title.innerHTML = `
-      <span class="line-mask"><span class="line-inner">${esc(cs.titleLine1 || '')}</span></span>
-      <span class="line-mask"><span class="line-inner"><em>${esc(cs.titleLine2 || '')}</em></span></span>`;
+    title.innerHTML = caseTitle(cs);
   }
   const sub = el.querySelector('.case2__sub');
   if (sub) sub.textContent = cs.subtitle || '';
@@ -309,7 +305,7 @@ function renderCaseStudy2(cs) {
   const links = el.querySelector('.case2__links');
   if (links) {
     links.innerHTML = (cs.links || []).map((l, i) =>
-      `<a class="btn-pill${i === 0 ? ' btn-pill--solid' : ''}" href="${esc(l.url)}" target="_blank" rel="noopener" data-magnetic>${esc(l.label)} <span class="btn-pill__arrow">\u2197</span></a>`
+      `<a class="btn-pill${i === 0 ? ' btn-pill--solid' : ''}" href="${esc(l.url)}" target="_blank" rel="noopener" data-magnetic>${ghIcon(l.url)}${esc(l.label)} <span class="btn-pill__arrow">\u2197</span></a>`
     ).join('');
   }
   const note = el.querySelector('.bench__note');
@@ -350,6 +346,8 @@ function renderWorks(ws, sectionSel) {
   const items = ws.items;
   const grid = section.querySelector(S.worksGrid);
   if (!grid) return;
+  /* the CSS picks the column count from this, so no card sits alone on a row */
+  grid.dataset.cards = String(items.length);
   grid.innerHTML = items.map((w, i) => {
     const maskId = `wc-mask-${esc(w.id)}`;
     const initials = esc(w.thumbInitials);
@@ -615,6 +613,18 @@ function startClock(tz) {
   tick();
   setInterval(tick, 1000);
 }
+
+/* a case study's name on one row: roman, then the italic accent word
+   (titleJoin is what sits between them: nothing for OffTripFX, a space for kz skills) */
+function caseTitle(cs) {
+  return `<span class="line-mask"><span class="line-inner">${esc(cs.titleLine1 || '')}${esc(cs.titleJoin || '')}<em>${esc(cs.titleLine2 || '')}</em></span></span>`;
+}
+
+/* the GitHub mark in front of any link to a github.com repository (css: .ic-gh) */
+function ghIcon(url) {
+  try { return new URL(url).hostname === 'github.com' ? '<span class="ic-gh" aria-hidden="true"></span>' : ''; } catch (_) { return ''; }
+}
+window.ghIcon = ghIcon;
 
 /* helpers */
 function qs(sel) { return document.querySelector(sel); }

@@ -53,7 +53,7 @@ document.addEventListener('dom:ready', function () {
          </div>`;
 
     const linkBtn = (url, label) =>
-      `<a class="work-expanded__live" href="${esc(url)}" target="_blank" rel="noopener">${esc(label)} <span class="work-expanded__live-arrow" aria-hidden="true">\u2192</span></a>`;
+      `<a class="work-expanded__live" href="${esc(url)}" target="_blank" rel="noopener">${window.ghIcon ? window.ghIcon(url) : ''}${esc(label)} <span class="work-expanded__live-arrow" aria-hidden="true">\u2192</span></a>`;
     const links = [
       w.liveUrl ? linkBtn(w.liveUrl, w.liveLabel || 'Visit live site') : '',
       w.repoUrl ? linkBtn(w.repoUrl, 'View on GitHub') : ''

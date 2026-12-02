@@ -1,5 +1,5 @@
 /* main.js - GSAP, Lenis, cursor, preloader, hero arch shader, ZEN field loader */
-import { createContext, createProgram, createQuad, fitCanvas, sizeWatcher, themeColors, toLinear, visibleLoop, QUAD_VS } from './gl.js?v=38';
+import { createContext, createProgram, createQuad, fitCanvas, sizeWatcher, themeColors, toLinear, visibleLoop, QUAD_VS } from './gl.js?v=44';
 
 if (window.__domReady) initAll();
 else document.addEventListener('dom:ready', initAll, { once: true });
@@ -284,19 +284,27 @@ function initAll() {
 
       /* Cursor state follows whatever the pointer is over, worked out on each
          pointerover, so elements made later (overlays and their cards) and
-         labels such as the theme toggle get it too. VIEW for viewable items,
-         LINK for links that open a new tab, CLICK for anything else clickable. */
-      const CLICKABLE = 'a, button, label, summary, [role="button"], .work-card, .work-expanded__other-card';
+         labels such as the theme toggle get it too. A caret over text fields
+         (and the captions that focus them), VIEW or DRAG where data-cursor
+         asks, LINK for links that open a new tab, CLICK for anything else. */
+      const TEXT = 'input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="tel"], input[type="url"], input[type="number"], textarea, [contenteditable="true"]';
+      const CLICKABLE = 'a, button, label, summary, select, [role="button"], input[type="checkbox"], input[type="radio"], .work-card, .work-expanded__other-card';
+      const BIG = { view: 'VIEW', drag: 'DRAG' };
+      const isText = (el) => el.matches(TEXT) || (el.tagName === 'LABEL' && !!el.control && el.control.matches(TEXT));
       let current = null;
       const setState = (el) => {
         if (el === current) return;
         current = el;
-        cursor.classList.remove('is-view', 'is-hover');
+        cursor.classList.remove('is-view', 'is-hover', 'is-text');
         if (label) label.textContent = '';
         if (!el) return;
-        if (el.dataset.cursor === 'view') {
+        if (isText(el)) {
+          cursor.classList.add('is-text');
+          return;
+        }
+        if (BIG[el.dataset.cursor]) {
           cursor.classList.add('is-view');
-          if (label) label.textContent = 'VIEW';
+          if (label) label.textContent = BIG[el.dataset.cursor];
           return;
         }
         cursor.classList.add('is-hover');
@@ -309,7 +317,7 @@ function initAll() {
       };
       document.addEventListener('pointerover', (e) => {
         if (e.pointerType !== 'mouse') return;
-        setState(e.target.closest?.(`[data-cursor], ${CLICKABLE}`) || null);
+        setState(e.target.closest?.(`${TEXT}, [data-cursor], ${CLICKABLE}`) || null);
       }, { passive: true });
       /* an overlay closing under a still pointer removes the hovered element */
       window.addEventListener('pointermove', () => {
@@ -515,7 +523,7 @@ function initZenField(prefersReduced, isTouch) {
   const io = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     io.disconnect();
-    import('./zen-field.js?v=38')
+    import('./zen-field.js?v=44')
       .then((m) => m.mountZenField(panel, canvas, { prefersReduced, isTouch }))
       .catch((err) => console.warn('[zen-field]', err));
   }, { rootMargin: '600px 0px' });
