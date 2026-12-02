@@ -246,7 +246,10 @@ function renderCaseStudy(cs) {
         return `<div class="stat reveal-up"><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`;
       }
       const suffix = s.suffix ? ` data-suffix="${esc(s.suffix)}"` : '';
-      return `<div class="stat reveal-up"><b data-count="${s.value}"${suffix}>0</b><span>${esc(s.label)}</span></div>`;
+      /* the real value, so it reads right without the count-up (reduced
+         motion, no GSAP, screen readers); main.js resets it to 0 to animate */
+      const value = esc(String(s.value));
+      return `<div class="stat reveal-up"><b data-count="${value}"${suffix}>${value}${esc(s.suffix)}</b><span>${esc(s.label)}</span></div>`;
     }).join('');
   }
 
@@ -429,7 +432,9 @@ function renderAbout(a) {
       if (s.value === '\u221e') {
         return `<div class="stat reveal-up"><b>\u221e</b><span>${esc(s.label)}</span></div>`;
       }
-      return `<div class="stat reveal-up"><b data-count="${s.value}">0</b><span>${esc(s.label)}</span></div>`;
+      /* the real value; main.js resets it to 0 only when it animates the count-up */
+      const value = esc(String(s.value));
+      return `<div class="stat reveal-up"><b data-count="${value}">${value}</b><span>${esc(s.label)}</span></div>`;
     }).join('');
   }
 }

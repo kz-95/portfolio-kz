@@ -8,7 +8,7 @@
       "accent": "#2b3ff2",
       "accentDeep": "#1d2bc0",
       "accentLite": "#7c89ff",
-      "muted": "#6b6f78",
+      "muted": "#61656e",
       "line": "rgba(20,22,27,0.14)",
       "linePaper": "rgba(241,241,236,0.16)",
       "geoColor": "#14161b",
@@ -22,11 +22,11 @@
       "accent": "#e8820c",
       "accentDeep": "#ffa64d",
       "accentLite": "#f6a948",
-      "muted": "#7a7872",
+      "muted": "#8b8983",
       "line": "rgba(237,237,236,0.1)",
       "linePaper": "rgba(237,237,236,0.08)",
       "geoColor": "#ffffff",
-      "onAccent": "#ffffff"
+      "onAccent": "#16161a"
     }
   },
   "meta": {

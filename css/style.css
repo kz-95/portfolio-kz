@@ -4,7 +4,9 @@
    ════════════════════════════════════════════════════════════ */
 
 :root {
-  /* palette - bone paper, graphite ink, electric cobalt */
+  /* palette - bone paper, graphite ink, electric cobalt. Mirrors
+     data.json theme.day, which setTheme applies once the data loads; keep
+     the two in sync. --muted holds 4.5:1 on both --paper and --stone. */
   --paper: #f1f1ec;
   --stone: #e3e4dc;
   --ink: #14161b;
@@ -12,9 +14,11 @@
   --accent: #2b3ff2;
   --accent-deep: #1d2bc0;
   --accent-lite: #7c89ff;
-  --muted: #6b6f78;
+  --muted: #61656e;
   --line: rgba(20, 22, 27, 0.14);
   --line-paper: rgba(241, 241, 236, 0.16);
+  --geo-color: #14161b;
+  --on-accent: #f1f1ec;
 
   /* type */
   --font-display: "Fraunces", Georgia, serif;
@@ -159,7 +163,7 @@ body.dark .btn-pill--paper {
 body.dark .btn-pill--paper:hover {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .btn-pill--paper:hover {
   background: var(--accent);
@@ -524,19 +528,23 @@ body.dark .btn-pill--paper:hover {
 }
 
 /* ── dark mode overrides ────────────────────────────────── */
+/* Mirrors data.json theme.night (setTheme injects the same values once the
+   data loads), so the preloader paints in the night palette from the first
+   frame; keep the two in sync. --muted holds 4.5:1 on both --paper and
+   --stone, and --on-accent is dark because white on amber is 2.75:1. */
 body.dark {
-  --paper: #0f1117;
-  --stone: #191b23;
-  --ink: #e8e8ec;
-  --ink-soft: #b0b4c0;
-  --line: rgba(232, 232, 236, 0.1);
-  --line-paper: rgba(232, 232, 236, 0.08);
-  --muted: #6e7380;
-  --accent: #5c7cfc;
-  --accent-deep: #8ea4ff;
-  --accent-lite: #3d5fdb;
+  --paper: #16161a;
+  --stone: #212127;
+  --ink: #ededec;
+  --ink-soft: #b4b4b0;
+  --line: rgba(237, 237, 236, 0.1);
+  --line-paper: rgba(237, 237, 236, 0.08);
+  --muted: #8b8983;
+  --accent: #e8820c;
+  --accent-deep: #ffa64d;
+  --accent-lite: #f6a948;
   --geo-color: #ffffff;
-  --on-accent: #ffffff;
+  --on-accent: #16161a;
 }
 body.dark .about {
   background: var(--stone);
@@ -772,6 +780,19 @@ body.dark .mhs-browser {
     #2b3ff2 100%
   );
   z-index: 0;
+}
+/* the still arch (reduced motion, no WebGL) follows the night shader's
+   rust-to-charcoal instead of staying cobalt */
+body.dark .hero-arch {
+  background: linear-gradient(
+    170deg,
+    #5c2210 0%,
+    #8b2a07 22%,
+    #9c3812 50%,
+    #74280c 70%,
+    #2a1008 86%,
+    #16161a 100%
+  );
 }
 .hero-arch__canvas {
   position: absolute;
@@ -2927,7 +2948,8 @@ iframe.svc-preview__el {
 }
 .fx-try__code {
   font-size: 0.6rem;
-  color: rgba(241, 241, 236, 0.5);
+  /* 0.55 like the label: 0.5 drops under 4.5:1 on the night stone */
+  color: rgba(241, 241, 236, 0.55);
 }
 
 /* ── case study 02: kz-skills ──────────────────────────────── */

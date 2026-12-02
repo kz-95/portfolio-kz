@@ -6,8 +6,8 @@ function showFallback(message) {
     <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem;font-family:system-ui,sans-serif;background:#f1f1ec;color:#14161b;text-align:center;">
       <div>
         <h1 style="font-size:2rem;margin-bottom:1rem;">ZEN</h1>
-        <p style="color:#6b6f78;margin-bottom:0.5rem;">${message}</p>
-        <p style="color:#6b6f78;font-size:0.85rem;">
+        <p style="color:#61656e;margin-bottom:0.5rem;">${message}</p>
+        <p style="color:#61656e;font-size:0.85rem;">
           <a href="mailto:coffeeinveins@gmail.com" style="color:#2b3ff2;">coffeeinveins@gmail.com</a>
         </p>
       </div>
