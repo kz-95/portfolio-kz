@@ -127,6 +127,7 @@
         "tags": "OFFLINE PWA \u00b7 TRAVEL MONEY \u00b7 SPLIT BILLS",
         "thumbStyle": "thumb-fx",
         "thumbInitials": "FX",
+        "thumb": "img/thumbs/offtripfx.webp",
         "url": "https://kzfx.zen95-kz.workers.dev/",
         "gallery": [
           { "src": "img/offtripfx-1.webp", "fit": "contain", "bg": "#0f1117", "caption": "Convert every currency at once, track a trip against its budget, and settle who owes who - all with no internet." },
@@ -143,6 +144,7 @@
         "tags": "GAME WEBSITE \u00b7 NEXT.JS \u00b7 SEO \u00b7 8 LANGUAGES",
         "thumbStyle": "thumb-ops",
         "thumbInitials": "OR",
+        "thumb": "img/thumbs/operatives-site.webp",
         "url": "https://operativesrevolve.com/",
         "gallery": [
           { "src": "img/operatives-site-1.webp", "fit": "contain", "bg": "#100d0b", "caption": "Moved off Google Sites to a custom static Next.js build, with every old link and press email still working." },
@@ -161,6 +163,7 @@
         "tags": "MOBILE APP \u00b7 E-INVOICE SOLUTION \u00b7 SME HELPER",
         "thumbStyle": "thumb-resume",
         "thumbInitials": "SI",
+        "thumb": "img/thumbs/senang-invoice.webp",
         "url": "https://senang-invoice.vercel.app/",
         "gallery": [
           { "src": "img/senang-1.webp", "caption": "Snap a receipt, speak your items, or type them in - MyInvois submission handled for you." },
@@ -177,6 +180,7 @@
         "tags": "OFFLINE TOOL \u00b7 AI \u00b7 BUG TRACKER",
         "thumbStyle": "thumb-invoice",
         "thumbInitials": "QB",
+        "thumb": "img/thumbs/quickbeak.webp",
         "url": "https://quickbeak.com/",
         "gallery": [
           { "src": "img/quickbeak-1.webp", "caption": "Bug board - cycle status with a tap, filter by category, and export to Markdown, JSON, or CSV." },
@@ -194,6 +198,7 @@
         "tags": "INTERACTIVE RESUME \u00b7 WEBGL \u00b7 PORTFOLIO",
         "thumbStyle": "thumb-bug",
         "thumbInitials": "ZR",
+        "thumb": "img/thumbs/zen-resume.webp",
         "url": "https://kze.dpdns.org/",
         "gallery": [
           { "type": "video", "src": "vid/zen-resume-1.mp4", "caption": "Booting WebGL intro into the filterable project gallery - full walkthrough." },
@@ -216,6 +221,7 @@
         "tags": "OPEN SOURCE \u00b7 AI AGENTS \u00b7 UI/UX",
         "thumbStyle": "thumb-skills",
         "thumbInitials": "KS",
+        "thumb": "img/thumbs/kz-skills.webp",
         "url": "https://github.com/kz-95/kz-skills",
         "gallery": [
           { "type": "video", "src": "vid/kzskills-hero.mp4", "full": true, "loop": true, "caption": "Each rule shown wrong, caught by its browser check with the real output, then fixed and clean." },
@@ -236,6 +242,7 @@
         "tags": "CHROME EXTENSION \u00b7 OPEN SOURCE \u00b7 MIT",
         "thumbStyle": "thumb-gif",
         "thumbInitials": "GA",
+        "thumb": "img/thumbs/gif-anywhere.webp",
         "url": "https://chromewebstore.google.com/detail/gif-anywhere/cejidccgkhakbcolkioeglodpgkogadj",
         "gallery": [
           { "type": "video", "src": "vid/gifanywhere-demo.mp4", "full": true, "loop": true, "bg": "#1e1f22", "caption": "Click into any message box, press the GIF button or Alt+G, search, and the GIF lands like a pasted image." },
@@ -253,6 +260,7 @@
         "tags": "DESKTOP APP \u00b7 MULTI-AGENT \u00b7 ELECTRON",
         "thumbStyle": "thumb-harness",
         "thumbInitials": "KH",
+        "thumb": "img/thumbs/kz-harness.webp",
         "url": "https://github.com/kz-95/kz-harness",
         "gallery": [
           { "src": "img/kzharness-1.webp", "fit": "contain", "bg": "#0f1117", "caption": "One Windows app for Claude Code, Codex, DeepSeek, API-key models and local models." },
@@ -274,6 +282,8 @@
     "bio": "Six years across the spectrum. <strong>Indie studios</strong>, <strong>SME team</strong>, <strong>startup</strong>, and <strong>structured MNC</strong>. I build products end to end: Angular and React on the frontend, Node and Express on the backend, REST APIs that scale, and databases that stay out of the way. When I'm not shipping web apps, I'm deep in Unity, Unreal, Shader work, where I honed the precision I bring to every line of code.",
     "portraitCaption": "ZEN - PUCHONG, MY",
     "now": "NOW BUILDING · BUSINESS SYSTEMS, PHASE 1.2",
+    "activity": "https://raw.githubusercontent.com/kz-95/portfolio-kz/data/activity.json",
+    "zenVfx": "OPERATIVES: Revolve · Unity booth, G-Star 2026",
     "resume": "/resume",
     "resumeLabel": "View résumé",
     "stats": [
@@ -326,7 +336,7 @@
         "behavior": "detail",
         "gallery": [
           { "type": "video", "src": "vid/Game-1.mp4", "title": "Operatives: Revolve", "url": "https://store.steampowered.com/app/3004810/OPERATIVES_Revolve/", "caption": "Gameplay and systems reel - real-time 3D, VFX and tooling across shipped titles." },
-          { "src": "img/game-operatives.webp", "title": "Operatives: Revolve", "url": "https://store.steampowered.com/app/3004810/OPERATIVES_Revolve/", "caption": "Enigma Equation, through an MDEC-funded contract with The Only Studio - roguelike deckbuilder, Top 40 finalist at the SEA Game Awards 2025. Technical Artist, Generalist and VFX Artist: VFX, shaders, SFX, tooling, gameplay systems and marketing assets." },
+          { "src": "img/game-operatives.webp", "title": "Operatives: Revolve", "url": "https://store.steampowered.com/app/3004810/OPERATIVES_Revolve/", "caption": "Enigma Equation, through an MDEC-funded contract with The Only Studio - roguelike deckbuilder, Top 40 finalist at the SEA Game Awards 2025 and selected for the Unity booth at G-Star 2026 in Busan. Technical Artist, Generalist and VFX Artist: VFX, shaders, SFX, tooling, gameplay systems and marketing assets." },
           { "src": "img/game-moh.webp", "title": "Medal of Honor: Above and Beyond", "url": "https://store.steampowered.com/app/1402320", "caption": "Respawn, ported at Virtuos - AAA VR action. VR porting, 3D modelling, environment art and optimisation." },
           { "src": "img/game-crossfirex.webp", "title": "CrossfireX", "url": "https://www.remedygames.com/games/crossfire-x", "caption": "Virtuos - 3D Modeller on environmental assets and level art." },
           { "src": "img/game-crossfirehd.webp", "title": "Crossfire HD", "url": "https://cfhd.cf.qq.com/", "caption": "Virtuos - 3D Modeller on high-fidelity environmental assets and textures." },

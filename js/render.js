@@ -283,7 +283,8 @@ function renderWorks(ws, sectionSel) {
        so the frosted material lands on the letters themselves. */
     return `
     <div class="work-card reveal-up" data-work-id="${esc(w.id)}" data-cursor="view">
-      <div class="work-card__thumb ${esc(w.thumbStyle)}"${previewAttr(w, 'data-preview')}>
+      <div class="work-card__thumb ${esc(w.thumbStyle)}${w.thumb ? ' has-still' : ''}"${previewAttr(w, 'data-preview')}>
+        ${w.thumb ? `<img class="work-card__still" src="${esc(w.thumb)}" alt="" loading="lazy" decoding="async">` : ''}
         <div class="work-card__preview" aria-hidden="true"></div>
         <div class="work-card__shade" aria-hidden="true"></div>
         <span class="work-card__initials">

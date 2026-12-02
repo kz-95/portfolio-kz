@@ -1,9 +1,50 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/resume", "destination": "/kzh-resume.html" },
-    { "source": "/work/:id", "destination": "/index.html" },
-    { "source": "/services/:id", "destination": "/index.html" },
-    { "source": "/contact", "destination": "/index.html" }
+    {
+      "source": "/resume",
+      "destination": "/kzh-resume.html"
+    },
+    {
+      "source": "/work/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/services/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/vid/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/vendor/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    }
   ]
 }

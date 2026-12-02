@@ -63,10 +63,14 @@ A data-driven, single-page portfolio with WebGL shaders, smooth scrolling, dark 
 │   ├── theme.js            # Dark/light toggle, remembered in localStorage
 │   ├── gl.js               # Tiny WebGL helpers (context, programs, visible-only loop)
 │   ├── zen-field.js        # About panel: ZEN drawn as code glyphs, lazy-loaded
+│   ├── preview-warm.js     # Fetches hover-preview media while the page is idle
 │   └── main.js             # Entry - GSAP, Lenis, hero arch shader, cursor, preloader
 ├── vendor/                 # Self-hosted gsap, ScrollTrigger, Flip, lenis
-├── img/                    # Mockups and gallery stills (WebP)
+├── img/                    # Mockups and gallery stills (WebP); thumbs/ holds the card stills
 ├── vid/                    # Gallery and hover clips (MP4)
+├── scripts/                # activity.mjs (+ test, config): daily commit activity for the ZEN panel
+├── .github/workflows/      # activity.yml: builds activity.json daily onto the `data` branch
+├── _headers                # Cache headers for Cloudflare Pages (vercel.json carries the same)
 ├── tools/
 │   └── dev-save-server.mjs # Local dev-server for the CSS-override resizer
 └── run.bat                 # Windows one-click launcher
@@ -145,7 +149,8 @@ Key design tokens live in `css/style.css` as custom properties and in `data.json
 ## Features
 
 - **WebGL hero arch** - flow-field fragment shader, mouse-reactive + scroll-parallaxed, falls back to CSS gradient
-- **ZEN field** - the about panel draws ZEN as ASCII code glyphs that dissolve through code, a cube and a spark; the cursor pushes and heats them. One draw call, runs only while visible, 30 fps when idle
+- **ZEN field** - the about panel draws ZEN as ASCII code glyphs and loops ZEN, CODE, ACTIVITIES, SYSTEMS, VFX; the cursor pushes and heats the glyphs. One draw call, runs only while visible, 30 fps when idle, and falls back to canvas 2D when WebGL is unavailable (`?debug` shows which path ran)
+- **Preview warm-up** - on desktop, hover-preview clips download one at a time while the page is idle, so a hover plays at once
 - **Dual theme** - manual toggle, persisted in `localStorage`
 - **Animated preloader** - percentage counter with GSAP-driven curtain reveal
 - **Smooth scroll** - Lenis with directional awareness and nav choreography
@@ -156,6 +161,25 @@ Key design tokens live in `css/style.css` as custom properties and in `data.json
 - **Contact modal** - Formspree-powered, no redirect, inline success/error states
 - **`prefers-reduced-motion`** - disables the hero shader, preloader and scroll reveals; the ZEN field draws one still frame
 - **Dev tooling** - local-only CSS-override resizer with save-server (never shipped; gitignored)
+
+## Activity data
+
+The ZEN panel's CODE, ACTIVITIES and SYSTEMS steps read `activity.json` from the `data` branch.
+`.github/workflows/activity.yml` rebuilds it once a day with `scripts/activity.mjs`, and it never writes to `main`.
+It runs free, because Actions minutes are unlimited on public repositories.
+
+Only repositories listed in `scripts/activity.config.json` appear by name.
+Private repositories and all work-organisation repositories only add to the day counts.
+
+Without extra secrets the workflow counts public `kz-95` repositories only.
+To include private repositories and work, add two read-only fine-grained tokens as repository secrets:
+
+| Secret | Resource owner | Repository access | Permissions |
+|---|---|---|---|
+| `ACTIVITY_TOKEN_KZ` | `kz-95` | All repositories | Contents: read, Metadata: read |
+| `ACTIVITY_TOKEN_PH` | `lol-perfect-home` | All repositories | Contents: read, Metadata: read |
+
+Run the tests with `node --test scripts/activity.test.mjs`.
 
 ## Contact
 

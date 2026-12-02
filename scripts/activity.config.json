@@ -1,0 +1,18 @@
+{
+  "days": 140,
+  "timezoneOffsetHours": 8,
+  "personalOwner": "kz-95",
+  "workOrg": "lol-perfect-home",
+  "work": { "name": "Business systems", "short": "SYSTEMS" },
+  "projects": {
+    "kz-95/kz-OfflineCurrencyExchange": { "name": "OffTripFX", "short": "OFFTRIPFX", "glyph": "FX" },
+    "kz-95/kz-skills": { "name": "kz-skills", "short": "KZ-SKILLS", "glyph": "</>" },
+    "kz-95/GIF-Anywhere": { "name": "GIF Anywhere", "short": "GIF", "glyph": "GIF" },
+    "kz-95/kz-harness": { "name": "Kz-harness", "short": "HARNESS", "glyph": "KH" },
+    "kz-95/quick-beak": { "name": "QuickBeak", "short": "QUICKBEAK", "glyph": "QB" },
+    "kz-95/operativesrevolve": { "name": "Operatives site", "short": "OPERATIVES", "glyph": "OR" },
+    "kz-95/Senang-Invoice": { "name": "Senang Invoice", "short": "SENANG", "glyph": "SI" },
+    "kz-95/MyHomeServicer": { "name": "My Home Servicer", "short": "MHS", "glyph": "MHS" },
+    "kz-95/portfolio-kz": { "name": "This portfolio", "short": "PORTFOLIO", "glyph": "ZK" }
+  }
+}

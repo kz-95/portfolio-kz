@@ -1,0 +1,57 @@
+# Daily commit activity for the ZEN panel on the About section.
+# Writes activity.json to the `data` branch (never main); the site reads it from
+# raw.githubusercontent.com. Free: Actions minutes are unlimited on public repos.
+#
+# Optional secrets (read-only fine-grained tokens; without them only public
+# kz-95 repositories are counted):
+#   ACTIVITY_TOKEN_KZ  owner kz-95, all repositories, Contents + Metadata: read
+#   ACTIVITY_TOKEN_PH  owner lol-perfect-home, all repositories, Contents + Metadata: read
+# Work repositories only add to the day counts; they are never named.
+name: Activity data
+
+on:
+  schedule:
+    - cron: "17 19 * * *" # 03:17 Malaysia time
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: activity-data
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test
+        run: node --test scripts/activity.test.mjs
+
+      - name: Build activity.json
+        env:
+          GH_PUBLIC_TOKEN: ${{ github.token }}
+          GH_PERSONAL_TOKEN: ${{ secrets.ACTIVITY_TOKEN_KZ }}
+          GH_WORK_TOKEN: ${{ secrets.ACTIVITY_TOKEN_PH }}
+        run: |
+          mkdir -p out
+          node scripts/activity.mjs out/activity.json
+
+      - name: Publish to the data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          git init -q -b data
+          git add activity.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Activity data $(date -u +%F)"
+          # one commit kept on this branch; main is never touched
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data

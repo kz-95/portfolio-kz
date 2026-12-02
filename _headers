@@ -1,0 +1,6 @@
+/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/vid/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/vendor/*
+  Cache-Control: public, max-age=604800

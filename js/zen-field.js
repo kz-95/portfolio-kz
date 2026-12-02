@@ -10,7 +10,7 @@
    canvas is transparent. It only runs while visible, drops to 30 fps when
    idle, and draws one still frame under reduced motion. */
 
-import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=28';
+import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=29';
 
 const RAMP = '.:-=+*#%@';          /* edge -> core density */
 const CODE = '01<>/{};=[]';        /* glyphs inside solid areas and in the dust */
@@ -18,9 +18,57 @@ const ATLAS_CHARS = [...new Set((RAMP + CODE).split(''))];
 const ATLAS_COLS = 8;
 const ATLAS_ROWS = Math.ceil(ATLAS_CHARS.length / ATLAS_COLS);
 const ATLAS_CELL = 48;
-const SHAPES = ['ZEN', 'CODE', '3D', 'VFX'];
 const HOLD = 5.2;                   /* seconds a shape rests */
 const MORPH = 1.7;                  /* seconds a dissolve takes */
+
+/* The five-step loop. Without activity data the third step is the cube. */
+const MAX_STEPS = 5;
+function baseSteps(vfxMeta) {
+  return [
+    { id: 'ZEN', label: 'ZEN', meta: '' },
+    { id: 'CODE', label: 'CODE', meta: '' },
+    { id: '3D', label: '3D', meta: '' },
+    { id: 'SYSTEMS', label: 'SYSTEMS', meta: 'Business systems · private' },
+    { id: 'VFX', label: 'VFX', meta: vfxMeta || '' },
+  ];
+}
+
+/* Days between two "YYYY-MM-DD" strings, as plain words */
+function ago(day, today) {
+  const d = Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(day + 'T00:00:00Z')) / 86400e3);
+  if (!(d >= 0)) return '';
+  return d === 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`;
+}
+
+/* Recent work from scripts/activity.mjs (published daily to the data branch)
+   fills in CODE (latest project), ACTIVITIES (the heatmap) and SYSTEMS (work,
+   never named). Returns null to keep the base loop. */
+async function loadActivitySteps(url, vfxMeta) {
+  if (!url) return null;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3000);
+    const res = await fetch(url, { signal: ctrl.signal, cache: 'no-cache' });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const a = await res.json();
+    const valid = a && a.version === 1 && Array.isArray(a.counts) && a.counts.length >= 7 && a.counts.length <= 400
+      && a.counts.every((n) => Number.isFinite(n) && n >= 0) && a.totals && Array.isArray(a.recent);
+    if (!valid || !a.totals.commits) return null;
+    /* "today" in Malaysia time, matching how the days were bucketed */
+    const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+    const clean = (t, n) => String(t || '').slice(0, n);
+    const steps = baseSteps(vfxMeta);
+    const r = a.recent[0];
+    if (r) steps[1].meta = `${clean(r.name, 32)} · ${ago(r.last, today)}`;
+    const weeks = Math.round(a.counts.length / 7);
+    steps[2] = { id: 'HEAT', counts: a.counts, label: 'ACTIVITIES', meta: `${a.totals.commits} commits · last ${weeks} weeks` };
+    if (a.work && a.work.commits) steps[3].meta = `${clean(a.work.name, 32)} · private · ${ago(a.work.last, today)}`;
+    return steps;
+  } catch (_) {
+    return null;
+  }
+}
 
 /* small seeded PRNG so the layout is the same on every visit */
 function rng(seed) {
@@ -61,7 +109,8 @@ function buildAtlas() {
 }
 
 /* Draw one shape into a W x H canvas (white on transparent). */
-function drawShape(ctx, name, W, H) {
+function drawShape(ctx, spec, W, H) {
+  const name = typeof spec === 'string' ? spec : spec.id;
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = '#fff';
   ctx.strokeStyle = '#fff';
@@ -139,17 +188,53 @@ function drawShape(ctx, name, W, H) {
     ctx.fillStyle = '#fff';
     star(cx + r * 0.78, cy - r * 0.78, r * 0.2, 0.28);
     star(cx - r * 0.72, cy + r * 0.86, r * 0.14, 0.3);
+  } else if (name === 'TEXT') {
+    /* a project's short mark, e.g. FX or QB */
+    const text = spec.text || 'ZK';
+    let size = H * 0.42;
+    ctx.font = `700 ${size}px "Space Mono", ui-monospace, monospace`;
+    size *= Math.min(1, (W * 0.8) / ctx.measureText(text).width);
+    ctx.font = `700 ${size}px "Space Mono", ui-monospace, monospace`;
+    ctx.fillText(text, cx, H * 0.47 + size * 0.34);
+  } else if (name === 'SYSTEMS') {
+    /* modules wired together, shaded like the cube: nothing more specific */
+    const s = Math.min(W * 0.27, H * 0.2);
+    const gap = s * 0.28;
+    const x0 = cx - s - gap / 2, y0 = H * 0.47 - s - gap / 2;
+    const tile = (x, y, a) => {
+      ctx.globalAlpha = a;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x, y, s, s, s * 0.16) : ctx.rect(x, y, s, s);
+      ctx.fill();
+    };
+    tile(x0, y0, 1);
+    tile(x0 + s + gap, y0, 0.62);
+    tile(x0, y0 + s + gap, 0.62);
+    tile(x0 + s + gap, y0 + s + gap, 0.36);
+    ctx.globalAlpha = 1;
+  } else if (name === 'HEAT') {
+    /* one block per day, a column per week; denser glyphs on busier days */
+    const counts = spec.counts || [];
+    const weeks = Math.ceil(counts.length / 7);
+    const max = Math.max(1, ...counts);
+    const cell = Math.min((W * 0.88) / weeks, (H * 0.5) / 7);
+    const x0 = cx - (cell * weeks) / 2, y0 = H * 0.47 - (cell * 7) / 2;
+    counts.forEach((n, i) => {
+      ctx.globalAlpha = n ? 0.36 + 0.64 * Math.sqrt(n / max) : 0.21;
+      ctx.fillRect(x0 + Math.floor(i / 7) * cell + cell * 0.09, y0 + (i % 7) * cell + cell * 0.09, cell * 0.82, cell * 0.82);
+    });
+    ctx.globalAlpha = 1;
   }
 }
 
 /* Sample a shape onto the glyph lattice: cells with enough coverage become targets. */
-function sampleShape(name, cols, rows, rand) {
+function sampleShape(spec, cols, rows, rand) {
   const S = 6;                       /* supersampling per cell */
   const c = document.createElement('canvas');
   c.width = cols * S;
   c.height = rows * S;
   const ctx = c.getContext('2d', { willReadFrequently: true });
-  drawShape(ctx, name, c.width, c.height);
+  drawShape(ctx, spec, c.width, c.height);
   const data = ctx.getImageData(0, 0, c.width, c.height).data;
   const out = [];
   for (let r = 0; r < rows; r++) {
@@ -181,11 +266,11 @@ const VS = /* glsl */ `
 precision highp float;
 attribute vec4 aS01;
 attribute vec4 aS23;
-attribute vec4 aG;
-attribute vec4 aA;
+attribute vec4 aS4G; /* xy: shape 4 target, z: shape 4 glyph + alpha */
+attribute vec4 aGA;  /* shapes 0-3: glyph index + alpha (integer + fraction) */
 attribute vec4 aR;
-uniform vec4 uFrom;
-uniform vec4 uTo;
+uniform float uFrom;
+uniform float uTo;
 uniform float uMorph;
 uniform float uTime;
 uniform vec2 uRes;
@@ -199,7 +284,13 @@ varying mediump float vGlyph;
 varying mediump float vHeat;
 varying mediump float vAlpha;
 
-vec2 pick(vec4 w) { return aS01.xy * w.x + aS01.zw * w.y + aS23.xy * w.z + aS23.zw * w.w; }
+float wt(float i, float k) { return 1.0 - step(0.5, abs(i - k)); }
+vec2 pick(float i) {
+  return aS01.xy * wt(i, 0.0) + aS01.zw * wt(i, 1.0) + aS23.xy * wt(i, 2.0) + aS23.zw * wt(i, 3.0) + aS4G.xy * wt(i, 4.0);
+}
+float pickGA(float i) {
+  return aGA.x * wt(i, 0.0) + aGA.y * wt(i, 1.0) + aGA.z * wt(i, 2.0) + aGA.w * wt(i, 3.0) + aS4G.z * wt(i, 4.0);
+}
 
 /* xy: how far the cursor pushes this glyph, z: how much it heats it */
 vec3 push(vec2 px, vec2 m, float w) {
@@ -230,8 +321,10 @@ void main() {
 
   gl_Position = vec4(px / uRes * 2.0 - 1.0, 0.0, 1.0);
   gl_Position.y = -gl_Position.y;
-  vGlyph = t < 0.5 ? dot(aG, uFrom) : dot(aG, uTo);
-  vAlpha = mix(dot(aA, uFrom), dot(aA, uTo), e);
+  float gaFrom = pickGA(uFrom);
+  float gaTo = pickGA(uTo);
+  vGlyph = floor(t < 0.5 ? gaFrom : gaTo);
+  vAlpha = mix(fract(gaFrom), fract(gaTo), e);
   vHeat = heat;
   gl_PointSize = uPt * (0.92 + 0.2 * aR.w) * (1.0 + 0.4 * clamp(heat, 0.0, 1.0));
 }`;
@@ -260,8 +353,22 @@ void main() {
 export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
   const lowEnd = navigator.connection?.saveData || (navigator.hardwareConcurrency || 8) <= 4;
   const maxParticles = lowEnd ? 1800 : isTouch ? 3200 : 6000;
-  const steps = [...panel.querySelectorAll('.zen-steps li')];
-  const setStep = (i) => steps.forEach((li, k) => li.classList.toggle('is-on', k === i));
+  const stepEls = [...panel.querySelectorAll('.zen-steps li')];
+  const metaEl = panel.querySelector('.zen-meta');
+  const vfxMeta = window.__data?.about?.zenVfx || '';
+  let loopSteps = baseSteps(vfxMeta);
+  const setStep = (i) => {
+    stepEls.forEach((li, k) => li.classList.toggle('is-on', k === i));
+    if (!metaEl) return;
+    const text = loopSteps[i]?.meta || '';
+    metaEl.textContent = text;
+    metaEl.classList.toggle('is-on', !!text);
+  };
+  const useSteps = (list) => {
+    loopSteps = list;
+    stepEls.forEach((li, k) => { if (list[k]) li.textContent = list[k].label; });
+  };
+  useSteps(loopSteps);
   const debug = /[?&]debug\b/.test(location.search);
 
   /* Record how the panel is drawn. With ?debug in the address, the reason also
@@ -300,7 +407,9 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
     }).observe(panel);
   };
 
-  return waitFonts().then(() => {
+  const activityUrl = window.__data?.about?.activity || '';
+  return Promise.all([waitFonts(), prefersReduced ? null : loadActivitySteps(activityUrl, vfxMeta)]).then(([, activity]) => {
+    if (activity) useSteps(activity);
     const gl = createContext(canvas, { alpha: true });
     if (!gl) return fallback('no-webgl');
     try {
@@ -327,7 +436,7 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       buf = gl.createBuffer();
-      attribs = ['aS01', 'aS23', 'aG', 'aA', 'aR'].map((n) => prog.attrib(n));
+      attribs = ['aS01', 'aS23', 'aS4G', 'aGA', 'aR'].map((n) => prog.attrib(n));
       if (data) {
         gl.bindBuffer(gl.ARRAY_BUFFER, buf);
         gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
@@ -341,7 +450,9 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       cellCss = Math.max(7, Math.min(11, Math.round(w / 46)));
       const cols = Math.round(w / cellCss), rows = Math.round(h / cellCss);
       const rand = rng(9157);
-      const shapes = SHAPES.map((n) => sampleShape(n, cols, rows, rand));
+      const list = loopSteps.slice(0, MAX_STEPS);
+      while (list.length < MAX_STEPS) list.push(list[list.length - 1]);
+      const shapes = list.map((st) => sampleShape(st, cols, rows, rand));
       const real = Math.max(...shapes.map((s) => s.length));
       /* nothing sampled means canvas readback is blocked or blanked */
       if (!real) throw new Error('blank-sampling');
@@ -353,12 +464,14 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
         g: ATLAS_CHARS.indexOf(CODE[Math.floor(rand() * CODE.length)]),
         a: 0.06 + rand() * 0.1,
       });
+      /* glyph index and alpha share one float: integer part + fraction */
+      const pack = (p) => p.g + Math.min(0.99, Math.max(0.01, p.a));
       for (let i = 0; i < count; i++) {
         const t = shapes.map((s) => s[i] || dust());
         const o = i * STRIDE;
         arr.set([t[0].x, t[0].y, t[1].x, t[1].y, t[2].x, t[2].y, t[3].x, t[3].y], o);
-        arr.set([t[0].g, t[1].g, t[2].g, t[3].g], o + 8);
-        arr.set([t[0].a, t[1].a, t[2].a, t[3].a], o + 12);
+        arr.set([t[4].x, t[4].y, pack(t[4]), 0], o + 8);
+        arr.set([pack(t[0]), pack(t[1]), pack(t[2]), pack(t[3])], o + 12);
         arr.set([rand(), rand(), rand(), rand()], o + 16);
       }
       data = arr;
@@ -380,7 +493,6 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
 
     /* morph state: hold on `cur`, then dissolve to the next shape */
     let cur = 0, next = 0, phaseT = 0, morphing = false, pendingSkip = false;
-    const oneHot = (i) => [0, 1, 2, 3].map((k) => (k === i ? 1 : 0));
 
     /* cursor trail in panel coords (0..1, y down) */
     const trail = [[0.5, -1], [0.5, -1], [0.5, -1]];
@@ -419,8 +531,8 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       gl.bindTexture(gl.TEXTURE_2D, tex);
       prog.setInt('uAtlas', 0);
       prog.set('uGrid', [ATLAS_COLS, ATLAS_ROWS]);
-      prog.set('uFrom', oneHot(cur));
-      prog.set('uTo', oneHot(next));
+      prog.set('uFrom', cur);
+      prog.set('uTo', next);
       prog.set('uMorph', morphing ? Math.min(1, phaseT / MORPH) : 0);
       prog.set('uTime', t);
       prog.set('uRes', [canvas.width, canvas.height]);
@@ -479,7 +591,7 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       phaseT += dt;
       if (!morphing && (phaseT > HOLD || pendingSkip)) {
         morphing = true; pendingSkip = false; phaseT = 0;
-        next = (cur + 1) % SHAPES.length;
+        next = (cur + 1) % loopSteps.length;
         setStep(next);
       } else if (morphing && phaseT > MORPH) {
         morphing = false; phaseT = 0; cur = next;

@@ -1381,7 +1381,7 @@ body.dark .mhs-browser {
   bottom: 12px;
   transform: translateX(-50%);
   display: flex;
-  gap: 0.9rem;
+  gap: clamp(0.55rem, 2.2vw, 0.9rem);
   padding: 0.3rem 0.8rem;
   border-radius: 999px;
   background: rgba(13, 15, 20, 0.78);
@@ -1391,6 +1391,28 @@ body.dark .mhs-browser {
   color: rgba(237, 237, 236, 0.5);
   white-space: nowrap;
   pointer-events: none;
+}
+/* what the current step stands for (recent work loop only) */
+.zen-meta {
+  position: absolute;
+  left: 50%;
+  bottom: 48px;
+  transform: translate(-50%, 4px);
+  max-width: calc(100% - 2rem);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: rgba(237, 237, 236, 0.62);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out);
+  pointer-events: none;
+}
+.zen-meta.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 .zen-steps li {
   transition: color 0.3s var(--ease-out);
@@ -2688,6 +2710,37 @@ iframe.svc-preview__el {
 }
 .work-card__media.is-in {
   opacity: 1;
+}
+
+/* one shared look for every card: the accent washing out into the page colour
+   (blue to bone by day, amber to charcoal by night), with a grayscale still of
+   the project multiplied into it under a halftone screen. Colour stays the
+   site accent; the hover preview brings the real colours. */
+.work-card__thumb.has-still {
+  background: linear-gradient(
+    170deg,
+    var(--accent-deep) 0%,
+    var(--accent) 38%,
+    color-mix(in srgb, var(--accent) 55%, var(--paper)) 78%,
+    color-mix(in srgb, var(--accent) 28%, var(--paper)) 100%
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.work-card__still {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+}
+.work-card__thumb.has-still .work-card__shade {
+  background:
+    radial-gradient(color-mix(in srgb, var(--accent-deep) 55%, #000) 0.9px, transparent 1.2px) 0 0 / 4px 4px,
+    linear-gradient(to bottom, rgba(10, 11, 14, 0.18), rgba(10, 11, 14, 0.02));
 }
 
 /* middle layer - shade sitting over the artwork, gone on hover */
