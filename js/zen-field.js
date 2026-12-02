@@ -10,7 +10,7 @@
    canvas is transparent. It only runs while visible, drops to 30 fps when
    idle, and draws one still frame under reduced motion. */
 
-import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=63';
+import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=64';
 
 const RAMP = '.:-=+*#%@';          /* edge -> core density */
 const CODE = '01<>/{};=[]';        /* glyphs inside solid areas and in the dust */
@@ -418,16 +418,20 @@ void main() {
   p += vec2(sin(uTime * 0.9 + aR.x * 6.28), cos(uTime * 0.7 + aR.x * 4.7)) * 0.0016;
 
   vec2 px = p * uRes;
-  /* the whole field tilts as one card toward the pointer (or with the
-     phone's tilt), in perspective about the panel's centre, so every glyph
-     moves together and the shape stays neat */
+  /* the shape tilts as one card toward the pointer (or with the phone's
+     tilt), in perspective about the panel's centre, so its glyphs move
+     together; the dim background glyphs (alpha well under the shape's 0.6)
+     stay where they are */
+  float gaFrom = pickGA(uFrom);
+  float gaTo = pickGA(uTo);
+  float tiltK = smoothstep(0.25, 0.55, mix(fract(gaFrom), fract(gaTo), e));
   vec2 q = px - 0.5 * uRes;
   float ay = uTilt.x * 0.22;                     /* turn about the vertical axis */
   float ax = -uTilt.y * 0.18;                    /* and about the horizontal one */
   float x1 = q.x * cos(ay), z1 = -q.x * sin(ay);
   float y2 = q.y * cos(ax) - z1 * sin(ax), z2 = q.y * sin(ax) + z1 * cos(ax);
   float fl = uRes.y * 1.6;                       /* focal length */
-  px = 0.5 * uRes + vec2(x1, y2) * (fl / (fl - z2)) + uTilt * uRes.y * 0.018;
+  px = mix(px, 0.5 * uRes + vec2(x1, y2) * (fl / (fl - z2)) + uTilt * uRes.y * 0.018, tiltK);
   /* wake: glyphs near the cursor are swept along with its motion */
   float wake = (1.0 - smoothstep(0.0, uRadius * 1.6, length(px - uM0 * uRes))) * uMStr;
   px += uVel * uRes * wake * (0.035 + 0.03 * aR.y);
@@ -457,8 +461,6 @@ void main() {
 
   gl_Position = vec4(px / uRes * 2.0 - 1.0, 0.0, 1.0);
   gl_Position.y = -gl_Position.y;
-  float gaFrom = pickGA(uFrom);
-  float gaTo = pickGA(uTo);
   vGlyph = floor(t < 0.5 ? gaFrom : gaTo);
   vAlpha = mix(fract(gaFrom), fract(gaTo), e);
   vHeat = heat;
