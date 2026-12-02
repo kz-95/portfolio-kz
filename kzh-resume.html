@@ -4,16 +4,43 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kuan Zhe Huang - Full Stack Developer</title>
+<script>
+  /* the site's theme (its toggle saves "theme"); set before the first paint */
+  try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark'); } catch (_) {}
+</script>
 <style>
   :root{
     --ink:#161a20;
+    --text:var(--text);
     --muted:#525c6b;
     --line:#d7dde6;
     --accent:#0f3a87;
     --accent-deep:#072554;
     --accent-soft:#e4ecfa;
+    --on-accent:#ffffff;
     --bg:#ffffff;
     --chip:#eef2f8;
+    --desk:#e9edf3;
+    --shadow:rgba(0,0,0,.10);
+    --head-bg:linear-gradient(135deg, #f4f8ff 0%, #e7eefc 45%, #dde9fb 100%);
+    color-scheme:light;
+  }
+  /* dark mode follows the site; printing is always in day mode (below) */
+  html.dark{
+    --ink:#e7eaf0;
+    --text:#cfd5df;
+    --muted:#98a2b3;
+    --line:#2a3242;
+    --accent:#8fb0ff;
+    --accent-deep:#d4e0ff;
+    --accent-soft:#1b2944;
+    --on-accent:#0b1220;
+    --bg:#141922;
+    --chip:#1d2534;
+    --desk:#0b0e14;
+    --shadow:rgba(0,0,0,.55);
+    --head-bg:linear-gradient(135deg, #161e2c 0%, #182336 45%, #1b2a42 100%);
+    color-scheme:dark;
   }
 
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -21,7 +48,7 @@
   body{
     font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;
     color:var(--ink);
-    background:#e9edf3;
+    background:var(--desk);
     line-height:1.42;
     font-size:15px;
     -webkit-print-color-adjust:exact;
@@ -32,14 +59,14 @@
     max-width:820px;
     margin:24px auto;
     background:var(--bg);
-    box-shadow:0 8px 30px rgba(0,0,0,.10);
+    box-shadow:0 8px 30px var(--shadow);
   }
 
   /* ---------- Header ---------- */
   header{
     padding:30px 44px 22px;
     border-bottom:3px solid var(--accent);
-    background:linear-gradient(135deg, #f4f8ff 0%, #e7eefc 45%, #dde9fb 100%);
+    background:var(--head-bg);
   }
   .head-row{
     display:flex;
@@ -102,7 +129,7 @@
   }
 
   /* ---------- Summary ---------- */
-  .summary{font-size:14.5px;color:#2b313b;}
+  .summary{font-size:14.5px;color:var(--text);}
 
   /* ---------- Skills ---------- */
   .skill-grid{display:grid;grid-template-columns:135px 1fr;gap:7px 14px;font-size:14px;}
@@ -114,7 +141,7 @@
     border-radius:5px;
     padding:3px 10px;
     font-size:13px;
-    color:#2c333d;
+    color:var(--text);
   }
 
   /* ---------- Projects ---------- */
@@ -168,7 +195,7 @@
     padding-left:15px;
     margin-bottom:4px;
     font-size:13.5px;
-    color:#2b313b;
+    color:var(--text);
   }
   .star li::before{content:"•";position:absolute;left:0;color:var(--accent);font-weight:700;}
   .star li b{
@@ -190,13 +217,13 @@
   .exp-co{color:var(--muted);font-size:14px;}
   .exp-date{color:var(--muted);font-size:13px;white-space:nowrap;}
   .exp ul{margin-top:4px;padding-left:18px;}
-  .exp li{font-size:13.5px;margin-bottom:3px;color:#2b313b;}
+  .exp li{font-size:13.5px;margin-bottom:3px;color:var(--text);}
 
   /* ---------- Two col bottom ---------- */
   .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
   .mini h3{font-size:14px;font-weight:700;margin-bottom:6px;}
   .mini ul{padding-left:16px;}
-  .mini li{font-size:13.5px;margin-bottom:3px;color:#2b313b;}
+  .mini li{font-size:13.5px;margin-bottom:3px;color:var(--text);}
 
   .langs{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;}
   .langs span b{color:var(--ink);}
@@ -204,7 +231,7 @@
 
   /* ---------- Plain point-form lists ---------- */
   ul.plain{list-style:none;padding-left:0;}
-  ul.plain li{position:relative;padding-left:15px;margin-bottom:4px;font-size:13.5px;color:#2b313b;}
+  ul.plain li{position:relative;padding-left:15px;margin-bottom:4px;font-size:13.5px;color:var(--text);}
   ul.plain li::before{content:"•";position:absolute;left:0;color:var(--accent);font-weight:700;}
   ul.plain li b{color:var(--ink);}
   ul.plain.two-col{column-count:2;column-gap:28px;}
@@ -214,6 +241,14 @@
   @page{ size: A4; margin: 12mm 0; }
 
   @media print{
+    /* always day mode on paper and in PDFs */
+    :root, html.dark{
+      --ink:#161a20; --text:#2b313b; --muted:#525c6b; --line:#d7dde6;
+      --accent:#0f3a87; --accent-deep:#072554; --accent-soft:#e4ecfa; --on-accent:#ffffff;
+      --bg:#ffffff; --chip:#eef2f8; --desk:#ffffff; --shadow:transparent;
+      --head-bg:linear-gradient(135deg, #f4f8ff 0%, #e7eefc 45%, #dde9fb 100%);
+      color-scheme:light;
+    }
     *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
     html,body{background:#fff;font-size:12px;line-height:1.4;}
     .page{box-shadow:none;margin:0;max-width:100%;}
@@ -271,7 +306,7 @@
   }
   .btn{
     background:var(--accent);
-    color:#fff;
+    color:var(--on-accent);
     border:none;
     padding:10px 20px;
     border-radius:7px;
@@ -279,14 +314,32 @@
     font-weight:600;
     cursor:pointer;
   }
-  .btn.alt{background:#fff;color:var(--accent);border:1.5px solid var(--accent);}
+  .btn.alt{background:var(--bg);color:var(--accent);border:1.5px solid var(--accent);}
 </style>
 </head>
 <body>
 
 <div class="bar no-print">
+  <button class="btn alt" id="theme-btn" type="button" aria-pressed="false">Dark mode</button>
   <button class="btn" onclick="window.print()">⬇ Save as PDF / Print</button>
 </div>
+<script>
+  /* light or dark, shared with the site's own toggle */
+  (function () {
+    var btn = document.getElementById('theme-btn'), root = document.documentElement;
+    var show = function () {
+      var dark = root.classList.contains('dark');
+      btn.textContent = dark ? 'Light mode' : 'Dark mode';
+      btn.setAttribute('aria-pressed', String(dark));
+    };
+    btn.addEventListener('click', function () {
+      var dark = root.classList.toggle('dark');
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (_) {}
+      show();
+    });
+    show();
+  })();
+</script>
 
 <div class="page">
   <header>
