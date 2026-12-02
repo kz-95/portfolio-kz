@@ -130,6 +130,7 @@
         "thumb": "img/thumbs/offtripfx.webp",
         "url": "https://kzfx.zen95-kz.workers.dev/",
         "gallery": [
+          { "type": "video", "src": "vid/offtripfx-splash.mp4", "full": true, "fit": "contain", "bg": "#0b1018", "caption": "The launch splash: a plane unzips the launch screen into the night sky, then FX opens onto the app." },
           { "src": "img/offtripfx-1.webp", "fit": "contain", "bg": "#0f1117", "caption": "Convert every currency at once, track a trip against its budget, and settle who owes who - all with no internet." },
           { "src": "img/offtripfx-2.webp", "fit": "contain", "bg": "#0f1117", "caption": "Money changer sell rates, a per-day budget ring, and insights on where the money went." }
         ],
