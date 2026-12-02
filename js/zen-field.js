@@ -10,7 +10,7 @@
    canvas is transparent. It only runs while visible, drops to 30 fps when
    idle, and draws one still frame under reduced motion. */
 
-import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=59';
+import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=62';
 
 const RAMP = '.:-=+*#%@';          /* edge -> core density */
 const CODE = '01<>/{};=[]';        /* glyphs inside solid areas and in the dust */
@@ -106,26 +106,42 @@ function buildAtlas() {
   return c;
 }
 
-/* The SYSTEMS gears in a W x H box: centres, tooth tip and root radii, the hub
-   hole, and the offset of the thickness copy. Neighbours turn opposite ways,
-   at speeds set by their tooth counts, so they read as meshing. */
-function GEARS(W, H) {
-  const u = Math.min(W, H * 0.8);
-  /* broad teeth (few of them) and a big hub, so each reads on the lattice */
-  const mk = (x, y, R, teeth) => ({ x, y, R, r: R * 0.78, teeth, hole: R * 0.34 });
-  const gears = [
-    mk(W * 0.5 - u * 0.21, H * 0.6, u * 0.21, 8),
-    mk(W * 0.5 + u * 0.21, H * 0.6 + u * 0.04, u * 0.19, 7),
-    mk(W * 0.5 + u * 0.03, H * 0.6 - u * 0.34, u * 0.14, 6),
-  ];
-  const w0 = 0.55;
-  const spin = [w0, -w0 * 8 / 7, -w0 * 8 / 6];
-  return { gears, spin, ox: u * 0.045, oy: u * 0.036 };
+/* SYSTEMS: a gear in the middle and three nodes circulating round it, joined
+   by arrows. Sizes in a W x H box; the thickness copy sits off by (ox, oy).
+   Each cycle the ring steps one node round and the gear one tooth back, both
+   easing in and out. */
+function SYS(W, H) {
+  const u = Math.min(W * 0.9, H * 0.64);
+  return {
+    cx: W / 2, cy: H * 0.48,
+    gR: u * 0.25, gr: u * 0.19, hole: u * 0.095, teeth: 8,
+    oR: u * 0.42, node: u * 0.095, arc: u * 0.04,
+    ox: u * 0.04, oy: u * 0.032,
+    nodes: 3,
+    step: [-(Math.PI * 2) / 8, (Math.PI * 2) / 3],   /* per cycle: the gear (a tooth back), the ring (a node on) */
+    period: 2.2,                                     /* seconds a cycle takes, the step and a rest */
+  };
+}
+
+/* Which part a SYSTEMS point is on: 1 gear, 2 ring, 3 and 4 their thickness
+   copies; 0 for anything else or another shape */
+function sysPart(spec, x, y, W, H) {
+  if ((typeof spec === 'string' ? spec : spec.id) !== 'SYSTEMS') return 0;
+  const L = SYS(W, H);
+  const part = (px, py) => {
+    const d = Math.hypot(px, py);
+    if (d <= L.gR * 1.06) return 1;
+    if (Math.abs(d - L.oR) <= L.node * 1.35) return 2;
+    return 0;
+  };
+  const f = part(x - L.cx, y - L.cy);
+  if (f) return f;
+  const b = part(x - L.cx - L.ox, y - L.cy - L.oy);
+  return b ? b + 2 : 0;
 }
 
 /* Draw one shape into a W x H canvas (white on transparent). */
-function drawShape(ctx0, spec, W, H) {
-  let ctx = ctx0;
+function drawShape(ctx, spec, W, H) {
   const name = typeof spec === 'string' ? spec : spec.id;
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = '#fff';
@@ -213,59 +229,78 @@ function drawShape(ctx0, spec, W, H) {
     ctx.font = `700 ${size}px "Space Mono", ui-monospace, monospace`;
     ctx.fillText(text, cx, H * 0.47 + size * 0.34);
   } else if (name === 'SYSTEMS') {
-    /* three meshing gears, each with a dimmer copy behind it for thickness;
-       the shader turns them (see GEARS and spin() in the vertex shader) */
-    const G = GEARS(W, H);
-    const gear = (g, dx, dy) => {
-      ctx.beginPath();
-      const step = (Math.PI * 2) / g.teeth;
-      for (let i = 0; i < g.teeth; i++) {
-        const a = i * step;
-        [[a - step * 0.5, g.r], [a - step * 0.22, g.r], [a - step * 0.14, g.R], [a + step * 0.14, g.R], [a + step * 0.22, g.r]].forEach(([ang, rad], k) => {
-          const x = g.x + dx + Math.cos(ang) * rad, y = g.y + dy + Math.sin(ang) * rad;
-          i === 0 && k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    /* a gear with three nodes circulating round it, joined by arrows; a dimmer
+       duplicate swept down and to the right gives it thickness. The shader
+       turns the gear and circulates the ring (see SYS and spin()). */
+    const L = SYS(W, H);
+    const drawAll = (c, sx, sy, solid) => {
+      const X = L.cx + sx, Y = L.cy + sy;
+      c.fillStyle = '#fff';
+      c.strokeStyle = '#fff';
+      /* the gear */
+      c.globalAlpha = 1;
+      c.beginPath();
+      const step = (Math.PI * 2) / L.teeth;
+      for (let i = 0; i < L.teeth; i++) {
+        const a0 = i * step;
+        [[a0 - step * 0.5, L.gr], [a0 - step * 0.22, L.gr], [a0 - step * 0.14, L.gR], [a0 + step * 0.14, L.gR], [a0 + step * 0.22, L.gr]].forEach(([ang, rad], k) => {
+          const x = X + Math.cos(ang) * rad, y = Y + Math.sin(ang) * rad;
+          i === 0 && k === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
         });
       }
-      ctx.closePath();
-      ctx.fill();
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.beginPath();
-      ctx.arc(g.x + dx, g.y + dy, g.hole, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalCompositeOperation = 'source-over';
+      c.closePath();
+      c.fill();
+      c.globalCompositeOperation = 'destination-out';
+      c.beginPath();
+      c.arc(X, Y, L.hole, 0, Math.PI * 2);
+      c.fill();
+      c.globalCompositeOperation = 'source-over';
+      /* the arrows, a tone lower, clockwise from node to node */
+      c.globalAlpha = solid ? 1 : 0.62;
+      c.lineWidth = L.arc;
+      c.lineCap = 'butt';
+      const gap = (L.node * 1.9) / L.oR;
+      const seg = (Math.PI * 2) / L.nodes;
+      for (let i = 0; i < L.nodes; i++) {
+        const from = -Math.PI / 2 + i * seg + gap;
+        const to = -Math.PI / 2 + (i + 1) * seg - gap;
+        const head = (L.arc * 3.2) / L.oR;
+        c.beginPath();
+        c.arc(X, Y, L.oR, from, to - head * 0.6);
+        c.stroke();
+        /* the arrowhead, pointing along the ring */
+        const tip = [X + Math.cos(to) * L.oR, Y + Math.sin(to) * L.oR];
+        const back = to - head;
+        const bx = X + Math.cos(back) * L.oR, by = Y + Math.sin(back) * L.oR;
+        const nx = Math.cos(back), ny = Math.sin(back);
+        const w = L.arc * 1.9;
+        c.beginPath();
+        c.moveTo(tip[0], tip[1]);
+        c.lineTo(bx + nx * w, by + ny * w);
+        c.lineTo(bx - nx * w, by - ny * w);
+        c.closePath();
+        c.fill();
+      }
+      /* the nodes */
+      c.globalAlpha = 1;
+      for (let i = 0; i < L.nodes; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI * 2) / L.nodes;
+        c.beginPath();
+        c.arc(X + Math.cos(ang) * L.oR, Y + Math.sin(ang) * L.oR, L.node, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.globalAlpha = 1;
     };
-    /* the side wall: copies swept from the back to the front, laid in at the
-       cube's darkest face */
+    /* the thickness: the whole mark swept from the back to the front, laid in dim */
     const wall = document.createElement('canvas');
     wall.width = W; wall.height = H;
-    const front = ctx;
-    ctx = wall.getContext('2d');
-    ctx.fillStyle = '#fff';
-    for (let k = 6; k >= 1; k--) G.gears.forEach((g) => gear(g, (G.ox * k) / 6, (G.oy * k) / 6));
-    ctx = front;
+    const wc = wall.getContext('2d');
+    for (let i = 6; i >= 1; i--) drawAll(wc, (L.ox * i) / 6, (L.oy * i) / 6, true);
     ctx.globalAlpha = 0.4;
     ctx.drawImage(wall, 0, 0);
     ctx.globalAlpha = 1;
-    G.gears.forEach((g) => gear(g, 0, 0));
+    drawAll(ctx, 0, 0, false);
   }
-}
-
-/* For SYSTEMS: the gear a point belongs to, 1-3 on a gear's face, 4-6 on its
-   thickness copy, 0 for anything else */
-function gearOf(spec, x, y, W, H) {
-  if ((typeof spec === 'string' ? spec : spec.id) !== 'SYSTEMS') return 0;
-  const G = GEARS(W, H);
-  let best = 0, bd = Infinity;
-  G.gears.forEach((g, i) => {
-    const df = Math.hypot(x - g.x, y - g.y);
-    if (df <= g.R * 1.05 && df < bd) { bd = df; best = i + 1; }
-  });
-  if (best) return best;
-  G.gears.forEach((g, i) => {
-    const db = Math.hypot(x - g.x - G.ox, y - g.y - G.oy);
-    if (db <= g.R * 1.05 && db < bd) { bd = db; best = i + 4; }
-  });
-  return best;
 }
 
 /* Sample a shape onto the glyph lattice: cells with enough coverage become targets. */
@@ -290,7 +325,7 @@ function sampleShape(spec, cols, rows, rand) {
       let ch;
       if (cov > 0.82 && rand() < 0.55) ch = CODE[Math.floor(rand() * CODE.length)];
       else ch = RAMP[Math.min(RAMP.length - 1, Math.floor(cov * RAMP.length))];
-      out.push({ x: (q + 0.5) / cols, y: (r + 0.5) / rows, g: ATLAS_CHARS.indexOf(ch), a: 0.6 + 0.4 * cov, gear: gearOf(spec, (q + 0.5) * S, (r + 0.5) * S, c.width, c.height) });
+      out.push({ x: (q + 0.5) / cols, y: (r + 0.5) / rows, g: ATLAS_CHARS.indexOf(ch), a: 0.6 + 0.4 * cov, part: sysPart(spec, (q + 0.5) * S, (r + 0.5) * S, c.width, c.height) });
     }
   }
   /* shuffle so glyphs fly to unrelated places during a dissolve */
@@ -323,11 +358,11 @@ uniform vec2 uM2;
 uniform float uMStr;
 uniform vec2 uTilt;    /* pointer offset from the panel (or the phone's tilt), -1..1 */
 uniform vec2 uVel;     /* the cursor's speed, panel units per second */
-uniform float uSys;    /* which shape slot holds the gears, -1 if none */
-uniform vec3 uG1;      /* gear centres (panel units) and turn speeds (rad/s) */
-uniform vec3 uG2;
-uniform vec3 uG3;
-uniform vec2 uGOff;    /* the thickness copies sit this far off their gears */
+uniform float uSys;    /* which shape slot is SYSTEMS, -1 if none */
+uniform vec2 uSpinC;   /* its centre (panel units) */
+uniform vec2 uSpinOff; /* where its thickness copy's centre sits off that */
+uniform vec2 uSpinW;   /* turn per cycle, radians: x the gear, y the ring */
+uniform float uSpinP;  /* seconds per cycle */
 uniform float uBlast;  /* omni explosion progress 0..1, 0 when idle */
 uniform vec2 uBlastC;  /* explosion centre, panel coords (y down) */
 varying mediump float vGlyph;
@@ -350,13 +385,16 @@ vec3 push(vec2 px, vec2 m, float w) {
   return vec3(d / max(dist, 1.0) * f * uRadius * 0.5, f);
 }
 
-/* turn a point of the gear shape round its own gear (aS4G.w: 1-3 faces, 4-6 copies) */
+/* turn a SYSTEMS point (aS4G.w: 1 gear, 2 ring, 3-4 their thickness copies) */
 vec2 spin(vec2 p) {
   float id = aS4G.w;
-  float g = id > 3.5 ? id - 3.0 : id;
-  vec3 G = uG1 * wt(g, 1.0) + uG2 * wt(g, 2.0) + uG3 * wt(g, 3.0);
-  vec2 c = G.xy + uGOff * step(3.5, id);
-  float ang = uTime * G.z;
+  float ring = mod(id - 1.0, 2.0);
+  vec2 c = uSpinC + uSpinOff * step(2.5, id);
+  /* a step that eases in and out, then a rest, every cycle */
+  float cyc = uTime / uSpinP;
+  float m = clamp(fract(cyc) / 0.62, 0.0, 1.0);
+  float eased = m < 0.5 ? 4.0 * m * m * m : 1.0 - pow(-2.0 * m + 2.0, 3.0) * 0.5;
+  float ang = (floor(cyc) + eased) * mix(uSpinW.x, uSpinW.y, ring);
   vec2 d = (p - c) * uRes;
   float cs = cos(ang), sn = sin(ang);
   d = vec2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);
@@ -415,18 +453,6 @@ void main() {
   float gaTo = pickGA(uTo);
   vGlyph = floor(t < 0.5 ? gaFrom : gaTo);
   vAlpha = mix(fract(gaFrom), fract(gaTo), e);
-  /* the gears are lit like the cube: faces brighter toward the top left,
-     side walls dim; computed here so the light stays put while they turn */
-  if (aS4G.w > 0.5) {
-    float sysW = (abs(uFrom - uSys) < 0.5 ? 1.0 - e : 0.0) + (abs(uTo - uSys) < 0.5 ? e : 0.0);
-    float id = aS4G.w;
-    float g = id > 3.5 ? id - 3.0 : id;
-    vec2 c = (uG1 * wt(g, 1.0) + uG2 * wt(g, 2.0) + uG3 * wt(g, 3.0)).xy + uGOff * step(3.5, id);
-    vec2 d = (p - c) * uRes;
-    float face = 0.5 + 0.5 * dot(d / max(length(d), 1.0), vec2(-0.7071, -0.7071));
-    float lit = id < 3.5 ? mix(0.62, 1.15, face) : 0.5;
-    vAlpha *= mix(1.0, lit, sysW);
-  }
   vHeat = heat;
   gl_PointSize = uPt * (0.92 + 0.2 * aR.w) * (1.0 + 0.4 * clamp(heat, 0.0, 1.0));
 }`;
@@ -525,8 +551,8 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
     let prog, tex, buf, attribs;
     const STRIDE = 20; /* floats per particle: 5 x vec4 */
     let count = 0, cellCss = 9, data = null, lost = false;
-    /* the gear shape's slot and its gears, for the shader */
-    let sys = -1, gearU = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], gearOff = [0, 0];
+    /* the SYSTEMS shape's slot, its centre, thickness offset and turn speeds */
+    let sys = -1, sysU = { c: [0.5, 0.5], off: [0, 0], w: [0, 0], p: 1 };
 
     /* GPU objects; rebuilt from the same data after a lost context returns */
     function initGL() {
@@ -558,9 +584,8 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       while (list.length < MAX_STEPS) list.push(list[list.length - 1]);
       const shapes = list.map((st) => sampleShape(st, cols, rows, rand));
       sys = list.findIndex((st) => (typeof st === 'string' ? st : st.id) === 'SYSTEMS');
-      const G = GEARS(cols, rows);
-      gearU = G.gears.map((g, i) => [g.x / cols, g.y / rows, G.spin[i]]);
-      gearOff = [G.ox / cols, G.oy / rows];
+      const L = SYS(cols, rows);
+      sysU = { c: [L.cx / cols, L.cy / rows], off: [L.ox / cols, L.oy / rows], w: L.step, p: L.period };
       const real = Math.max(...shapes.map((s) => s.length));
       /* nothing sampled means canvas readback is blocked or blanked */
       if (!real) throw new Error('blank-sampling');
@@ -578,7 +603,7 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
         const t = shapes.map((s) => s[i] || dust());
         const o = i * STRIDE;
         arr.set([t[0].x, t[0].y, t[1].x, t[1].y, t[2].x, t[2].y, t[3].x, t[3].y], o);
-        arr.set([t[4].x, t[4].y, pack(t[4]), (sys >= 0 && t[sys].gear) || 0], o + 8);
+        arr.set([t[4].x, t[4].y, pack(t[4]), (sys >= 0 && t[sys].part) || 0], o + 8);
         arr.set([pack(t[0]), pack(t[1]), pack(t[2]), pack(t[3])], o + 12);
         arr.set([rand(), rand(), rand(), rand()], o + 16);
       }
@@ -682,10 +707,10 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       prog.set('uTilt', tilt);
       prog.set('uVel', vel);
       prog.set('uSys', sys);
-      prog.set('uG1', gearU[0]);
-      prog.set('uG2', gearU[1]);
-      prog.set('uG3', gearU[2]);
-      prog.set('uGOff', gearOff);
+      prog.set('uSpinC', sysU.c);
+      prog.set('uSpinOff', sysU.off);
+      prog.set('uSpinW', sysU.w);
+      prog.set('uSpinP', sysU.p);
       prog.set('uBlast', blast);
       prog.set('uBlastC', [0.5, 0.5]);
       prog.set('uBase', glyphBase(colors));
