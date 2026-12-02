@@ -1,8 +1,9 @@
 /* fx-splash.css - the OffTripFX launch splash, ported from the app's own
    stylesheet (kz-OfflineCurrencyExchange, index.html, "Launch splash") and
-   scoped to .fxs: dark theme only, viewport units turned into container units
-   on a 1200 x 900 design canvas (.fxs-stage) that is scaled to fit the case
-   study's browser mockup. js/fx-splash.js builds it and plays it by scroll.
+   scoped to .fxs: the app's light theme by default and its dark theme under
+   the site's body.dark, viewport units turned into container units on a
+   1200 x 900 design canvas (.fxs-stage) that is scaled to fit the case study's
+   browser mockup. js/fx-splash.js builds it and plays it by scroll.
    Changes from the app: the finished parts hide with visibility instead of
    display (display would cancel their animations, and the scroll can play the
    splash backwards), the baked sky is centred (the canvas is landscape; the
@@ -21,13 +22,20 @@
   overflow: hidden;
   pointer-events: none;
 }
-/* the app's dark theme tokens */
+/* the app's theme tokens: light, then dark */
 .fxs {
   --white: #ffffff; --black: #000000;
-  --accent: #2bb3a3; --accent-ink: #06201d;
-  --bg: #0e1116; --text: #e8ebf0;
+  --accent: #0f766e; --accent-ink: #ffffff;
+  --bg: #f4f5f7; --text: #14171c;
   --art-launch: #f4f5f7;
   --logo-a: #14b8a6; --logo-b: #0f5f59;
+  --sp-sky: linear-gradient(180deg, #bfe0ff 0%, #dcefff 42%, #f6f1ea 78%, #fde7c8 100%);
+  --sp-scrim: rgba(255, 255, 255, .72); --sp-vig: rgba(30, 58, 95, .22); --sp-soft: #3f4856; --sp-coin-to: #14171c;
+  --id-sky: #0f6fb5; --id-blue: #3164dd; --id-violet: #804ed6; --id-pink: #c52a78;
+}
+body.dark .fxs {
+  --accent: #2bb3a3; --accent-ink: #06201d;
+  --bg: #0e1116; --text: #e8ebf0;
   --sp-sky: linear-gradient(180deg, #02040d 0%, #071233 38%, #0d2147 66%, #123552 86%, #17404f 100%);
   --sp-scrim: rgba(2, 5, 16, .8); --sp-vig: rgba(0, 0, 0, .6); --sp-soft: #d8dee8; --sp-coin-to: #fff;
   --id-sky: #38a2ef; --id-blue: #789ae9; --id-violet: #ac8be4; --id-pink: #e279ae;
@@ -88,7 +96,7 @@
   .fxs {
     --sp-glow: radial-gradient(60% 34% at 78% 96%, rgba(253, 186, 116, .55), transparent 70%);
     --sp-stars: 0; }
-  .fxs {
+  body.dark .fxs {
     --sp-glow: radial-gradient(80% 30% at 50% 100%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 72%);
     --sp-stars: 1; }
   
@@ -101,7 +109,7 @@
     filter: drop-shadow(0 0 2px var(--white)); animation: sp-glint 1600ms ease-in-out var(--d) infinite alternate; }
   .fxs .sp-shoot { position: absolute; left: 8%; top: 12%; width: 110px; height: 2px; border-radius: 2px; opacity: 0; transform: rotate(18deg);
     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95)); filter: drop-shadow(0 0 4px var(--white)); animation: sp-shoot 900ms cubic-bezier(.3, 0, .6, 1) 1700ms; display: var(--sp-shoot, none); }
-  .fxs { --sp-shoot: block; }
+  body.dark .fxs { --sp-shoot: block; }
   
   @keyframes sp-shoot { 0% { opacity: 0; transform: translate(0, 0) rotate(18deg); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(220px, 72px) rotate(18deg); } }
   /* Sky art, drawn as vectors and generated noise so it stays sharp on any screen.
@@ -163,7 +171,7 @@
   .fxs .sp-larcs, .fxs .sp-lplane { position: absolute; inset: 0; width: 88px; height: 88px; overflow: visible; }
   .fxs .sp-coin { transform-origin: 225px 259px; transform-box: view-box; animation: sp-coin 1700ms linear 1400ms both, sp-coin-ink 360ms var(--sp-ease) 2440ms forwards; }
   /* in the day theme the coin turns dark as FX lands, so FX (and then the FX window onto the app) stands out as a clear silhouette */
-  .fxs { --sp-fxw: none; }
+  body.dark .fxs { --sp-fxw: none; }
   
   @keyframes sp-coin-ink { to { fill: var(--sp-coin-to); } }
   .fxs .sp-fx { transform-origin: 373px 128px; transform-box: view-box; animation: sp-hop 900ms linear 1800ms both; }

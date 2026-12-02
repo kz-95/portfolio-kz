@@ -6,7 +6,10 @@
    sharp at any size. Every CSS animation in it is paused and given its time from
    the page's scroll, so it plays forwards and backwards with the page.
 
-   window.FxSplash.mount(host, { sky, css }) -> Promise<{ set(ms), duration }> */
+   It follows the site's theme (body.dark): the app's day or night sky and
+   colours, swapped live when the theme changes.
+
+   window.FxSplash.mount(host, { sky: { light, dark }, css }) -> Promise<{ set(ms), duration }> */
 (function () {
   const W = 1200, H = 900;          /* the design canvas */
   const LEAD = 520;                 /* the logo glides to the centre first; the rest waits for it */
@@ -157,8 +160,9 @@
     const rand = rng(20261202);
     stars(root, rand);
     burst(root, rand);
+    const dark = () => document.body.classList.contains('dark');
     const img = root.querySelector('.sp-baked');
-    img.src = sky;
+    img.src = dark() ? sky.dark : sky.light;
     try { await img.decode(); } catch (_) { /* the gradient sky shows instead */ }
     stage.append(root);
     host.append(stage);
@@ -167,17 +171,25 @@
     fit();
     if ('ResizeObserver' in window) new ResizeObserver(fit).observe(host);
 
-    const anims = root.getAnimations({ subtree: true }).map((a) => {
-      a.pause();
-      const el = a.effect && a.effect.target;
-      const name = a.animationName;
-      const goneSel = GONE[name];
-      const gone = goneSel && el ? el.closest(goneSel) : null;
-      const end = gone ? a.effect.getComputedTiming().endTime : Infinity;
-      return { a, glide: name === 'sp-breath', gone, end };
-    });
+    /* every animation, paused; collected again after a theme change, since parts
+       that only one theme shows (the shooting star, the white FX) come and go */
+    let anims = [];
+    const collect = () => {
+      anims = root.getAnimations({ subtree: true }).map((a) => {
+        a.pause();
+        const el = a.effect && a.effect.target;
+        const name = a.animationName;
+        const goneSel = GONE[name];
+        const gone = goneSel && el ? el.closest(goneSel) : null;
+        const end = gone ? a.effect.getComputedTiming().endTime : Infinity;
+        return { a, glide: name === 'sp-breath', gone, end };
+      });
+    };
+    collect();
 
+    let last = 0;
     function set(ms) {
+      last = ms;
       const own = ms - LEAD;
       root.classList.toggle('sp-iris', own >= IRIS_AT);
       for (const x of anims) {
@@ -185,6 +197,10 @@
         if (x.gone) x.gone.style.visibility = own >= x.end ? 'hidden' : '';
       }
     }
+    window.addEventListener('themechange', () => {
+      img.src = dark() ? sky.dark : sky.light;
+      requestAnimationFrame(() => { collect(); set(last); });
+    });
     set(0);
     return { set, duration: DURATION, root };
   }

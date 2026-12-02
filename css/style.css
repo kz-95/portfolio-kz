@@ -1099,7 +1099,6 @@ body.dark .mhs-browser {
   right: 0;
   bottom: 0;
   width: 27%;
-  aspect-ratio: 367 / 813;
   padding: 2.2cqw;
   background: linear-gradient(155deg, #2a2d34, #0c0d10);
   border-radius: 5cqw;
@@ -1110,21 +1109,27 @@ body.dark .mhs-browser {
   overflow: hidden;
   will-change: transform;
 }
+/* a status band for the island, then the app at its own 390 x 844 shape, so
+   the screens are never cropped and the island never sits on the app */
 .mhs-phone__screen {
   position: relative;
   width: 100%;
-  height: 100%;
   border-radius: 4cqw;
   overflow: hidden;
-  background: #0c0d10;
+  background: #f4f5f7;
+}
+body.dark .mhs-phone__screen {
+  background: #0e1116;
+}
+.mhs-phone__bar {
+  height: 3.2cqw;
+  display: grid;
+  place-items: center;
 }
 .mhs-phone__notch {
-  position: absolute;
-  top: 1.75cqw;
-  left: 50%;
-  transform: translateX(-50%);
+  display: block;
   width: 32%;
-  height: 2.2cqw;
+  height: 1.7cqw;
   border-radius: 100px;
   background: #07080a;
   box-shadow: inset 0 0 0 1px rgba(241, 241, 236, 0.08);
@@ -2847,8 +2852,23 @@ iframe.svc-preview__el {
   background: #0b1018;
 }
 .mhs-phone__stack {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  aspect-ratio: 390 / 844;
+}
+/* the home indicator's band keeps the app's tab bar clear of the round corners */
+.mhs-phone__home {
+  height: 2.6cqw;
+  display: grid;
+  place-items: center;
+}
+.mhs-phone__home span {
+  width: 34%;
+  height: 0.45cqw;
+  border-radius: 99px;
+  background: rgba(20, 22, 27, 0.35);
+}
+body.dark .mhs-phone__home span {
+  background: rgba(241, 241, 236, 0.4);
 }
 .mhs-phone__stack .mhs-phone__img {
   position: absolute;

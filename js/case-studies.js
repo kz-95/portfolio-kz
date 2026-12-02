@@ -156,7 +156,8 @@
 
     /* the app's own launch splash over its screen, played by scroll; under
        reduced motion (or without the player) the screen alone shows */
-    const sky = media && media.dataset.splashSky;
+    let sky = null;
+    try { sky = media && JSON.parse(media.dataset.splashSky || 'null'); } catch (_) { sky = null; }
     if (!sky || reduced || !hasST() || !window.FxSplash) return;
     whenNear(stage, () => {
       window.FxSplash.mount(media, { sky, css: 'css/fx-splash.css' + VER }).then((splash) => {

@@ -258,19 +258,20 @@ function renderCaseStudy(cs) {
   if (url) url.textContent = cs.mockupUrl || '';
   const browserImg = caseEl.querySelector('.mhs-browser__img');
   if (browserImg && cs.mockupBrowser) {
-    browserImg.src = cs.mockupBrowser;
+    themedImg(browserImg, cs.mockupBrowser);
     browserImg.alt = `${cs.titleLine1 || ''}${cs.titleLine2 || ''} screenshot`;
   }
   const media = caseEl.querySelector('.mhs-browser__media');
-  if (media && cs.mockupSplash && cs.mockupSplash.sky) media.dataset.splashSky = cs.mockupSplash.sky;
+  if (media && cs.mockupSplash && cs.mockupSplash.sky) media.dataset.splashSky = JSON.stringify(themed(cs.mockupSplash.sky));
 
   /* phone mockup: a stack of screens that change as the section scrolls */
   const stack = caseEl.querySelector('.mhs-phone__stack');
   const phones = cs.mockupPhones || (cs.mockupPhone ? [cs.mockupPhone] : []);
   if (stack) {
     stack.innerHTML = phones.map((src, i) =>
-      `<img class="mhs-phone__img${i === 0 ? ' is-on' : ''}" src="${esc(src)}" alt="" loading="lazy" decoding="async">`
+      `<img class="mhs-phone__img${i === 0 ? ' is-on' : ''}" alt="" loading="lazy" decoding="async">`
     ).join('');
+    stack.querySelectorAll('img').forEach((img, i) => themedImg(img, phones[i]));
   }
 
   /* live converter */
@@ -626,6 +627,25 @@ function ghIcon(url) {
   try { return new URL(url).hostname === 'github.com' ? '<span class="ic-gh" aria-hidden="true"></span>' : ''; } catch (_) { return ''; }
 }
 window.ghIcon = ghIcon;
+
+/* a picture given once, or as { light, dark } to follow the site's theme */
+function themed(v) {
+  return typeof v === 'string' ? { light: v, dark: v } : { light: v.light || v.dark, dark: v.dark || v.light };
+}
+const isDark = () => document.body.classList.contains('dark');
+function themedImg(img, v) {
+  const t = themed(v);
+  img.dataset.srcLight = t.light;
+  img.dataset.srcDark = t.dark;
+  img.src = isDark() ? t.dark : t.light;
+}
+window.addEventListener('themechange', (e) => {
+  const dark = e.detail ? e.detail.dark : isDark();
+  document.querySelectorAll('img[data-src-dark]').forEach((img) => {
+    const src = dark ? img.dataset.srcDark : img.dataset.srcLight;
+    if (img.getAttribute('src') !== src) img.src = src;
+  });
+});
 
 /* helpers */
 function qs(sel) { return document.querySelector(sel); }

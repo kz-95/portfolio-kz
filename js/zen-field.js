@@ -10,7 +10,7 @@
    canvas is transparent. It only runs while visible, drops to 30 fps when
    idle, and draws one still frame under reduced motion. */
 
-import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=50';
+import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=59';
 
 const RAMP = '.:-=+*#%@';          /* edge -> core density */
 const CODE = '01<>/{};=[]';        /* glyphs inside solid areas and in the dust */
@@ -106,8 +106,26 @@ function buildAtlas() {
   return c;
 }
 
+/* The SYSTEMS gears in a W x H box: centres, tooth tip and root radii, the hub
+   hole, and the offset of the thickness copy. Neighbours turn opposite ways,
+   at speeds set by their tooth counts, so they read as meshing. */
+function GEARS(W, H) {
+  const u = Math.min(W, H * 0.8);
+  /* broad teeth (few of them) and a big hub, so each reads on the lattice */
+  const mk = (x, y, R, teeth) => ({ x, y, R, r: R * 0.78, teeth, hole: R * 0.34 });
+  const gears = [
+    mk(W * 0.5 - u * 0.21, H * 0.6, u * 0.21, 8),
+    mk(W * 0.5 + u * 0.21, H * 0.6 + u * 0.04, u * 0.19, 7),
+    mk(W * 0.5 + u * 0.03, H * 0.6 - u * 0.34, u * 0.14, 6),
+  ];
+  const w0 = 0.55;
+  const spin = [w0, -w0 * 8 / 7, -w0 * 8 / 6];
+  return { gears, spin, ox: u * 0.045, oy: u * 0.036 };
+}
+
 /* Draw one shape into a W x H canvas (white on transparent). */
-function drawShape(ctx, spec, W, H) {
+function drawShape(ctx0, spec, W, H) {
+  let ctx = ctx0;
   const name = typeof spec === 'string' ? spec : spec.id;
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = '#fff';
@@ -195,41 +213,59 @@ function drawShape(ctx, spec, W, H) {
     ctx.font = `700 ${size}px "Space Mono", ui-monospace, monospace`;
     ctx.fillText(text, cx, H * 0.47 + size * 0.34);
   } else if (name === 'SYSTEMS') {
-    /* a private business system: a padlock with a three-node network etched
-       into its body, shaded like the cube so it reads on the glyph lattice */
-    const u = Math.min(W * 0.62, H * 0.42);          /* body width */
-    const bw = u, bh = u * 0.8;
-    const bodyTop = H * 0.5 - u * 0.19;
-    const bx = cx - bw / 2;
-    /* shackle: a thick arch whose legs run into the body */
-    ctx.globalAlpha = 0.62;
-    ctx.lineWidth = u * 0.12;
-    ctx.lineCap = 'butt';
-    ctx.beginPath();
-    ctx.moveTo(cx - u * 0.29, bodyTop + u * 0.04);
-    ctx.lineTo(cx - u * 0.29, bodyTop);
-    ctx.arc(cx, bodyTop, u * 0.29, Math.PI, Math.PI * 2);
-    ctx.lineTo(cx + u * 0.29, bodyTop + u * 0.04);
-    ctx.stroke();
-    /* body */
+    /* three meshing gears, each with a dimmer copy behind it for thickness;
+       the shader turns them (see GEARS and spin() in the vertex shader) */
+    const G = GEARS(W, H);
+    const gear = (g, dx, dy) => {
+      ctx.beginPath();
+      const step = (Math.PI * 2) / g.teeth;
+      for (let i = 0; i < g.teeth; i++) {
+        const a = i * step;
+        [[a - step * 0.5, g.r], [a - step * 0.22, g.r], [a - step * 0.14, g.R], [a + step * 0.14, g.R], [a + step * 0.22, g.r]].forEach(([ang, rad], k) => {
+          const x = g.x + dx + Math.cos(ang) * rad, y = g.y + dy + Math.sin(ang) * rad;
+          i === 0 && k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(g.x + dx, g.y + dy, g.hole, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+    };
+    /* the side wall: copies swept from the back to the front, laid in at the
+       cube's darkest face */
+    const wall = document.createElement('canvas');
+    wall.width = W; wall.height = H;
+    const front = ctx;
+    ctx = wall.getContext('2d');
+    ctx.fillStyle = '#fff';
+    for (let k = 6; k >= 1; k--) G.gears.forEach((g) => gear(g, (G.ox * k) / 6, (G.oy * k) / 6));
+    ctx = front;
+    ctx.globalAlpha = 0.4;
+    ctx.drawImage(wall, 0, 0);
     ctx.globalAlpha = 1;
-    ctx.beginPath();
-    ctx.roundRect ? ctx.roundRect(bx, bodyTop, bw, bh, u * 0.12) : ctx.rect(bx, bodyTop, bw, bh);
-    ctx.fill();
-    /* the network etched into it: links cut clean through, and each node a
-       bright dot inside an empty ring, so it reads on the lattice */
-    const nodes = [[cx - u * 0.23, bodyTop + bh * 0.34], [cx + u * 0.23, bodyTop + bh * 0.34], [cx, bodyTop + bh * 0.74]];
-    const dot = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); };
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.lineWidth = u * 0.06;
-    ctx.beginPath();
-    nodes.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    ctx.closePath();
-    ctx.stroke();
-    nodes.forEach(([x, y]) => dot(x, y, u * 0.12));
-    ctx.globalCompositeOperation = 'source-over';
-    nodes.forEach(([x, y]) => dot(x, y, u * 0.06));
+    G.gears.forEach((g) => gear(g, 0, 0));
   }
+}
+
+/* For SYSTEMS: the gear a point belongs to, 1-3 on a gear's face, 4-6 on its
+   thickness copy, 0 for anything else */
+function gearOf(spec, x, y, W, H) {
+  if ((typeof spec === 'string' ? spec : spec.id) !== 'SYSTEMS') return 0;
+  const G = GEARS(W, H);
+  let best = 0, bd = Infinity;
+  G.gears.forEach((g, i) => {
+    const df = Math.hypot(x - g.x, y - g.y);
+    if (df <= g.R * 1.05 && df < bd) { bd = df; best = i + 1; }
+  });
+  if (best) return best;
+  G.gears.forEach((g, i) => {
+    const db = Math.hypot(x - g.x - G.ox, y - g.y - G.oy);
+    if (db <= g.R * 1.05 && db < bd) { bd = db; best = i + 4; }
+  });
+  return best;
 }
 
 /* Sample a shape onto the glyph lattice: cells with enough coverage become targets. */
@@ -254,7 +290,7 @@ function sampleShape(spec, cols, rows, rand) {
       let ch;
       if (cov > 0.82 && rand() < 0.55) ch = CODE[Math.floor(rand() * CODE.length)];
       else ch = RAMP[Math.min(RAMP.length - 1, Math.floor(cov * RAMP.length))];
-      out.push({ x: (q + 0.5) / cols, y: (r + 0.5) / rows, g: ATLAS_CHARS.indexOf(ch), a: 0.6 + 0.4 * cov });
+      out.push({ x: (q + 0.5) / cols, y: (r + 0.5) / rows, g: ATLAS_CHARS.indexOf(ch), a: 0.6 + 0.4 * cov, gear: gearOf(spec, (q + 0.5) * S, (r + 0.5) * S, c.width, c.height) });
     }
   }
   /* shuffle so glyphs fly to unrelated places during a dissolve */
@@ -287,6 +323,11 @@ uniform vec2 uM2;
 uniform float uMStr;
 uniform vec2 uTilt;    /* pointer offset from the panel (or the phone's tilt), -1..1 */
 uniform vec2 uVel;     /* the cursor's speed, panel units per second */
+uniform float uSys;    /* which shape slot holds the gears, -1 if none */
+uniform vec3 uG1;      /* gear centres (panel units) and turn speeds (rad/s) */
+uniform vec3 uG2;
+uniform vec3 uG3;
+uniform vec2 uGOff;    /* the thickness copies sit this far off their gears */
 uniform float uBlast;  /* omni explosion progress 0..1, 0 when idle */
 uniform vec2 uBlastC;  /* explosion centre, panel coords (y down) */
 varying mediump float vGlyph;
@@ -309,9 +350,26 @@ vec3 push(vec2 px, vec2 m, float w) {
   return vec3(d / max(dist, 1.0) * f * uRadius * 0.5, f);
 }
 
+/* turn a point of the gear shape round its own gear (aS4G.w: 1-3 faces, 4-6 copies) */
+vec2 spin(vec2 p) {
+  float id = aS4G.w;
+  float g = id > 3.5 ? id - 3.0 : id;
+  vec3 G = uG1 * wt(g, 1.0) + uG2 * wt(g, 2.0) + uG3 * wt(g, 3.0);
+  vec2 c = G.xy + uGOff * step(3.5, id);
+  float ang = uTime * G.z;
+  vec2 d = (p - c) * uRes;
+  float cs = cos(ang), sn = sin(ang);
+  d = vec2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);
+  return c + d / uRes;
+}
+
 void main() {
   vec2 a = pick(uFrom);
   vec2 b = pick(uTo);
+  if (aS4G.w > 0.5) {
+    if (abs(uFrom - uSys) < 0.5) a = spin(a);
+    if (abs(uTo - uSys) < 0.5) b = spin(b);
+  }
   /* the dissolve sweeps left to right with some jitter */
   float delay = clamp(a.x * 0.6 + aR.y * 0.4, 0.0, 1.0) * 0.45;
   float t = clamp((uMorph - delay) / 0.55, 0.0, 1.0);
@@ -357,6 +415,18 @@ void main() {
   float gaTo = pickGA(uTo);
   vGlyph = floor(t < 0.5 ? gaFrom : gaTo);
   vAlpha = mix(fract(gaFrom), fract(gaTo), e);
+  /* the gears are lit like the cube: faces brighter toward the top left,
+     side walls dim; computed here so the light stays put while they turn */
+  if (aS4G.w > 0.5) {
+    float sysW = (abs(uFrom - uSys) < 0.5 ? 1.0 - e : 0.0) + (abs(uTo - uSys) < 0.5 ? e : 0.0);
+    float id = aS4G.w;
+    float g = id > 3.5 ? id - 3.0 : id;
+    vec2 c = (uG1 * wt(g, 1.0) + uG2 * wt(g, 2.0) + uG3 * wt(g, 3.0)).xy + uGOff * step(3.5, id);
+    vec2 d = (p - c) * uRes;
+    float face = 0.5 + 0.5 * dot(d / max(length(d), 1.0), vec2(-0.7071, -0.7071));
+    float lit = id < 3.5 ? mix(0.62, 1.15, face) : 0.5;
+    vAlpha *= mix(1.0, lit, sysW);
+  }
   vHeat = heat;
   gl_PointSize = uPt * (0.92 + 0.2 * aR.w) * (1.0 + 0.4 * clamp(heat, 0.0, 1.0));
 }`;
@@ -455,6 +525,8 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
     let prog, tex, buf, attribs;
     const STRIDE = 20; /* floats per particle: 5 x vec4 */
     let count = 0, cellCss = 9, data = null, lost = false;
+    /* the gear shape's slot and its gears, for the shader */
+    let sys = -1, gearU = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], gearOff = [0, 0];
 
     /* GPU objects; rebuilt from the same data after a lost context returns */
     function initGL() {
@@ -485,6 +557,10 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       const list = loopSteps.slice(0, MAX_STEPS);
       while (list.length < MAX_STEPS) list.push(list[list.length - 1]);
       const shapes = list.map((st) => sampleShape(st, cols, rows, rand));
+      sys = list.findIndex((st) => (typeof st === 'string' ? st : st.id) === 'SYSTEMS');
+      const G = GEARS(cols, rows);
+      gearU = G.gears.map((g, i) => [g.x / cols, g.y / rows, G.spin[i]]);
+      gearOff = [G.ox / cols, G.oy / rows];
       const real = Math.max(...shapes.map((s) => s.length));
       /* nothing sampled means canvas readback is blocked or blanked */
       if (!real) throw new Error('blank-sampling');
@@ -502,7 +578,7 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
         const t = shapes.map((s) => s[i] || dust());
         const o = i * STRIDE;
         arr.set([t[0].x, t[0].y, t[1].x, t[1].y, t[2].x, t[2].y, t[3].x, t[3].y], o);
-        arr.set([t[4].x, t[4].y, pack(t[4]), 0], o + 8);
+        arr.set([t[4].x, t[4].y, pack(t[4]), (sys >= 0 && t[sys].gear) || 0], o + 8);
         arr.set([pack(t[0]), pack(t[1]), pack(t[2]), pack(t[3])], o + 12);
         arr.set([rand(), rand(), rand(), rand()], o + 16);
       }
@@ -605,6 +681,11 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       prog.set('uMStr', strength);
       prog.set('uTilt', tilt);
       prog.set('uVel', vel);
+      prog.set('uSys', sys);
+      prog.set('uG1', gearU[0]);
+      prog.set('uG2', gearU[1]);
+      prog.set('uG3', gearU[2]);
+      prog.set('uGOff', gearOff);
       prog.set('uBlast', blast);
       prog.set('uBlastC', [0.5, 0.5]);
       prog.set('uBase', glyphBase(colors));
@@ -682,7 +763,8 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
         p[0] += (src[0] - p[0]) * k[i];
         p[1] += (src[1] - p[1]) * k[i];
       });
-      loop.setFps(morphing || blast > 0 || strength > 0.02 || leaning ? 60 : 30);
+      const turning = loopSteps[cur]?.id === 'SYSTEMS' || loopSteps[next]?.id === 'SYSTEMS';
+      loop.setFps(morphing || blast > 0 || strength > 0.02 || leaning || turning ? 60 : 30);
       safeDraw(t);
     });
     panel.classList.add('is-live');
