@@ -177,14 +177,15 @@
         "tags": "OFFLINE TOOL \u00b7 AI \u00b7 BUG TRACKER",
         "thumbStyle": "thumb-invoice",
         "thumbInitials": "QB",
-        "url": "https://quickbeak.com/QuickBeak",
+        "url": "https://quickbeak.com/",
         "gallery": [
           { "src": "img/quickbeak-1.webp", "caption": "Bug board - cycle status with a tap, filter by category, and export to Markdown, JSON, or CSV." },
           { "src": "img/quickbeak-2.webp", "caption": "Sync & Collaborate - share one offline list through a private Google Sheet; your API key never leaves the device." },
           { "src": "img/quickbeak-3.webp", "caption": "Rich bug editor - Magic Tidy rewrites messy notes into a clean report using your chosen AI model." }
         ],
-        "description": "Offline-first AI bug tracker built as a developer tool. Search, categorize, and resolve bugs without an internet connection.",
-        "liveUrl": "https://quickbeak.com/QuickBeak"
+        "description": "Single-file, offline-first issue tracker for indie developers: bugs, suggestions and feedback in one place. A local AI tidies rough notes so the text never leaves your machine, teams sync through a Google Sheet they own, and it installs with one line on Windows, macOS or Linux.",
+        "liveUrl": "https://quickbeak.com/",
+        "liveLabel": "Visit quickbeak.com"
       },
       {
         "id": "zen-resume",
