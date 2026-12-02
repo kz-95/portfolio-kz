@@ -149,7 +149,7 @@ Key design tokens live in `css/style.css` as custom properties and in `data.json
 ## Features
 
 - **WebGL hero arch** - flow-field fragment shader, mouse-reactive + scroll-parallaxed, falls back to CSS gradient
-- **ZEN field** - the about panel draws ZEN as ASCII code glyphs and loops ZEN, CODE, ACTIVITIES, SYSTEMS, VFX; the cursor pushes and heats the glyphs. One draw call, runs only while visible, 30 fps when idle, and falls back to canvas 2D when WebGL is unavailable (`?debug` shows which path ran)
+- **ZEN field** - the about panel draws ZEN as ASCII code glyphs and loops ZEN, CODE, 3D, SYSTEMS, VFX (VFX ends in an omni explosion); the cursor pushes and heats the glyphs. One draw call, runs only while visible, 30 fps when idle, and falls back to canvas 2D when WebGL is unavailable (`?debug` shows which path ran)
 - **Preview warm-up** - on desktop, hover-preview clips download one at a time while the page is idle, so a hover plays at once
 - **Dual theme** - manual toggle, persisted in `localStorage`
 - **Animated preloader** - percentage counter with GSAP-driven curtain reveal
@@ -164,7 +164,7 @@ Key design tokens live in `css/style.css` as custom properties and in `data.json
 
 ## Activity data
 
-The ZEN panel's CODE, ACTIVITIES and SYSTEMS steps read `activity.json` from the `data` branch.
+The lines under the ZEN panel's CODE and SYSTEMS steps read `activity.json` from the `data` branch.
 `.github/workflows/activity.yml` rebuilds it once a day with `scripts/activity.mjs`, and it never writes to `main`.
 It runs free, because Actions minutes are unlimited on public repositories.
 

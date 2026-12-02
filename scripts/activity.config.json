@@ -12,7 +12,6 @@
     "kz-95/quick-beak": { "name": "QuickBeak", "short": "QUICKBEAK", "glyph": "QB" },
     "kz-95/operativesrevolve": { "name": "Operatives site", "short": "OPERATIVES", "glyph": "OR" },
     "kz-95/Senang-Invoice": { "name": "Senang Invoice", "short": "SENANG", "glyph": "SI" },
-    "kz-95/MyHomeServicer": { "name": "My Home Servicer", "short": "MHS", "glyph": "MHS" },
-    "kz-95/portfolio-kz": { "name": "This portfolio", "short": "PORTFOLIO", "glyph": "ZK" }
+    "kz-95/MyHomeServicer": { "name": "My Home Servicer", "short": "MHS", "glyph": "MHS" }
   }
 }

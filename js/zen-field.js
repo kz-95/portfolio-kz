@@ -10,7 +10,7 @@
    canvas is transparent. It only runs while visible, drops to 30 fps when
    idle, and draws one still frame under reduced motion. */
 
-import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=29';
+import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=31';
 
 const RAMP = '.:-=+*#%@';          /* edge -> core density */
 const CODE = '01<>/{};=[]';        /* glyphs inside solid areas and in the dust */
@@ -21,7 +21,7 @@ const ATLAS_CELL = 48;
 const HOLD = 5.2;                   /* seconds a shape rests */
 const MORPH = 1.7;                  /* seconds a dissolve takes */
 
-/* The five-step loop. Without activity data the third step is the cube. */
+/* The five-step loop: the path from art to code, plus the work in between */
 const MAX_STEPS = 5;
 function baseSteps(vfxMeta) {
   return [
@@ -41,8 +41,8 @@ function ago(day, today) {
 }
 
 /* Recent work from scripts/activity.mjs (published daily to the data branch)
-   fills in CODE (latest project), ACTIVITIES (the heatmap) and SYSTEMS (work,
-   never named). Returns null to keep the base loop. */
+   fills in the lines under CODE (latest project) and SYSTEMS (work, never
+   named). Returns null to keep the base loop. */
 async function loadActivitySteps(url, vfxMeta) {
   if (!url) return null;
   try {
@@ -61,8 +61,6 @@ async function loadActivitySteps(url, vfxMeta) {
     const steps = baseSteps(vfxMeta);
     const r = a.recent[0];
     if (r) steps[1].meta = `${clean(r.name, 32)} · ${ago(r.last, today)}`;
-    const weeks = Math.round(a.counts.length / 7);
-    steps[2] = { id: 'HEAT', counts: a.counts, label: 'ACTIVITIES', meta: `${a.totals.commits} commits · last ${weeks} weeks` };
     if (a.work && a.work.commits) steps[3].meta = `${clean(a.work.name, 32)} · private · ${ago(a.work.last, today)}`;
     return steps;
   } catch (_) {
@@ -212,18 +210,6 @@ function drawShape(ctx, spec, W, H) {
     tile(x0, y0 + s + gap, 0.62);
     tile(x0 + s + gap, y0 + s + gap, 0.36);
     ctx.globalAlpha = 1;
-  } else if (name === 'HEAT') {
-    /* one block per day, a column per week; denser glyphs on busier days */
-    const counts = spec.counts || [];
-    const weeks = Math.ceil(counts.length / 7);
-    const max = Math.max(1, ...counts);
-    const cell = Math.min((W * 0.88) / weeks, (H * 0.5) / 7);
-    const x0 = cx - (cell * weeks) / 2, y0 = H * 0.47 - (cell * 7) / 2;
-    counts.forEach((n, i) => {
-      ctx.globalAlpha = n ? 0.36 + 0.64 * Math.sqrt(n / max) : 0.21;
-      ctx.fillRect(x0 + Math.floor(i / 7) * cell + cell * 0.09, y0 + (i % 7) * cell + cell * 0.09, cell * 0.82, cell * 0.82);
-    });
-    ctx.globalAlpha = 1;
   }
 }
 
@@ -280,6 +266,8 @@ uniform vec2 uM0;
 uniform vec2 uM1;
 uniform vec2 uM2;
 uniform float uMStr;
+uniform float uBlast;  /* omni explosion progress 0..1, 0 when idle */
+uniform vec2 uBlastC;  /* explosion centre, panel coords (y down) */
 varying mediump float vGlyph;
 varying mediump float vHeat;
 varying mediump float vAlpha;
@@ -318,6 +306,24 @@ void main() {
   vec3 k2 = push(px, uM2, 0.35);
   px += k0.xy + k1.xy + k2.xy;
   float heat = burst * 0.9 + k0.z + k1.z + k2.z;
+
+  /* omni explosion: a short inward charge, a fast burst out in every
+     direction with a slower fall back, and a hot shockwave ring */
+  if (uBlast > 0.0) {
+    vec2 d = px - uBlastC * uRes;
+    float dist = max(length(d), 1.0);
+    vec2 dir = d / dist;
+    float charge = smoothstep(0.0, 0.12, uBlast) * (1.0 - smoothstep(0.12, 0.2, uBlast));
+    float b = clamp((uBlast - 0.14) / 0.86, 0.0, 1.0);
+    float travel = b > 0.0 ? sin(3.14159 * pow(b, 0.55)) : 0.0;
+    /* most glyphs ride the expanding shell; the rest are slower inner debris */
+    float shell = step(0.3, aR.w);
+    float reach = mix(0.03 + 0.3 * aR.w, 0.3 + 0.07 * aR.y, shell) * uRes.y;
+    px += dir * (travel * reach - charge * 0.035 * uRes.y);
+    px += vec2(-dir.y, dir.x) * travel * reach * (aR.z - 0.5) * 0.12;
+    float ring = 1.0 - smoothstep(0.0, 0.05 * uRes.y, abs(dist - b * 0.8 * uRes.y));
+    heat += travel * 1.15 + ring * (1.0 - b) * 1.1 + charge * 0.7;
+  }
 
   gl_Position = vec4(px / uRes * 2.0 - 1.0, 0.0, 1.0);
   gl_Position.y = -gl_Position.y;
@@ -492,7 +498,13 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
     window.addEventListener('themechange', () => { colors = themeColors(); if (prefersReduced) safeDraw(0); });
 
     /* morph state: hold on `cur`, then dissolve to the next shape */
-    let cur = 0, next = 0, phaseT = 0, morphing = false, pendingSkip = false;
+    let cur = 0, next = 0, phaseT = 0, morphing = false, pendingSkip = false, blast = 0;
+    /* two explosions while the VFX spark holds: 0.6 s and 3.0 s in, 1.6 s each */
+    const BLASTS = [0.6, 3.0], BLAST_LEN = 1.6;
+    const blastAt = (t) => {
+      for (const s0 of BLASTS) if (t >= s0 && t < s0 + BLAST_LEN) return (t - s0) / BLAST_LEN;
+      return 0;
+    };
 
     /* cursor trail in panel coords (0..1, y down) */
     const trail = [[0.5, -1], [0.5, -1], [0.5, -1]];
@@ -542,6 +554,8 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       prog.set('uM1', trail[1]);
       prog.set('uM2', trail[2]);
       prog.set('uMStr', strength);
+      prog.set('uBlast', blast);
+      prog.set('uBlastC', [0.5, 0.5]);
       prog.set('uBase', glyphBase(colors));
       prog.set('uHot', colors.accentLite);
       prog.set('uCore', colors.accentLite.map((c) => c + (1 - c) * 0.75));
@@ -596,6 +610,7 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       } else if (morphing && phaseT > MORPH) {
         morphing = false; phaseT = 0; cur = next;
       }
+      blast = !morphing && loopSteps[cur]?.id === 'VFX' ? blastAt(phaseT) : 0;
       const active = t - lastMove < 1.2;
       strength += ((active ? 1 : 0) - strength) * Math.min(1, dt * (active ? 8 : 2.5));
       const k = [0.35, 0.18, 0.1];
@@ -604,7 +619,7 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
         p[0] += (src[0] - p[0]) * k[i];
         p[1] += (src[1] - p[1]) * k[i];
       });
-      loop.setFps(morphing || strength > 0.02 ? 60 : 30);
+      loop.setFps(morphing || blast > 0 || strength > 0.02 ? 60 : 30);
       safeDraw(t);
     });
     panel.classList.add('is-live');
