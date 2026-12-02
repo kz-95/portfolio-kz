@@ -1,5 +1,5 @@
 /* main.js - GSAP, Lenis, cursor, preloader, hero arch shader, ZEN field loader */
-import { createContext, createProgram, createQuad, fitCanvas, sizeWatcher, themeColors, toLinear, visibleLoop, QUAD_VS } from './gl.js?v=34';
+import { createContext, createProgram, createQuad, fitCanvas, sizeWatcher, themeColors, toLinear, visibleLoop, QUAD_VS } from './gl.js?v=37';
 
 if (window.__domReady) initAll();
 else document.addEventListener('dom:ready', initAll, { once: true });
@@ -28,9 +28,10 @@ function initAll() {
   }
 
   function scrollToTarget(target) {
-    if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.4 });
-    else if (typeof target === 'string') document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
-    else window.scrollTo({ top: target, behavior: 'smooth' });
+    if (lenis) { lenis.scrollTo(target, { offset: 0, duration: 1.4 }); return; }
+    const behavior = prefersReduced ? 'auto' : 'smooth';
+    if (typeof target === 'string') document.querySelector(target)?.scrollIntoView({ behavior });
+    else window.scrollTo({ top: target, behavior });
   }
 
   /* split hero name into chars */
@@ -514,7 +515,7 @@ function initZenField(prefersReduced, isTouch) {
   const io = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     io.disconnect();
-    import('./zen-field.js?v=34')
+    import('./zen-field.js?v=37')
       .then((m) => m.mountZenField(panel, canvas, { prefersReduced, isTouch }))
       .catch((err) => console.warn('[zen-field]', err));
   }, { rootMargin: '600px 0px' });

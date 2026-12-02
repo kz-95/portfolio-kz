@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,340;0,9..144,400;0,9..144,560;0,9..144,640;1,9..144,340;1,9..144,460&family=Archivo:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=34">
+  <link rel="stylesheet" href="css/style.css?v=37">
 </head>
 <body>
 
@@ -200,8 +200,27 @@
           <div class="case2__links reveal-up"><!-- filled --></div>
         </div>
         <div class="case2__side">
-          <div class="case2__video" data-cursor="view" data-work-id="kz-skills">
-            <video muted loop playsinline preload="none" aria-label="kz-skills: rules shown wrong, caught by a browser check, then fixed"></video>
+          <!-- splash: scrubbed by scroll, built from the site's own type and colours -->
+          <div class="ks-splash" data-cursor="view" data-work-id="kz-skills" role="img">
+            <div class="mhs-browser__bar" aria-hidden="true"><i></i><i></i><i></i><span class="mhs-browser__url"></span></div>
+            <div class="ks-splash__screen" aria-hidden="true">
+              <pre class="ks-splash__noise"></pre>
+              <div class="ks-splash__head">
+                <p class="ks-splash__cmd"><span class="ks-splash__prompt">$</span> <span class="ks-splash__typed"></span><i class="ks-splash__caret"></i></p>
+                <p class="ks-splash__out"></p>
+              </div>
+              <!-- the name arrives in the site's type, then morphs into the kz-skills wordmark -->
+              <div class="ks-splash__mark">
+                <div class="ks-splash__panel"><img class="ks-splash__logo" alt="" width="940" height="190" decoding="async"></div>
+                <div class="ks-splash__serif">
+                  <span class="ks-splash__word"><span>kz</span></span>
+                  <span class="ks-splash__word"><em>skills</em></span>
+                </div>
+              </div>
+              <ul class="ks-splash__rules"><!-- filled --></ul>
+              <p class="ks-splash__foot"></p>
+              <i class="ks-splash__scan"></i>
+            </div>
           </div>
           <div class="bench reveal-up">
             <p class="bench__note mono"><!-- filled --></p>
@@ -275,25 +294,25 @@
   <script src="vendor/lenis.min.js"></script>
 
   <!-- Theme toggle -->
-  <script src="js/theme.js?v=34"></script>
+  <script src="js/theme.js?v=37"></script>
   <!-- Data & render (non-module, runs first) -->
-  <script src="js/data.js?v=34"></script>
-  <script src="js/selectors.js?v=34"></script>
-  <script src="js/render.js?v=34"></script>
+  <script src="js/data.js?v=37"></script>
+  <script src="js/selectors.js?v=37"></script>
+  <script src="js/render.js?v=37"></script>
 
   <!-- Interaction modules -->
-  <script src="js/router.js?v=34"></script>
-  <script src="js/contact-modal.js?v=34"></script>
-  <script src="js/work-detail.js?v=34"></script>
-  <script src="js/work-cards.js?v=34"></script>
-  <script src="js/service-detail.js?v=34"></script>
-  <script src="js/hover-preview.js?v=34"></script>
-  <script src="js/preview-warm.js?v=34"></script>
-  <script src="js/case-studies.js?v=34"></script>
-  <script src="js/hacker-decode.js?v=34"></script>
+  <script src="js/router.js?v=37"></script>
+  <script src="js/contact-modal.js?v=37"></script>
+  <script src="js/work-detail.js?v=37"></script>
+  <script src="js/work-cards.js?v=37"></script>
+  <script src="js/service-detail.js?v=37"></script>
+  <script src="js/hover-preview.js?v=37"></script>
+  <script src="js/preview-warm.js?v=37"></script>
+  <script src="js/case-studies.js?v=37"></script>
+  <script src="js/hacker-decode.js?v=37"></script>
 
   <!-- Main (adapted to dom:ready) -->
-  <script type="module" src="js/main.js?v=34"></script>
+  <script type="module" src="js/main.js?v=37"></script>
 
   <!-- Local-only dev resizer (no-op on deployed site; files are gitignored) -->
   <script>

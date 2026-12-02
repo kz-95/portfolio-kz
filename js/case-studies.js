@@ -3,8 +3,9 @@
    01 OffTripFX: a live converter (sums allowed, like the app), the launch
    splash scrubbed by scroll inside the browser mockup, and phone screens that
    change as the section passes.
-   02 kz-skills: drag a filter row from wrong to right while the check's
-   verdict prints below, a benchmark drawn in glyphs, and the hero clip.
+   02 kz-skills: a splash scrubbed by scroll (install, name, rules, check),
+   drag a filter row from wrong to right while the check's verdict prints
+   below, and a benchmark drawn in glyphs.
 
    Everything waits until it is near the screen, runs on the GSAP that is
    already loaded, and has a still version under reduced motion. */
@@ -166,14 +167,21 @@
     let state = '';
     let typer = 0;
 
+    /* hidden copies of both verdicts share the typed text's grid cell, so the
+       terminal is always as tall as the longest one and never shifts the page */
+    term.innerHTML = Object.values(VERDICT).map(() => '<span class="fixer__ghost" aria-hidden="true"></span>').join('')
+      + '<span class="fixer__live"></span>';
+    [...term.querySelectorAll('.fixer__ghost')].forEach((g, i) => { g.textContent = Object.values(VERDICT)[i]; });
+    const live = term.querySelector('.fixer__live');
+
     function type(text) {
       clearInterval(typer);
-      if (reduced) { term.textContent = text; return; }
+      if (reduced) { live.textContent = text; return; }
       let n = 0;
-      term.textContent = '';
+      live.textContent = '';
       typer = setInterval(() => {
         n += 3;
-        term.textContent = text.slice(0, n);
+        live.textContent = text.slice(0, n);
         if (n >= text.length) clearInterval(typer);
       }, 16);
     }
@@ -239,16 +247,189 @@
     }, '-15% 0px');
   }
 
-  /* ── 02 hero clip: load near, play only on screen ────────── */
+  /* ── 02 splash: install, name, rules, check ─────────────── */
 
-  function initCase2Video() {
-    const v = document.querySelector('.case2__video video');
-    if (!v || !v.dataset.src) return;
-    whenNear(v, () => {
-      v.src = v.dataset.src;
-      if (reduced) return; /* first frame only */
-      new IntersectionObserver(([e]) => { e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }, { threshold: 0.2 }).observe(v);
+  /* The splash is one paused timeline scrubbed by scroll, like the OffTripFX
+     launch splash in 01. Text, glyph noise and pass states are all derived
+     from the timeline's time, so scrubbing back and forth always lands on
+     the same frame. */
+  const NOISE = '.:+=*#/\\<>{}[]()01;';
+  const SCAN_AT = 7.8;   /* the check line starts its sweep */
+  const SCAN_FOR = 1.9;  /* and crosses the screen in this long */
+
+  /* 0..1 from three integers; stable for the same inputs */
+  function hash(a, b, c) {
+    let h = Math.imul(a + 1, 374761393) ^ Math.imul(b + 1, 668265263) ^ Math.imul(c + 1, 1274126177);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+
+  function initSplash() {
+    const root = document.querySelector('.ks-splash');
+    if (!root) return;
+    const screen = root.querySelector('.ks-splash__screen');
+    const noise = root.querySelector('.ks-splash__noise');
+    const typed = root.querySelector('.ks-splash__typed');
+    const head = root.querySelector('.ks-splash__head');
+    const out = root.querySelector('.ks-splash__out');
+    const mark = root.querySelector('.ks-splash__mark');
+    const panel = root.querySelector('.ks-splash__panel');
+    const logo = root.querySelector('.ks-splash__logo');
+    const serif = root.querySelector('.ks-splash__serif');
+    const words = [...root.querySelectorAll('.ks-splash__word > *')];
+    const rules = [...root.querySelectorAll('.ks-rule')];
+    const foot = root.querySelector('.ks-splash__foot');
+    const scan = root.querySelector('.ks-splash__scan');
+    const cmd = typed.dataset.text || '';
+    const done = foot.dataset.done || '';
+
+    /* glyph field: noise text sized to the screen, cleared outward from the
+       centre where the name appears and kept off the terminal text */
+    const field = { appear: 0, heat: 0, clear: 0 };
+    const lift = { k: 1 };  /* 1: the name sits at the screen's centre */
+    let cols = 0, rows = 0, step = 0, drawn = '', lifted = 0;
+    let keepOut = [];
+    let passAt = rules.map(() => SCAN_AT);
+
+    function measure() {
+      noise.textContent = '';
+      drawn = '';
+      const probe = document.createElement('span');
+      probe.textContent = '0'.repeat(20);
+      noise.appendChild(probe);
+      const pr = probe.getBoundingClientRect();
+      noise.textContent = '';
+      const sr = screen.getBoundingClientRect();
+      if (!sr.width || !pr.width) return;
+      const cw = pr.width / 20, lh = pr.height;
+      cols = Math.ceil(sr.width / cw) + 1;
+      rows = Math.ceil(sr.height / lh) + 1;
+      /* the text boxes at their longest, in glyph cells, plus a cell of air */
+      typed.textContent = cmd;
+      foot.textContent = '✓ ' + done;
+      keepOut = [...head.querySelectorAll('p'), foot].map((el) => {
+        const rg = document.createRange();
+        rg.selectNodeContents(el);
+        const r = rg.getBoundingClientRect();
+        return [Math.floor((r.left - sr.left) / cw) - 1, Math.floor((r.top - sr.top) / lh),
+          Math.ceil((r.right - sr.left) / cw) + 1, Math.ceil((r.bottom - sr.top) / lh)];
+      });
+      /* forget what was shown, so the next sync writes it back */
+      typedN = -1; footKey = null;
+      /* each rule passes when the line reaches its centre */
+      passAt = rules.map((li) => {
+        const r = li.getBoundingClientRect();
+        return SCAN_AT + SCAN_FOR * ((r.left + r.width / 2 - sr.left) / sr.width);
+      });
+      /* how far the name's resting place sits above the screen's centre */
+      lifted = screen.clientHeight / 2 - (mark.offsetTop + mark.offsetHeight / 2);
+    }
+
+    function draw() {
+      const { appear, heat, clear } = field;
+      let txt = '';
+      if (appear > 0 && cols) {
+        const rx = cols / 2, ry = rows / 2;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const dx = (c - rx) / rx, dy = (r - ry) / ry;
+            const d = Math.sqrt(dx * dx + dy * dy) / Math.SQRT2 + (hash(r, c, 2) - 0.5) * 0.12;
+            if (hash(r, c, 1) > appear || d < clear
+              || keepOut.some((k) => c >= k[0] && c < k[2] && r >= k[1] && r < k[3])) { txt += ' '; continue; }
+            const flick = hash(r, c, step + 7) < heat;
+            txt += NOISE[Math.floor(hash(r, c, flick ? step + 3 : 0) * NOISE.length)];
+          }
+          txt += '\n';
+        }
+      }
+      if (txt !== drawn) { noise.textContent = txt; drawn = txt; }
+    }
+
+    let typedN = -1, footKey = '', liftKey = '';
+    function sync(t) {
+      const n = Math.round(Math.min(1, t / 1.5) * cmd.length);
+      if (n !== typedN) { typed.textContent = cmd.slice(0, n); typedN = n; }
+      root.classList.toggle('is-typing', t < 1.75);
+      step = Math.floor(t * 14);
+      draw();
+      const lk = lift.k.toFixed(4) + '|' + lifted;
+      if (lk !== liftKey) {
+        liftKey = lk;
+        mark.style.transform = lift.k ? `translateY(${(lifted * lift.k).toFixed(2)}px)` : '';
+      }
+      let passed = 0;
+      rules.forEach((li, i) => {
+        const ok = t >= passAt[i];
+        li.classList.toggle('is-pass', ok);
+        if (ok) passed++;
+      });
+      /* the foot reports what the check is doing */
+      let text = '', state = '';
+      if (passed === rules.length && rules.length) { text = '✓ ' + done; state = 'done'; }
+      else if (t >= SCAN_AT) { text = '> ' + rules[passed].dataset.check; state = 'run'; }
+      else if (t >= 7.3) { text = `✗ ${rules.length} failing`; state = 'fail'; }
+      const key = state + text;
+      if (key !== footKey) { foot.textContent = text; foot.dataset.state = state; footKey = key; }
+    }
+
+    const live = hasST() && !reduced;
+    if (!live) {
+      /* the finished frame, as the CSS lays it out */
+      Object.assign(field, { appear: 1, heat: 0, clear: 0.62 });
+      lift.k = 0;
+      head.style.opacity = '0.42';
+      const still = () => { measure(); sync(99); };
+      still();
+      if (document.fonts) document.fonts.ready.then(still);
+      return;
+    }
+
+    /* start states are set once; the timeline only tweens forward from them,
+       so a scroll refresh at any point lands on the same frame */
+    gsap.set(noise, { autoAlpha: 0 });
+    gsap.set(out, { autoAlpha: 0, y: 6 });
+    gsap.set(serif, { autoAlpha: 1 });
+    gsap.set(words, { yPercent: 118 });
+    gsap.set(panel, { autoAlpha: 0, clipPath: 'inset(48% 30% 48% 30% round 2.2cqw)' });
+    gsap.set(logo, { clipPath: 'inset(0% 100% 0% 0%)' });
+    gsap.set(rules, { autoAlpha: 0, yPercent: 35 });
+    gsap.set(scan, { xPercent: -100, autoAlpha: 0 });
+
+    const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' }, onUpdate: () => sync(tl.time()) });
+    /* boot: the command types, code glyphs fill the screen and heat up */
+    tl.to(field, { appear: 1, duration: 2.0 }, 0)
+      .to(noise, { autoAlpha: 1, duration: 1.2 }, 0)
+      .to(out, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 1.65)
+      .to(field, { heat: 0.55, duration: 1.4, ease: 'power1.in' }, 2.0)
+      /* the glyphs clear from the centre and the name rises in the site's type */
+      .to(field, { clear: 0.62, duration: 1.4, ease: 'power2.out' }, 3.0)
+      .to(words, { yPercent: 0, duration: 0.9, stagger: 0.18, ease: 'power3.out' }, 3.3)
+      .to(head, { autoAlpha: 0.42, duration: 0.6 }, 3.6)
+      /* morph: a line opens into the blue panel, the serif leaves, the wordmark wipes in */
+      .to(panel, { autoAlpha: 1, duration: 0.15 }, 4.5)
+      .to(panel, { clipPath: 'inset(48% 0% 48% 0% round 2.2cqw)', duration: 0.4, ease: 'power3.out' }, 4.5)
+      .to(panel, { clipPath: 'inset(0% 0% 0% 0% round 2.2cqw)', duration: 0.5, ease: 'power3.inOut' }, 4.85)
+      .to(words, { yPercent: -118, duration: 0.45, stagger: 0.06, ease: 'power2.in' }, 4.75)
+      .to(logo, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'power2.inOut' }, 5.05)
+      .to(field, { heat: 0.04, duration: 1.0 }, 4.6)
+      .to(noise, { autoAlpha: 0.55, duration: 1.0 }, 4.6)
+      /* it settles into place and the rule sets deal in, failing */
+      .to(lift, { k: 0, duration: 0.9, ease: 'power3.inOut' }, 5.7)
+      .to(rules, { autoAlpha: 1, yPercent: 0, duration: 0.7, stagger: 0.14, ease: 'power3.out' }, 6.4)
+      /* the check sweeps across and passes each one */
+      .to(scan, { autoAlpha: 1, duration: 0.2 }, SCAN_AT)
+      .to(scan, { xPercent: 0, duration: SCAN_FOR }, SCAN_AT)
+      .to(scan, { autoAlpha: 0, duration: 0.3 }, SCAN_AT + SCAN_FOR - 0.15)
+      .to({}, { duration: 1.0 }, SCAN_AT + SCAN_FOR);
+
+    measure();
+    sync(0);
+    ScrollTrigger.create({
+      trigger: root, start: 'top 85%', end: 'bottom 45%',
+      animation: tl, scrub: 0.6,
+      onRefresh: () => { measure(); sync(tl.time()); },
     });
+    if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
   }
 
   function init() {
@@ -256,7 +437,7 @@
     initFxStage();
     initFixer();
     initBench();
-    initCase2Video();
+    initSplash();
   }
   if (window.__domReady) init();
   else document.addEventListener('dom:ready', init, { once: true });

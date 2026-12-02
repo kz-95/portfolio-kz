@@ -316,9 +316,24 @@ function renderCaseStudy2(cs) {
   if (note) note.textContent = cs.benchNote || '';
   const rows = el.querySelector('.bench__rows');
   if (rows) rows.dataset.bench = JSON.stringify(cs.bench || []);
-  const vid = el.querySelector('.case2__video video');
-  if (vid && cs.video) vid.dataset.src = cs.video;
-  if (vid && cs.poster) vid.poster = cs.poster;
+  renderSplash(el.querySelector('.ks-splash'), cs.splash);
+}
+
+/* kz-skills splash: the text and rule sets; case-studies.js animates it */
+function renderSplash(el, sp) {
+  if (!el) return;
+  if (!sp) { el.remove(); return; }
+  el.setAttribute('aria-label', sp.label || '');
+  el.querySelector('.mhs-browser__url').textContent = sp.url || '';
+  if (sp.wordmark) el.querySelector('.ks-splash__logo').src = sp.wordmark;
+  el.querySelector('.ks-splash__typed').dataset.text = sp.cmd || '';
+  el.querySelector('.ks-splash__out').textContent = sp.out || '';
+  el.querySelector('.ks-splash__foot').dataset.done = sp.done || '';
+  el.querySelector('.ks-splash__rules').innerHTML = (sp.rules || []).map((r) => `
+    <li class="ks-rule" data-check="${esc(r.check)}">
+      <span class="ks-rule__name"><span class="ks-rule__id">${esc(r.id)}</span> ${esc(r.name)}</span>
+      <span class="ks-rule__st"><b class="ks-rule__fail">\u2717 ${esc(r.flag)}</b><b class="ks-rule__pass">\u2713 pass</b></span>
+    </li>`).join('');
 }
 
 /* selected works */

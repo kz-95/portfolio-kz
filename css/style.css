@@ -33,15 +33,19 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
+/* Native smooth scrolling only without JS. With JS, Lenis scrolls (or, under
+   reduced motion, jumps are instant). If ScrollTrigger sees smooth scrolling
+   when it starts, it puts it back inline after every refresh, and after a
+   touch scroll its measuring scrolls get animated, so every trigger lands
+   off by the scroll position at the time of the refresh. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.js) {
+    scroll-behavior: smooth;
+  }
 }
 html.lenis,
 html.lenis body {
   height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
 }
 
 html,
@@ -1100,28 +1104,6 @@ body.dark .mhs-browser {
   height: 100%;
   object-fit: cover;
   object-position: top center;
-}
-.mhs-browser__bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: #1d2026;
-  padding: 10px 14px;
-}
-.mhs-browser__bar i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #4d525c;
-}
-.mhs-browser__url {
-  margin-left: 10px;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  color: #9aa0ad;
-  background: rgba(241, 241, 236, 0.07);
-  border-radius: 6px;
-  padding: 3px 12px;
 }
 
 /* ── case stats ───────────────────────────────────────────── */
@@ -3006,18 +2988,222 @@ iframe.svc-preview__el {
   flex-wrap: wrap;
   gap: 0.8rem;
 }
-.case2__video {
-  border-radius: 16px;
+
+/* splash: a dark screen in both themes, so its highlights use accent-lite */
+.ks-splash {
+  container-type: inline-size;
+  border-radius: 14px;
   overflow: hidden;
-  background: #1f3bdc;
-  aspect-ratio: 16 / 9;
+  border: 1px solid rgba(241, 241, 236, 0.12);
+  background: #0d0f13;
   box-shadow: 0 30px 70px rgba(20, 22, 27, 0.22);
 }
-.case2__video video {
-  display: block;
+.ks-splash__screen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  display: flex;
+  flex-direction: column;
+  gap: 2cqw;
+  padding: 4.4cqw 5cqw 3.8cqw;
+  overflow: hidden;
+  color: #f1f1ec;
+  background:
+    radial-gradient(80% 65% at 50% 45%, rgba(241, 241, 236, 0.05), transparent 70%),
+    #0d0f13;
+}
+.ks-splash__noise {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  font: 400 max(8px, 1.55cqw) / 1.45 var(--font-mono);
+  color: rgba(241, 241, 236, 0.16);
+  white-space: pre;
+  overflow: hidden;
+  opacity: 0.55;
+  pointer-events: none;
+  user-select: none;
+}
+.ks-splash__head,
+.ks-splash__foot {
+  position: relative;
+  margin: 0;
+  font: 400 max(9px, 2.05cqw) / 1.6 var(--font-mono);
+}
+.ks-splash__head {
+  color: #c8cbd2;
+}
+.ks-splash__head p {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ks-splash__prompt {
+  color: var(--accent-lite);
+}
+.ks-splash__out {
+  color: #8b909b;
+}
+.ks-splash__caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 0.1em;
+  vertical-align: -0.18em;
+  background: var(--accent-lite);
+  opacity: 0;
+}
+.ks-splash.is-typing .ks-splash__caret {
+  opacity: 1;
+  animation: ks-caret 1s steps(2, jump-none) infinite;
+}
+@keyframes ks-caret {
+  to { opacity: 0; }
+}
+.ks-splash__mark {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+/* the kz-skills wordmark exactly as the project draws it: Inter 900, warped
+   into a receding plane, white with a lime dash, on its blue panel */
+.ks-splash__panel {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  aspect-ratio: 1104 / 232;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2.2cqw;
+  background: #2f5bd3;
+}
+.ks-splash__logo {
+  display: block;
+  width: 85.1%;
+  height: auto;
+}
+/* the site's type for the first beat; hidden unless the timeline runs */
+.ks-splash__serif {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  font-family: var(--font-display);
+  font-weight: 560;
+  font-size: 12.5cqw;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  visibility: hidden;
+}
+/* line masks, as in the section titles; the padding keeps the italic tail */
+.ks-splash__word {
+  display: block;
+  overflow: hidden;
+  padding: 0.06em 0.06em 0.18em;
+  margin: -0.06em -0.06em -0.18em;
+}
+.ks-splash__word > * {
+  display: block;
+}
+.ks-splash__word em {
+  color: var(--accent-lite);
+}
+.ks-splash__rules {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ks-rule {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1cqw;
+  padding: 1.5cqw 1.9cqw;
+  border: 1px solid rgba(241, 241, 236, 0.12);
+  border-radius: 1.6cqw;
+  /* opaque, so the glyph field never shows through the text */
+  background: #14171c;
+  font-size: max(9px, 2.05cqw);
+  transition: border-color 0.35s, background-color 0.35s;
+}
+.ks-rule__name {
+  color: #e6e7ea;
+  white-space: nowrap;
+}
+.ks-rule__id,
+.ks-rule__st {
+  font-family: var(--font-mono);
+}
+.ks-rule__id {
+  margin-right: 0.3em;
+  color: var(--accent-lite);
+}
+.ks-rule__st {
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+.ks-rule__st b {
+  font-weight: 400;
+}
+.ks-rule__fail {
+  color: #e5484d;
+}
+.ks-rule__pass {
+  display: none;
+  color: #4cc38a;
+}
+.ks-rule.is-pass {
+  border-color: color-mix(in srgb, var(--accent-lite) 55%, transparent);
+  background: color-mix(in srgb, var(--accent-lite) 10%, #14171c);
+}
+.ks-rule.is-pass .ks-rule__fail {
+  display: none;
+}
+.ks-rule.is-pass .ks-rule__pass {
+  display: inline;
+}
+.ks-splash__foot {
+  min-height: 1.6em;
+  color: #8b909b;
+}
+.ks-splash__foot[data-state="fail"] {
+  color: #e5484d;
+}
+.ks-splash__foot[data-state="run"] {
+  color: #c8cbd2;
+}
+.ks-splash__foot[data-state="done"] {
+  color: #4cc38a;
+}
+/* the check: a line with a soft trail, swept across by xPercent */
+.ks-splash__scan {
+  position: absolute;
+  inset: 0;
+  border-right: 2px solid var(--accent-lite);
+  background: linear-gradient(90deg, transparent 65%, color-mix(in srgb, var(--accent-lite) 16%, transparent));
+  box-shadow: 8px 0 22px -10px var(--accent-lite);
+  visibility: hidden;
+  pointer-events: none;
+}
+/* narrow: a taller screen, and each rule's verdict under its name */
+@container (max-width: 460px) {
+  .ks-splash__screen {
+    aspect-ratio: 4 / 3;
+  }
+  .ks-rule {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15em;
+  }
 }
 
 /* drag-to-fix */
@@ -3144,7 +3330,7 @@ iframe.svc-preview__el {
   accent-color: var(--accent);
 }
 .fixer__term {
-  min-height: 4.6em;
+  display: grid;
   margin: 0;
   padding: 0.8rem 1rem;
   border-radius: 12px;
@@ -3152,11 +3338,20 @@ iframe.svc-preview__el {
   color: #e5484d;
   font-size: 0.72rem;
   line-height: 1.55;
+  /* a terminal, not a label: no .mono casing */
+  text-transform: none;
+  letter-spacing: 0;
   white-space: pre-wrap;
   transition: color 0.3s;
 }
 .fixer.is-fixed .fixer__term {
   color: #4cc38a;
+}
+.fixer__term > * {
+  grid-area: 1 / 1;
+}
+.fixer__ghost {
+  visibility: hidden;
 }
 
 /* glyph benchmark */
@@ -3227,9 +3422,4 @@ iframe.svc-preview__el {
   .fixer__stage {
     height: 176px;
   }
-}
-/* the check output is a terminal, not a label */
-.fixer__term {
-  text-transform: none;
-  letter-spacing: 0;
 }

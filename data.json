@@ -252,8 +252,6 @@
       }
     ],
     "benchNote": "UI check failures introduced across eight tasks, without and with the skills.",
-    "video": "vid/kzskills-hero.mp4",
-    "poster": "img/kzskills-hero-poster.webp",
     "links": [
       {
         "label": "See the rules live",
@@ -264,6 +262,40 @@
         "url": "https://github.com/kz-95/kz-skills"
       }
     ],
+    "splash": {
+      "url": "kz-95.github.io/kz-skills",
+      "wordmark": "img/kzskills-wordmark.webp",
+      "cmd": "npx skills add kz-95/kz-skills",
+      "out": "+ 13 skills · 94 rules · 12 checks",
+      "rules": [
+        {
+          "id": "T1",
+          "name": "Tables",
+          "check": "table-check.js",
+          "flag": "BOX"
+        },
+        {
+          "id": "Y2",
+          "name": "Contrast",
+          "check": "contrast-check.js",
+          "flag": "LOW"
+        },
+        {
+          "id": "C5",
+          "name": "Charts",
+          "check": "layout-audit.js",
+          "flag": "FOCUS BOX"
+        },
+        {
+          "id": "G6",
+          "name": "Diagrams",
+          "check": "diagram-check.js",
+          "flag": "LABEL ON LINE"
+        }
+      ],
+      "done": "4 checks · no failures",
+      "label": "kz-skills installs, its name resolves out of code and becomes the kz-skills wordmark, four rule sets arrive failing, and a browser check sweeps across and passes them"
+    },
     "work": {
       "id": "kz-skills",
       "title": "KZ Skills",
