@@ -1,5 +1,5 @@
 /* main.js - GSAP, Lenis, cursor, preloader, hero arch shader, ZEN field loader */
-import { createContext, createProgram, createQuad, fitCanvas, sizeWatcher, themeColors, toLinear, visibleLoop, QUAD_VS } from './gl.js?v=26';
+import { createContext, createProgram, createQuad, fitCanvas, sizeWatcher, themeColors, toLinear, visibleLoop, QUAD_VS } from './gl.js?v=27';
 
 if (window.__domReady) initAll();
 else document.addEventListener('dom:ready', initAll, { once: true });
@@ -281,45 +281,40 @@ function initAll() {
       }, { passive: true });
       document.documentElement.addEventListener('mouseleave', () => cursor.classList.remove('is-active'));
 
-      /* FIX #1: cursor label: VIEW for viewable (big ring), CLICK for clickable (smaller ring) */
-      document.querySelectorAll('[data-cursor]').forEach((el) => {
-        el.addEventListener('pointerenter', () => {
-          const kind = el.dataset.cursor;
-          if (kind === 'view') {
-            cursor.classList.add('is-view');
-            if (label) label.textContent = 'VIEW';
-          } else {
-            cursor.classList.add('is-hover');
-            if (label) {
-              const isExternal = el.getAttribute('target') === '_blank' 
-                || el.getAttribute('rel') === 'noopener'
-                || el.dataset.serviceTarget === '_blank';
-              label.textContent = isExternal ? 'LINK' : 'CLICK';
-            }
-          }
-        });
-        el.addEventListener('pointerleave', () => {
-          cursor.classList.remove('is-view', 'is-hover');
-          if (label) label.textContent = '';
-        });
-      });
-
-      /* FIX #2: clickable items: smaller ring + CLICK label */
-      document.querySelectorAll('a, button, .work-card').forEach((el) => {
-        el.addEventListener('pointerenter', () => {
-          cursor.classList.add('is-hover');
-          if (label && !el.dataset.cursor) {
-            const isExternal = el.getAttribute('target') === '_blank' 
-              || el.getAttribute('rel') === 'noopener'
-              || el.dataset.serviceTarget === '_blank';
-            label.textContent = isExternal ? 'LINK' : 'CLICK';
-          }
-        });
-        el.addEventListener('pointerleave', () => {
-          cursor.classList.remove('is-hover');
-          if (label && !el.dataset.cursor) label.textContent = '';
-        });
-      });
+      /* Cursor state follows whatever the pointer is over, worked out on each
+         pointerover, so elements made later (overlays and their cards) and
+         labels such as the theme toggle get it too. VIEW for viewable items,
+         LINK for links that open a new tab, CLICK for anything else clickable. */
+      const CLICKABLE = 'a, button, label, summary, [role="button"], .work-card, .work-expanded__other-card';
+      let current = null;
+      const setState = (el) => {
+        if (el === current) return;
+        current = el;
+        cursor.classList.remove('is-view', 'is-hover');
+        if (label) label.textContent = '';
+        if (!el) return;
+        if (el.dataset.cursor === 'view') {
+          cursor.classList.add('is-view');
+          if (label) label.textContent = 'VIEW';
+          return;
+        }
+        cursor.classList.add('is-hover');
+        if (label) {
+          const isExternal = el.getAttribute('target') === '_blank'
+            || el.getAttribute('rel') === 'noopener'
+            || el.dataset.serviceTarget === '_blank';
+          label.textContent = isExternal ? 'LINK' : 'CLICK';
+        }
+      };
+      document.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        setState(e.target.closest?.(`[data-cursor], ${CLICKABLE}`) || null);
+      }, { passive: true });
+      /* an overlay closing under a still pointer removes the hovered element */
+      window.addEventListener('pointermove', () => {
+        if (current && !current.isConnected) setState(null);
+      }, { passive: true });
+      document.documentElement.addEventListener('mouseleave', () => setState(null));
     }
   }
 
@@ -519,7 +514,7 @@ function initZenField(prefersReduced, isTouch) {
   const io = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     io.disconnect();
-    import('./zen-field.js?v=26')
+    import('./zen-field.js?v=27')
       .then((m) => m.mountZenField(panel, canvas, { prefersReduced, isTouch }))
       .catch((err) => console.warn('[zen-field]', err));
   }, { rootMargin: '600px 0px' });

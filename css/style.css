@@ -270,11 +270,11 @@ body.dark .btn-pill--paper:hover {
   .js .cursor.is-active {
     opacity: 1;
   }
+  /* while the custom cursor is up it replaces the native one everywhere,
+     including parts that set their own pointer (theme toggle, overlay cards) */
   .has-cursor body,
-  .has-cursor a,
-  .has-cursor button,
-  .has-cursor [data-cursor] {
-    cursor: none;
+  .has-cursor body * {
+    cursor: none !important;
   }
   .cursor__dot {
     position: absolute;
