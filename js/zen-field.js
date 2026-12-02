@@ -10,7 +10,7 @@
    canvas is transparent. It only runs while visible, drops to 30 fps when
    idle, and draws one still frame under reduced motion. */
 
-import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=44';
+import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=48';
 
 const RAMP = '.:-=+*#%@';          /* edge -> core density */
 const CODE = '01<>/{};=[]';        /* glyphs inside solid areas and in the dust */
@@ -195,21 +195,40 @@ function drawShape(ctx, spec, W, H) {
     ctx.font = `700 ${size}px "Space Mono", ui-monospace, monospace`;
     ctx.fillText(text, cx, H * 0.47 + size * 0.34);
   } else if (name === 'SYSTEMS') {
-    /* modules wired together, shaded like the cube: nothing more specific */
-    const s = Math.min(W * 0.27, H * 0.2);
-    const gap = s * 0.28;
-    const x0 = cx - s - gap / 2, y0 = H * 0.47 - s - gap / 2;
-    const tile = (x, y, a) => {
-      ctx.globalAlpha = a;
-      ctx.beginPath();
-      ctx.roundRect ? ctx.roundRect(x, y, s, s, s * 0.16) : ctx.rect(x, y, s, s);
-      ctx.fill();
-    };
-    tile(x0, y0, 1);
-    tile(x0 + s + gap, y0, 0.62);
-    tile(x0, y0 + s + gap, 0.62);
-    tile(x0 + s + gap, y0 + s + gap, 0.36);
+    /* a private business system: a padlock with a three-node network etched
+       into its body, shaded like the cube so it reads on the glyph lattice */
+    const u = Math.min(W * 0.62, H * 0.42);          /* body width */
+    const bw = u, bh = u * 0.8;
+    const bodyTop = H * 0.5 - u * 0.19;
+    const bx = cx - bw / 2;
+    /* shackle: a thick arch whose legs run into the body */
+    ctx.globalAlpha = 0.62;
+    ctx.lineWidth = u * 0.12;
+    ctx.lineCap = 'butt';
+    ctx.beginPath();
+    ctx.moveTo(cx - u * 0.29, bodyTop + u * 0.04);
+    ctx.lineTo(cx - u * 0.29, bodyTop);
+    ctx.arc(cx, bodyTop, u * 0.29, Math.PI, Math.PI * 2);
+    ctx.lineTo(cx + u * 0.29, bodyTop + u * 0.04);
+    ctx.stroke();
+    /* body */
     ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(bx, bodyTop, bw, bh, u * 0.12) : ctx.rect(bx, bodyTop, bw, bh);
+    ctx.fill();
+    /* the network etched into it: links cut clean through, and each node a
+       bright dot inside an empty ring, so it reads on the lattice */
+    const nodes = [[cx - u * 0.23, bodyTop + bh * 0.34], [cx + u * 0.23, bodyTop + bh * 0.34], [cx, bodyTop + bh * 0.74]];
+    const dot = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); };
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineWidth = u * 0.06;
+    ctx.beginPath();
+    nodes.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+    ctx.stroke();
+    nodes.forEach(([x, y]) => dot(x, y, u * 0.12));
+    ctx.globalCompositeOperation = 'source-over';
+    nodes.forEach(([x, y]) => dot(x, y, u * 0.06));
   }
 }
 
@@ -266,6 +285,8 @@ uniform vec2 uM0;
 uniform vec2 uM1;
 uniform vec2 uM2;
 uniform float uMStr;
+uniform vec2 uTilt;    /* pointer offset from the panel (or the phone's tilt), -1..1 */
+uniform vec2 uVel;     /* the cursor's speed, panel units per second */
 uniform float uBlast;  /* omni explosion progress 0..1, 0 when idle */
 uniform vec2 uBlastC;  /* explosion centre, panel coords (y down) */
 varying mediump float vGlyph;
@@ -301,6 +322,11 @@ void main() {
   p += vec2(sin(uTime * 0.9 + aR.x * 6.28), cos(uTime * 0.7 + aR.x * 4.7)) * 0.0016;
 
   vec2 px = p * uRes;
+  /* parallax: nearer glyphs (aR.x) lean further with the pointer or the tilt */
+  px += uTilt * uRes.y * (0.01 + 0.05 * aR.x);
+  /* wake: glyphs near the cursor are swept along with its motion */
+  float wake = (1.0 - smoothstep(0.0, uRadius * 1.6, length(px - uM0 * uRes))) * uMStr;
+  px += uVel * uRes * wake * (0.035 + 0.03 * aR.y);
   vec3 k0 = push(px, uM0, 1.0);
   vec3 k1 = push(px, uM1, 0.6);
   vec3 k2 = push(px, uM2, 0.35);
@@ -520,7 +546,30 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       if (trail[0][1] < 0) trail.forEach((p) => { p[0] = x; p[1] = y; });
       lastMove = now;
     };
+    /* parallax target: the mouse anywhere on the page, or the phone's tilt */
+    const tilt = [0, 0], tiltTo = [0, 0], vel = [0, 0], prevT = [0.5, -1];
+    const clamp1 = (v) => Math.max(-1, Math.min(1, v));
     if (!prefersReduced) {
+      window.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const r = panel.getBoundingClientRect();
+        tiltTo[0] = clamp1((e.clientX - (r.left + r.width / 2)) / (innerWidth * 0.5));
+        tiltTo[1] = clamp1((e.clientY - (r.top + r.height / 2)) / (innerHeight * 0.5));
+      }, { passive: true });
+      if (isTouch && 'DeviceOrientationEvent' in window) {
+        const onTilt = (e) => {
+          if (e.gamma == null || e.beta == null) return;
+          tiltTo[0] = clamp1(e.gamma / 25);
+          tiltTo[1] = clamp1((e.beta - 45) / 25);   /* a phone is held about 45 degrees up */
+        };
+        const listen = () => window.addEventListener('deviceorientation', onTilt, { passive: true });
+        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+          /* iOS asks once, and only from a tap */
+          panel.addEventListener('pointerup', () => {
+            DeviceOrientationEvent.requestPermission().then((s) => { if (s === 'granted') listen(); }).catch(() => {});
+          }, { once: true });
+        } else listen();
+      }
       panel.addEventListener('pointermove', onMove, { passive: true });
       panel.addEventListener('pointerdown', (e) => { onMove(e); lastMove = now + 0.4; }, { passive: true });
       panel.addEventListener('click', () => { if (!morphing) pendingSkip = true; });
@@ -549,11 +598,13 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       prog.set('uTime', t);
       prog.set('uRes', [canvas.width, canvas.height]);
       prog.set('uPt', cellCss * 1.45 * dpr);
-      prog.set('uRadius', 64 * dpr);
+      prog.set('uRadius', 84 * dpr);
       prog.set('uM0', trail[0]);
       prog.set('uM1', trail[1]);
       prog.set('uM2', trail[2]);
       prog.set('uMStr', strength);
+      prog.set('uTilt', tilt);
+      prog.set('uVel', vel);
       prog.set('uBlast', blast);
       prog.set('uBlastC', [0.5, 0.5]);
       prog.set('uBase', glyphBase(colors));
@@ -613,13 +664,25 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       blast = !morphing && loopSteps[cur]?.id === 'VFX' ? blastAt(phaseT) : 0;
       const active = t - lastMove < 1.2;
       strength += ((active ? 1 : 0) - strength) * Math.min(1, dt * (active ? 8 : 2.5));
+      /* the lean eases toward its target; the cursor's speed is smoothed and capped */
+      const ease = Math.min(1, dt * 4);
+      tilt[0] += (tiltTo[0] - tilt[0]) * ease;
+      tilt[1] += (tiltTo[1] - tilt[1]) * ease;
+      const step = Math.max(dt, 1 / 120);
+      const vx = prevT[1] < 0 ? 0 : (target[0] - prevT[0]) / step;
+      const vy = prevT[1] < 0 ? 0 : (target[1] - prevT[1]) / step;
+      prevT[0] = target[0]; prevT[1] = target[1];
+      const ve = Math.min(1, dt * 10);
+      vel[0] += (Math.max(-3, Math.min(3, vx)) - vel[0]) * ve;
+      vel[1] += (Math.max(-3, Math.min(3, vy)) - vel[1]) * ve;
+      const leaning = Math.abs(tiltTo[0] - tilt[0]) + Math.abs(tiltTo[1] - tilt[1]) > 0.002;
       const k = [0.35, 0.18, 0.1];
       trail.forEach((p, i) => {
         const src = i === 0 ? target : trail[i - 1];
         p[0] += (src[0] - p[0]) * k[i];
         p[1] += (src[1] - p[1]) * k[i];
       });
-      loop.setFps(morphing || blast > 0 || strength > 0.02 ? 60 : 30);
+      loop.setFps(morphing || blast > 0 || strength > 0.02 || leaning ? 60 : 30);
       safeDraw(t);
     });
     panel.classList.add('is-live');

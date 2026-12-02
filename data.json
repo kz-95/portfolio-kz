@@ -367,6 +367,37 @@
     "sectionLabel": "(03) - SELECTED WORKS",
     "items": [
       {
+        "id": "perfect-home",
+        "title": "Perfect Home Outlet",
+        "year": "ONGOING",
+        "tags": "RETAIL WEBSITE · CATALOGUE · SHOWROOM FINDER",
+        "thumbStyle": "thumb-invoice",
+        "thumbInitials": "PH",
+        "thumb": "img/thumbs/perfect-home.webp",
+        "url": "https://perfect-home.com.my/",
+        "description": "The public website of a Klang Valley furniture retailer: a 100+ model catalogue with size, fabric and colour options per model, a showroom finder and a WhatsApp enquiry flow. It is the first public piece of a retail system being built for the business in phases.",
+        "liveUrl": "https://perfect-home.com.my/",
+        "liveLabel": "Visit the site",
+        "gallery": [
+          {
+            "type": "video",
+            "src": "vid/perfect-home-scroll.mp4",
+            "poster": "img/perfect-home-scroll-poster.webp",
+            "full": true,
+            "loop": true,
+            "fit": "contain",
+            "bg": "#f6f3ee",
+            "caption": "The live site, top to bottom: the pitch, the catalogue, custom orders, showrooms and the WhatsApp enquiry flow."
+          },
+          {
+            "src": "img/perfect-home-1.webp",
+            "fit": "contain",
+            "bg": "#f6f3ee",
+            "caption": "A catalogue built for real Malaysian homes, with a WhatsApp enquiry one tap away."
+          }
+        ]
+      },
+      {
         "id": "operatives-site",
         "title": "Operatives Site",
         "year": "AUG 2026",
