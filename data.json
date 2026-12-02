@@ -200,15 +200,14 @@
         "thumbStyle": "thumb-bug",
         "thumbInitials": "ZR",
         "thumb": "img/thumbs/zen-resume.webp",
-        "url": "https://kze.dpdns.org/",
+        "url": "https://zen-resume.pages.dev/",
         "gallery": [
-          { "type": "video", "src": "vid/zen-resume-1.mp4", "caption": "Booting WebGL intro into the filterable project gallery - full walkthrough." },
-          { "src": "img/zen-resume-1.webp", "caption": "A WebGL boot intro opens into the single-page portfolio - ZEN KUAN, front and center." },
-          { "src": "img/zen-resume-2.webp", "caption": "About - six years across the stack, from indie studios to structured MNC." },
-          { "src": "img/zen-resume-3.webp", "caption": "Featured case study and selected works in one filterable, playful gallery." }
+          { "type": "video", "src": "vid/fullstack-8.mp4", "caption": "Booting WebGL intro into the filterable project gallery - full walkthrough." },
+          { "src": "img/zen-resume-boot.webp", "caption": "The boot screen: the resume loads on a live WebGL grid." },
+          { "src": "img/zen-resume-grid.webp", "caption": "The grid scans in before the profile and the project gallery open." }
         ],
         "description": "Interactive resume and portfolio for a creative full-stack developer. A WebGL booting intro opens into a filterable project gallery spanning game, shader, 3D, and web work - all in one playful single-page experience.",
-        "liveUrl": "https://kze.dpdns.org/"
+        "liveUrl": "https://zen-resume.pages.dev/"
       }
     ]
   },
@@ -310,9 +309,8 @@
           { "src": "img/mhs-customer.webp", "title": "My Home Servicer", "url": "https://myhomeservicer.pages.dev/", "caption": "Two-sided marketplace on Angular + Express, with four gated role layers and escrow-aware booking." },
           { "src": "img/quickbeak-1.webp", "title": "QuickBeak", "url": "https://quickbeak.com/", "caption": "Offline-first AI bug tracker; search, categorise and resolve bugs with no connection." },
           { "src": "img/senang-1.webp", "title": "Senang Invoice", "url": "https://senang-invoice.vercel.app/", "caption": "Local-first Malaysian e-invoicing; photo or voice in, MyInvois-valid invoice out." },
-          { "type": "video", "src": "vid/zen-resume-1.mp4", "title": "Zen Resume", "url": "https://kze.dpdns.org/", "caption": "Interactive WebGL resume and filterable project gallery." },
           { "src": "img/ssg-resume-1.webp", "title": "SSG Resume", "url": "https://ssg-resume.pages.dev/", "caption": "A reusable static-site resume and portfolio template (shown with placeholder content): drop in your own data and deploy." },
-          { "type": "video", "src": "vid/fullstack-8.mp4", "title": "Stale Resume Website", "url": "https://zen-resume.pages.dev/", "caption": "Static-site resume template with a booting WebGL intro and tag-filtered work grid." }
+          { "type": "video", "src": "vid/fullstack-8.mp4", "title": "Zen Resume", "url": "https://zen-resume.pages.dev/", "caption": "Interactive WebGL resume: a booting intro opens into a tag-filtered project gallery." }
         ],
         "description": "End-to-end web applications - from database schema to deployment. I build products that ship.",
         "liveUrl": ""

@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://kze.dpdns.org"><img src="https://img.shields.io/badge/Live-kze.dpdns.org-2b3ff2?style=flat-square" alt="Live Site" /></a>
+  <a href="https://zen.kuanzhehuang.com"><img src="https://img.shields.io/badge/Live-zen.kuanzhehuang.com-2b3ff2?style=flat-square" alt="Live Site" /></a>
   <a href="https://github.com/kz-95/beautiful-website"><img src="https://img.shields.io/badge/Source-GitHub-14161b?style=flat-square&logo=github" alt="GitHub" /></a>
   <a href="https://www.linkedin.com/in/zenkuan/"><img src="https://img.shields.io/badge/LinkedIn-zenkuan-0a66c2?style=flat-square&logo=linkedin" alt="LinkedIn" /></a>
 </p>
@@ -120,7 +120,7 @@ vercel        # preview
 vercel --prod # production
 ```
 
-**Live:** [kze.dpdns.org](https://kze.dpdns.org)
+**Live:** [zen.kuanzhehuang.com](https://zen.kuanzhehuang.com)
 
 ### Cloudflare Pages
 
