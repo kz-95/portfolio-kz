@@ -130,7 +130,7 @@
         "thumb": "img/thumbs/offtripfx.webp",
         "url": "https://kzfx.zen95-kz.workers.dev/",
         "gallery": [
-          { "type": "video", "src": "vid/offtripfx-splash.mp4", "full": true, "fit": "contain", "bg": "#0b1018", "caption": "The launch splash: a plane unzips the launch screen into the night sky, then FX opens onto the app." },
+          { "type": "video", "src": "vid/offtripfx-splash.mp4", "poster": "img/offtripfx-splash-poster.webp", "full": true, "loop": true, "fit": "contain", "bg": "#0b1018", "caption": "The launch splash: a plane unzips the launch screen into the night sky, then FX opens onto the app." },
           { "src": "img/offtripfx-1.webp", "fit": "contain", "bg": "#0f1117", "caption": "Convert every currency at once, track a trip against its budget, and settle who owes who - all with no internet." },
           { "src": "img/offtripfx-2.webp", "fit": "contain", "bg": "#0f1117", "caption": "Money changer sell rates, a per-day budget ring, and insights on where the money went." }
         ],
@@ -304,6 +304,7 @@
         "behavior": "detail",
         "gallery": [
           { "src": "img/perfect-home-1.webp", "title": "Perfect Home Outlet", "url": "https://perfect-home.com.my/", "caption": "Furniture retail platform for the Klang Valley: a 100+ model catalogue with per-model size, fabric and colour options, showroom finder and WhatsApp enquiry flow." },
+          { "type": "video", "src": "vid/offtripfx-splash.mp4", "poster": "img/offtripfx-splash-poster.webp", "full": true, "loop": true, "bg": "#0b1018", "title": "OffTripFX", "url": "https://kzfx.zen95-kz.workers.dev/", "caption": "The launch splash: a plane unzips the launch screen into the night sky, then FX opens onto the app." },
           { "src": "img/offtripfx-1.webp", "title": "OffTripFX", "url": "https://kzfx.zen95-kz.workers.dev/", "caption": "Offline travel money PWA in one HTML file: convert, budget a trip, split bills and settle up with no signal." },
           { "src": "img/operatives-site-1.webp", "title": "Operatives: Revolve site", "url": "https://operativesrevolve.com/", "caption": "Moved a game's official site off Google Sites to static Next.js: eight languages, structured data and a clearer flow." },
           { "src": "img/mhs-customer.webp", "title": "My Home Servicer", "url": "https://myhomeservicer.pages.dev/", "caption": "Two-sided marketplace on Angular + Express, with four gated role layers and escrow-aware booking." },

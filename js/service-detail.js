@@ -214,8 +214,12 @@ document.addEventListener('dom:ready', function () {
                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>`;
     } else if (type === 'video') {
       const poster = item && item.poster ? ` poster="${esc(item.poster)}"` : '';
-      media = `<video class="carousel__video" src="${esc(galSrc(item))}"${poster}
-                 controls playsinline preload="metadata"></video>`;
+      /* "loop": true plays a short silent clip like a gif and "bg" fills the
+         letterbox, as in work-detail.js */
+      const playback = item && item.loop ? 'muted loop autoplay playsinline' : 'controls playsinline';
+      const bgAttr = item && item.bg ? ` style="background:${esc(item.bg)}"` : '';
+      media = `<video class="carousel__video" src="${esc(galSrc(item))}"${poster}${bgAttr}
+                 ${playback} preload="metadata"></video>`;
     } else {
       /* NOT loading="lazy": the slides are built while the modal is still
          display:none, so a lazy image never becomes "visible" and is never
