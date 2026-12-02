@@ -18,6 +18,7 @@ function renderAll(d) {
   renderHero(d.hero, d.global);
   renderBand(d.bandText);
   renderCaseStudy(d.caseStudy);
+  renderCaseStudy2(d.caseStudy2);
   renderWorks(d.works, S.works);
   renderWorks(d.tooling, S.tooling);
   renderAbout(d.about);
@@ -249,16 +250,75 @@ function renderCaseStudy(cs) {
     }).join('');
   }
 
-  /* main-page case gallery intentionally not rendered;
-     cs.gallery is shown only inside the click-through detail carousel */
-  const gallery = caseEl.querySelector('.case__gallery');
-  if (gallery) gallery.style.display = 'none';
+  /* the stage opens this case study's overlay */
+  const stage = caseEl.querySelector(S.caseStage);
+  if (stage) stage.dataset.workId = cs.id || '';
 
-  /* mockup images */
+  /* browser mockup: a still, and a video that case-studies.js scrubs with scroll */
+  const url = caseEl.querySelector('.mhs-browser__url');
+  if (url) url.textContent = cs.mockupUrl || '';
   const browserImg = caseEl.querySelector('.mhs-browser__img');
-  if (browserImg && cs.mockupBrowser) browserImg.src = cs.mockupBrowser;
-  const phoneImg = caseEl.querySelector('.mhs-phone__img');
-  if (phoneImg && cs.mockupPhone) phoneImg.src = cs.mockupPhone;
+  if (browserImg && cs.mockupBrowser) {
+    browserImg.src = cs.mockupBrowser;
+    browserImg.alt = `${cs.titleLine1 || ''}${cs.titleLine2 || ''} screenshot`;
+  }
+  const browserVid = caseEl.querySelector('.mhs-browser__video');
+  if (browserVid && cs.mockupVideo) browserVid.dataset.src = cs.mockupVideo;
+
+  /* phone mockup: a stack of screens that change as the section scrolls */
+  const stack = caseEl.querySelector('.mhs-phone__stack');
+  const phones = cs.mockupPhones || (cs.mockupPhone ? [cs.mockupPhone] : []);
+  if (stack) {
+    stack.innerHTML = phones.map((src, i) =>
+      `<img class="mhs-phone__img${i === 0 ? ' is-on' : ''}" src="${esc(src)}" alt="" loading="lazy" decoding="async">`
+    ).join('');
+  }
+
+  /* live converter */
+  const form = caseEl.querySelector('.fx-try');
+  if (form && cs.converter) {
+    form.dataset.converter = JSON.stringify(cs.converter);
+    const base = form.querySelector('.fx-try__base');
+    if (base) base.textContent = cs.converter.base;
+    const input = form.querySelector('.fx-try__input');
+    if (input && cs.converter.amount) input.value = cs.converter.amount;
+    form.hidden = false;
+  }
+}
+
+/* second case study (kz-skills): copy, drag-to-fix demo, glyph benchmark */
+function renderCaseStudy2(cs) {
+  const el = document.querySelector('.case2');
+  if (!el) return;
+  if (!cs) { el.remove(); return; }
+  el.hidden = false;
+  const label = el.querySelector(S.secLabel);
+  if (label) label.textContent = cs.sectionLabel || '';
+  const title = el.querySelector('.case2__title');
+  if (title) {
+    title.innerHTML = `
+      <span class="line-mask"><span class="line-inner">${esc(cs.titleLine1 || '')}</span></span>
+      <span class="line-mask"><span class="line-inner"><em>${esc(cs.titleLine2 || '')}</em></span></span>`;
+  }
+  const sub = el.querySelector('.case2__sub');
+  if (sub) sub.textContent = cs.subtitle || '';
+  const problem = el.querySelector('.case2__problem');
+  if (problem) problem.textContent = cs.problem || '';
+  const points = el.querySelector('.case2__points');
+  if (points) points.innerHTML = (cs.points || []).map((p) => `<li class="reveal-up"><span class="mono">\u25b8</span> ${esc(p)}</li>`).join('');
+  const links = el.querySelector('.case2__links');
+  if (links) {
+    links.innerHTML = (cs.links || []).map((l, i) =>
+      `<a class="btn-pill${i === 0 ? ' btn-pill--solid' : ''}" href="${esc(l.url)}" target="_blank" rel="noopener" data-magnetic>${esc(l.label)} <span class="btn-pill__arrow">\u2197</span></a>`
+    ).join('');
+  }
+  const note = el.querySelector('.bench__note');
+  if (note) note.textContent = cs.benchNote || '';
+  const rows = el.querySelector('.bench__rows');
+  if (rows) rows.dataset.bench = JSON.stringify(cs.bench || []);
+  const vid = el.querySelector('.case2__video video');
+  if (vid && cs.video) vid.dataset.src = cs.video;
+  if (vid && cs.poster) vid.poster = cs.poster;
 }
 
 /* selected works */

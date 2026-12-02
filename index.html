@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,340;0,9..144,400;0,9..144,560;0,9..144,640;1,9..144,340;1,9..144,460&family=Archivo:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=33">
+  <link rel="stylesheet" href="css/style.css?v=34">
 </head>
 <body>
 
@@ -122,32 +122,93 @@
       <div class="case__body">
         <div class="case__copy">
           <p class="reveal-up"><!-- filled --></p>
+          <!-- live converter: the app's own idea, sums included -->
+          <form class="fx-try reveal-up" autocomplete="off" hidden>
+            <label class="fx-try__label mono" for="fx-try-amount">Try it · amount in <b class="fx-try__base">MYR</b> · sums work, e.g. 250x3</label>
+            <div class="fx-try__field">
+              <input id="fx-try-amount" class="fx-try__input" inputmode="decimal" spellcheck="false" value="250">
+              <span class="fx-try__eq mono" aria-hidden="true"></span>
+            </div>
+            <ul class="fx-try__out" aria-live="polite"><!-- filled by case-studies.js --></ul>
+          </form>
           <ul class="case__points"><!-- filled --></ul>
           <dl class="case__meta reveal-up"><!-- filled --></dl>
           <a class="btn-pill btn-pill--paper reveal-up" href="#" target="_blank" rel="noopener" data-magnetic><!-- filled --></a>
         </div>
 
-        <div class="case__stage" data-cursor="view" data-work-id="my-home-servicer">
+        <div class="case__stage" data-cursor="view" data-work-id="">
           <div class="mhs-browser" data-parallax="-40">
             <div class="mhs-browser__bar">
               <i></i><i></i><i></i>
-              <span class="mhs-browser__url">myhomeservicer.pages.dev</span>
+              <span class="mhs-browser__url"></span>
             </div>
-            <img class="mhs-browser__img" src="" alt="My Home Servicer screenshot">
+            <div class="mhs-browser__media">
+              <img class="mhs-browser__img" src="" alt="" decoding="async">
+              <video class="mhs-browser__video" muted playsinline preload="none" aria-hidden="true"></video>
+            </div>
           </div>
 
           <div class="mhs-phone" data-parallax="60">
             <div class="mhs-phone__screen">
               <div class="mhs-phone__notch"></div>
-              <img class="mhs-phone__img" src="" alt="My Home Servicer phone screenshot">
+              <div class="mhs-phone__stack"><!-- filled --></div>
             </div>
           </div>
         </div>
       </div>
 
       <div class="case__stats"><!-- filled --></div>
+    </section>
 
-      <div class="case__gallery"><!-- filled by render.js --></div>
+    <!-- Second case study: kz-skills -->
+    <section class="case2" id="kz-skills" hidden>
+      <div class="case2__head">
+        <p class="sec-label mono reveal-up"><!-- filled --></p>
+        <h2 class="case2__title"><!-- filled --></h2>
+        <p class="case2__sub reveal-up"><!-- filled --></p>
+      </div>
+      <div class="case2__body">
+        <div class="case2__copy">
+          <p class="case2__problem reveal-up"><!-- filled --></p>
+          <!-- drag-to-fix: the same filter row, wrong and right, with the check's verdict -->
+          <div class="fixer reveal-up">
+            <div class="fixer__stage">
+              <div class="fixer__pane fixer__pane--wrong" aria-hidden="true">
+                <div class="mini-table">
+                  <div class="mini-table__row mini-table__head"><span>Order</span><span>Status</span><span>Total</span></div>
+                  <div class="mini-table__row mini-table__filters"><i class="bare"></i><i class="bare"></i><i class="bare"></i></div>
+                  <div class="mini-table__row"><span>#1042</span><span>Paid</span><span>RM 320</span></div>
+                  <div class="mini-table__row"><span>#1041</span><span>Pending</span><span>RM 85</span></div>
+                </div>
+              </div>
+              <div class="fixer__pane fixer__pane--right" aria-hidden="true">
+                <div class="mini-table">
+                  <div class="mini-table__row mini-table__head"><span>Order</span><span>Status</span><span>Total</span></div>
+                  <div class="mini-table__row mini-table__filters"><b class="chip">Order ▾</b><b class="chip is-open">Status · 2 ▾</b><b class="chip">Total ▾</b></div>
+                  <div class="mini-table__row"><span>#1042</span><span>Paid</span><span>RM 320</span></div>
+                  <div class="mini-table__panel"><span>☑ Paid <em>18</em></span><span>☑ Pending <em>6</em></span><span>☐ Refunded <em>2</em></span></div>
+                </div>
+              </div>
+              <div class="fixer__handle" aria-hidden="true"><span></span></div>
+              <span class="fixer__tag fixer__tag--wrong mono" aria-hidden="true">WRONG</span>
+              <span class="fixer__tag fixer__tag--right mono" aria-hidden="true">RIGHT</span>
+            </div>
+            <input class="fixer__range" type="range" min="0" max="100" value="12" aria-label="Drag to fix the filter row">
+            <pre class="fixer__term mono" aria-live="polite"></pre>
+          </div>
+          <ul class="case2__points"><!-- filled --></ul>
+          <div class="case2__links reveal-up"><!-- filled --></div>
+        </div>
+        <div class="case2__side">
+          <div class="case2__video" data-cursor="view" data-work-id="kz-skills">
+            <video muted loop playsinline preload="none" aria-label="kz-skills: rules shown wrong, caught by a browser check, then fixed"></video>
+          </div>
+          <div class="bench reveal-up">
+            <p class="bench__note mono"><!-- filled --></p>
+            <div class="bench__rows"><!-- filled --></div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Selected works -->
@@ -214,24 +275,25 @@
   <script src="vendor/lenis.min.js"></script>
 
   <!-- Theme toggle -->
-  <script src="js/theme.js?v=33"></script>
+  <script src="js/theme.js?v=34"></script>
   <!-- Data & render (non-module, runs first) -->
-  <script src="js/data.js?v=33"></script>
-  <script src="js/selectors.js?v=33"></script>
-  <script src="js/render.js?v=33"></script>
+  <script src="js/data.js?v=34"></script>
+  <script src="js/selectors.js?v=34"></script>
+  <script src="js/render.js?v=34"></script>
 
   <!-- Interaction modules -->
-  <script src="js/router.js?v=33"></script>
-  <script src="js/contact-modal.js?v=33"></script>
-  <script src="js/work-detail.js?v=33"></script>
-  <script src="js/work-cards.js?v=33"></script>
-  <script src="js/service-detail.js?v=33"></script>
-  <script src="js/hover-preview.js?v=33"></script>
-  <script src="js/preview-warm.js?v=33"></script>
-  <script src="js/hacker-decode.js?v=33"></script>
+  <script src="js/router.js?v=34"></script>
+  <script src="js/contact-modal.js?v=34"></script>
+  <script src="js/work-detail.js?v=34"></script>
+  <script src="js/work-cards.js?v=34"></script>
+  <script src="js/service-detail.js?v=34"></script>
+  <script src="js/hover-preview.js?v=34"></script>
+  <script src="js/preview-warm.js?v=34"></script>
+  <script src="js/case-studies.js?v=34"></script>
+  <script src="js/hacker-decode.js?v=34"></script>
 
   <!-- Main (adapted to dom:ready) -->
-  <script type="module" src="js/main.js?v=33"></script>
+  <script type="module" src="js/main.js?v=34"></script>
 
   <!-- Local-only dev resizer (no-op on deployed site; files are gitignored) -->
   <script>

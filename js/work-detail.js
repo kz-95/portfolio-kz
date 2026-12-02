@@ -19,20 +19,9 @@ document.addEventListener('dom:ready', function () {
     if (!d) return null;
     const w = workGroup(id).find(w => w.id === id);
     if (w) return w;
-    /* featured case study (section 01) opens through the same overlay carousel */
-    if (d.caseStudy && d.caseStudy.id === id) {
-      const c = d.caseStudy;
-      return {
-        id: c.id,
-        title: `${c.titleLine1 || ''} ${c.titleLine2 || ''}`.trim(),
-        year: (c.meta && c.meta.year) || '',
-        tags: (c.meta && c.meta.scope) || '',
-        thumbStyle: 'thumb-invoice',
-        thumbInitials: 'MHS',
-        gallery: c.gallery || [],
-        description: c.subtitle || '',
-        liveUrl: (c.cta && c.cta.url) || ''
-      };
+    /* the case studies (01, 02) keep their full work entry for the overlay */
+    for (const c of [d.caseStudy, d.caseStudy2]) {
+      if (c && c.work && c.work.id === id) return c.work;
     }
     return null;
   }
