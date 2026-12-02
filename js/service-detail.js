@@ -5,6 +5,7 @@ document.addEventListener('dom:ready', function () {
 
   const inner = expanded.querySelector('.service-expanded__inner');
   let activeId  = null;
+  let closing   = false;
   let capturedScrollY = 0;
   let lenisRef = null;
 
@@ -42,7 +43,7 @@ document.addEventListener('dom:ready', function () {
 
     return `
       <div class="service-expanded__info">
-        <h2>${esc(svc.title)}</h2>
+        <h2 id="service-expanded-title">${esc(svc.title)}</h2>
         <p class="service-expanded__tags mono">${esc(svc.tags)}</p>
         <p class="service-expanded__desc">${esc(svc.description)}</p>
         ${liveBtn}
@@ -52,10 +53,11 @@ document.addEventListener('dom:ready', function () {
 
   function open(triggerEl) {
     const idx = triggerEl?.dataset?.serviceId;
-    if (!idx || activeId === idx) return;
-    activeId = idx;
+    if (!idx || activeId === idx || closing) return;
     const svc = getServiceData(idx);
     if (!svc) return;
+    const wasOpen = activeId !== null;
+    activeId = idx;
 
     const lenis = getLenis();
     if (lenis) {
@@ -87,20 +89,31 @@ document.addEventListener('dom:ready', function () {
         onStart() { inner.style.opacity = '1'; }
       });
 
+      /* opacity only, so the info stays in the Tab order while it fades */
       gsap.fromTo('.service-expanded__info',
-        { autoAlpha: 0, y: 16 },
-        { autoAlpha: 1, y: 0, duration: 0.3, delay: 0.25 }
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.3, delay: 0.25 }
       );
     }
 
-    ensureCloseButton();
+    const closeBtn = ensureCloseButton();
+    closeBtn.setAttribute('aria-label', `Close ${svc.title} details`);
+
+    /* modal: the page behind goes inert and focus moves in; a route (deep
+       link, back/forward) opened by no element has no opener to go back to */
+    if (!wasOpen) {
+      const routed = window.__route && window.__route.isSuppressing();
+      window.__modal && window.__modal.open(expanded, routed ? null : triggerEl);
+    }
+    window.__modal && window.__modal.focusIn(closeBtn);
 
     /* sync URL */
     window.__route && window.__route.push('/services/' + encodeURIComponent(idx));
   }
 
   function close() {
-    if (!activeId) return;
+    if (!activeId || closing) return;
+    closing = true;
     window.__route && window.__route.home();
     const triggerEl = document.querySelector(`[data-service-id="${activeId}"]`);
 
@@ -111,12 +124,15 @@ document.addEventListener('dom:ready', function () {
       expanded.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
       activeId = null;
+      closing = false;
 
       const lenis = getLenis();
       if (lenis) {
         lenis.start();
         lenis.scrollTo(capturedScrollY, { immediate: true });
       }
+      /* the page is live again; focus goes back to the opener */
+      window.__modal && window.__modal.close(expanded);
     }
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -137,28 +153,20 @@ document.addEventListener('dom:ready', function () {
   }
 
   function ensureCloseButton() {
-    if (document.querySelector('.service-expanded__close')) return;
+    const existing = expanded.querySelector('.service-expanded__close');
+    if (existing) return existing;
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'service-expanded__close';
     btn.setAttribute('aria-label', 'Close');
     btn.innerHTML = '&times;';
     btn.addEventListener('click', (e) => { e.stopPropagation(); close(); });
     expanded.appendChild(btn);
+    return btn;
   }
 
-  /* Click handlers */
+  /* Detail service rows open the overlay. External rows are plain links. */
   document.addEventListener('click', (e) => {
-    /* External service rows */
-    const extRow = e.target.closest('[data-service-external]');
-    if (extRow) {
-      e.preventDefault();
-      const url = extRow.dataset.serviceExternal;
-      const target = extRow.dataset.serviceTarget || '_blank';
-      if (url) window.open(url, target);
-      return;
-    }
-
-    /* Detail service rows */
     const row = e.target.closest('[data-service-id]');
     if (row && !row.closest('.service-expanded')) {
       e.preventDefault();

@@ -1,5 +1,5 @@
 /* main.js - GSAP, Lenis, cursor, preloader, hero arch shader, ZEN field loader */
-import { createContext, createProgram, createQuad, fitCanvas, sizeWatcher, themeColors, toLinear, visibleLoop, QUAD_VS } from './gl.js?v=38';
+import { createContext, createProgram, createQuad, fitCanvas, sizeWatcher, themeColors, toLinear, visibleLoop, QUAD_VS } from './gl.js?v=39';
 
 if (window.__domReady) initAll();
 else document.addEventListener('dom:ready', initAll, { once: true });
@@ -87,20 +87,31 @@ function initAll() {
     if (hasGSAP && !prefersReduced) heroIntro();
   }
 
-  /* scroll reveals */
+  /* scroll reveals. Opacity only, never visibility: a block waiting for its
+     reveal must stay in the Tab order and the accessibility tree, or keyboard
+     and screen-reader users skip every card and link below the fold. */
   if (hasGSAP && typeof ScrollTrigger !== 'undefined' && !prefersReduced) {
+    const reveals = new WeakMap();
     document.querySelectorAll('.reveal-up').forEach((el) => {
-      gsap.fromTo(el,
-        { y: 44, autoAlpha: 0 },
-        { y: 0, autoAlpha: 1, duration: 1, ease: 'power3.out',
-          scrollTrigger: { trigger: el, start: 'top 88%' } });
+      reveals.set(el, gsap.fromTo(el,
+        { y: 44, opacity: 0 },
+        { y: 0, opacity: 1, duration: 1, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 88%' } }));
     });
 
     document.querySelectorAll('.reveal-fade').forEach((el) => {
-      gsap.fromTo(el,
-        { autoAlpha: 0 },
-        { autoAlpha: 1, duration: 1.2, ease: 'power2.out',
-          scrollTrigger: { trigger: el, start: 'top 90%' } });
+      reveals.set(el, gsap.fromTo(el,
+        { opacity: 0 },
+        { opacity: 1, duration: 1.2, ease: 'power2.out',
+          scrollTrigger: { trigger: el, start: 'top 90%' } }));
+    });
+
+    /* Tab can land on a block that is already on screen but still below its
+       trigger line, so no scroll happens to reveal it; reveal it on focus */
+    document.addEventListener('focusin', (e) => {
+      const el = e.target.closest?.('.reveal-up, .reveal-fade');
+      const tween = el && reveals.get(el);
+      if (tween && tween.progress() === 0 && !tween.isActive()) tween.play();
     });
 
     /* masked line titles */
@@ -302,8 +313,7 @@ function initAll() {
         cursor.classList.add('is-hover');
         if (label) {
           const isExternal = el.getAttribute('target') === '_blank'
-            || el.getAttribute('rel') === 'noopener'
-            || el.dataset.serviceTarget === '_blank';
+            || el.getAttribute('rel') === 'noopener';
           label.textContent = isExternal ? 'LINK' : 'CLICK';
         }
       };
@@ -515,7 +525,7 @@ function initZenField(prefersReduced, isTouch) {
   const io = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     io.disconnect();
-    import('./zen-field.js?v=38')
+    import('./zen-field.js?v=39')
       .then((m) => m.mountZenField(panel, canvas, { prefersReduced, isTouch }))
       .catch((err) => console.warn('[zen-field]', err));
   }, { rootMargin: '600px 0px' });

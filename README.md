@@ -53,12 +53,14 @@ A data-driven, single-page portfolio with WebGL shaders, smooth scrolling, dark 
 │   ├── data.js             # Fetches & hydrates data.json
 │   ├── selectors.js        # DOM reference cache
 │   ├── render.js           # Data → DOM rendering engine
+│   ├── a11y.js             # Keyboard: Enter/Space on role=button triggers, modal focus and inert page
 │   ├── router.js           # Path router for /work/:id, /services/:id, /contact
 │   ├── contact-modal.js    # Contact form logic & Formspree integration
 │   ├── work-detail.js      # Case-study lightbox overlay
 │   ├── service-detail.js   # Service description lightbox
 │   ├── work-cards.js       # Selected Works card hover previews
 │   ├── hover-preview.js    # Service row hover previews
+│   ├── case-studies.js     # Case studies: live converter, scroll-scrubbed splashes, drag-to-fix, benchmark
 │   ├── hacker-decode.js    # Glitch/decode text animation
 │   ├── theme.js            # Dark/light toggle, remembered in localStorage
 │   ├── gl.js               # Tiny WebGL helpers (context, programs, visible-only loop)
@@ -159,6 +161,7 @@ Key design tokens live in `css/style.css` as custom properties and in `data.json
 - **Scroll-triggered reveals** - GSAP ScrollTrigger with staggered text, image, and stat animations
 - **Responsive** - 375 px through desktop, full-screen mobile nav with animated burger
 - **Contact modal** - Formspree-powered, no redirect, inline success/error states
+- **Keyboard** - every project card, case study and service row is reachable with Tab and opens with Enter or Space; an open overlay keeps focus inside, closes on Escape and hands focus back to what opened it
 - **`prefers-reduced-motion`** - disables the hero shader, preloader and scroll reveals; the ZEN field draws one still frame
 - **Dev tooling** - local-only CSS-override resizer with save-server (never shipped; gitignored)
 

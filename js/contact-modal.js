@@ -42,7 +42,9 @@ document.addEventListener('dom:ready', function () {
     return lenisRef;
   }
 
-  function open() {
+  /* trigger: the element that opened it, which gets focus back on close
+     (none when the router opens it from the address bar) */
+  function open(trigger) {
     if (isOpen) return;
     isOpen = true;
 
@@ -61,6 +63,9 @@ document.addEventListener('dom:ready', function () {
       gsap.to(backdrop, { opacity: 1, duration: 0.3, ease: 'power2.out' });
       gsap.to(panel, { scale: 1, opacity: 1, duration: 0.35, ease: 'power3.out', delay: 0.05 });
     }
+
+    /* the page behind goes inert while the dialog is up */
+    window.__modal && window.__modal.open(modal, trigger || null);
 
     /* Reset */
     resetForm();
@@ -82,6 +87,8 @@ document.addEventListener('dom:ready', function () {
       modal.setAttribute('aria-hidden', 'true');
       const lenis = getLenis();
       if (lenis) { lenis.start(); lenis.scrollTo(originalScrollY, { immediate: true }); }
+      /* the page is live again; focus goes back to the trigger */
+      window.__modal && window.__modal.close(modal);
     }
 
     if (typeof gsap !== 'undefined') {
@@ -203,9 +210,9 @@ document.addEventListener('dom:ready', function () {
     }
   });
 
-  /* close triggers */
+  /* close triggers; the backdrop needs both the press and the release on it */
   closeBtn?.addEventListener('click', close);
-  backdrop?.addEventListener('click', close);
+  if (backdrop && window.__modal) window.__modal.dismissOnBackdrop(backdrop, close);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 
   /* open triggers - any element with data-contact-cta */
@@ -213,10 +220,10 @@ document.addEventListener('dom:ready', function () {
     const trigger = e.target.closest('[data-contact-cta]');
     if (trigger) {
       e.preventDefault();
-      open();
+      open(trigger);
     }
   });
 
   /* expose for programmatic use */
-  window.__contactModal = { open, close };
+  window.__contactModal = { open: () => open(null), close };
 });

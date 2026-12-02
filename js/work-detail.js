@@ -5,6 +5,7 @@ document.addEventListener('dom:ready', function () {
 
   const inner = expanded.querySelector('.work-expanded__inner');
   let activeId  = null;
+  let closing   = false;
   let capturedScrollY = 0;
   let lenisRef = null;
 
@@ -62,7 +63,7 @@ document.addEventListener('dom:ready', function () {
 
     return `
       <div class="work-expanded__header">
-        <h2 class="work-expanded__title">${esc(w.title)}</h2>
+        <h2 class="work-expanded__title" id="work-expanded-title">${esc(w.title)}</h2>
         <span class="work-expanded__year mono">${esc(w.year)}</span>
         <p class="work-expanded__tags mono">${esc(w.tags)}</p>
       </div>
@@ -87,23 +88,25 @@ document.addEventListener('dom:ready', function () {
           ? `<video class="work-expanded__other-vid" src="${esc(vid)}" muted loop playsinline preload="none"></video>`
           : '';
         return `
-        <div class="work-expanded__other-card ${base ? 'has-media' : esc(w.thumbStyle)}" data-work-id="${esc(w.id)}" data-preview='${esc(JSON.stringify(imgs))}'${bgStyle}>
-          <div class="work-expanded__other-media" aria-hidden="true">${media}</div>
-          <div class="work-expanded__other-glass">
-            <span>${esc(w.thumbInitials)}</span>
-            <p>${esc(w.title)}</p>
-          </div>
-        </div>`;
+        <button type="button" class="work-expanded__other-card ${base ? 'has-media' : esc(w.thumbStyle)}" data-work-id="${esc(w.id)}"
+                aria-label="${escAttr('Open ' + w.title + ' details')}" data-preview='${escAttr(JSON.stringify(imgs))}'${bgStyle}>
+          <span class="work-expanded__other-media" aria-hidden="true">${media}</span>
+          <span class="work-expanded__other-glass">
+            <span class="work-expanded__other-initials">${esc(w.thumbInitials)}</span>
+            <span class="work-expanded__other-title">${esc(w.title)}</span>
+          </span>
+        </button>`;
       }).join('')}
     </div>`;
   }
 
   function open(triggerEl) {
     const id = triggerEl?.dataset?.workId;
-    if (!id || activeId === id) return;
-    activeId = id;
+    if (!id || activeId === id || closing) return;
     const w = getWorkData(id);
     if (!w) return;
+    const wasOpen = activeId !== null;
+    activeId = id;
 
     /* Stop Lenis before Flip */
     const lenis = getLenis();
@@ -144,22 +147,35 @@ document.addEventListener('dom:ready', function () {
         }
       });
 
-      /* Fade in body + other cards after flip */
+      /* Fade in body + other cards after flip (opacity only, so they stay
+         in the Tab order while they fade) */
       gsap.fromTo('.work-expanded__desc-row, .work-expanded__others',
-        { autoAlpha: 0, y: 20 },
-        { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.08, delay: 0.3 }
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.3, stagger: 0.08, delay: 0.3 }
       );
     }
 
-    /* close button */
-    ensureCloseButton();
+    /* close button, named for the project on show */
+    const closeBtn = ensureCloseButton();
+    closeBtn.setAttribute('aria-label', `Close ${w.title} details`);
+
+    /* modal: the page behind goes inert, focus moves in. Switching projects
+       from inside keeps the first opener, so focus goes back to where the
+       visitor started. A route (deep link, back/forward) opened by no element
+       has no opener. */
+    if (!wasOpen) {
+      const routed = window.__route && window.__route.isSuppressing();
+      window.__modal && window.__modal.open(expanded, routed ? null : triggerEl);
+    }
+    window.__modal && window.__modal.focusIn(closeBtn);
 
     /* sync URL */
     window.__route && window.__route.push('/work/' + encodeURIComponent(id));
   }
 
   function close() {
-    if (!activeId) return;
+    if (!activeId || closing) return;
+    closing = true;
     window.__route && window.__route.home();
     const triggerEl = document.querySelector(`[data-work-id="${activeId}"]`);
     
@@ -171,12 +187,15 @@ document.addEventListener('dom:ready', function () {
       document.body.style.overflow = '';
       document.documentElement.style.overflow = '';
       activeId = null;
+      closing = false;
 
       const lenis = getLenis();
       if (lenis) {
         lenis.start();
         lenis.scrollTo(capturedScrollY, { immediate: true });
       }
+      /* the page is live again; focus goes back to the opener */
+      window.__modal && window.__modal.close(expanded);
     }
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -197,13 +216,16 @@ document.addEventListener('dom:ready', function () {
   }
 
   function ensureCloseButton() {
-    if (document.querySelector('.work-expanded__close')) return;
+    const existing = expanded.querySelector('.work-expanded__close');
+    if (existing) return existing;
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'work-expanded__close';
     btn.setAttribute('aria-label', 'Close');
     btn.innerHTML = '&times;';
     btn.addEventListener('click', (e) => { e.stopPropagation(); close(); });
     expanded.appendChild(btn);
+    return btn;
   }
 
   /* Click handlers on work cards */
@@ -259,6 +281,8 @@ document.addEventListener('dom:ready', function () {
     d.textContent = str;
     return d.innerHTML;
   }
+  /* esc() leaves quotes alone, so a value inside a quoted attribute needs this */
+  function escAttr(str) { return esc(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
   /* A relative url() inside a custom property resolves against the stylesheet that
      USES it (css/style.css), not the document - so "img/x.png" would 404 as

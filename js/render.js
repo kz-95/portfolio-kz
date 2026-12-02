@@ -252,7 +252,10 @@ function renderCaseStudy(cs) {
 
   /* the stage opens this case study's overlay */
   const stage = caseEl.querySelector(S.caseStage);
-  if (stage) stage.dataset.workId = cs.id || '';
+  if (stage) {
+    stage.dataset.workId = cs.id || '';
+    stage.setAttribute('aria-label', openLabel(caseName(cs)));
+  }
 
   /* browser mockup: a still, and a video that case-studies.js scrubs with scroll */
   const url = caseEl.querySelector('.mhs-browser__url');
@@ -316,14 +319,21 @@ function renderCaseStudy2(cs) {
   if (note) note.textContent = cs.benchNote || '';
   const rows = el.querySelector('.bench__rows');
   if (rows) rows.dataset.bench = JSON.stringify(cs.bench || []);
-  renderSplash(el.querySelector('.ks-splash'), cs.splash);
+  renderSplash(el.querySelector('.ks-splash'), cs.splash, caseName(cs));
 }
 
-/* kz-skills splash: the text and rule sets; case-studies.js animates it */
-function renderSplash(el, sp) {
+/* kz-skills splash: the text and rule sets; case-studies.js animates it.
+   It opens the case study's overlay, so it is named as a button and the
+   story it plays stays available as its description. */
+function renderSplash(el, sp, name) {
   if (!el) return;
   if (!sp) { el.remove(); return; }
-  el.setAttribute('aria-label', sp.label || '');
+  el.setAttribute('aria-label', openLabel(name));
+  const desc = el.querySelector('.ks-splash__desc');
+  if (desc && sp.label) {
+    desc.textContent = sp.label;
+    el.setAttribute('aria-describedby', desc.id);
+  }
   el.querySelector('.mhs-browser__url').textContent = sp.url || '';
   if (sp.wordmark) el.querySelector('.ks-splash__logo').src = sp.wordmark;
   el.querySelector('.ks-splash__typed').dataset.text = sp.cmd || '';
@@ -353,11 +363,16 @@ function renderWorks(ws, sectionSel) {
   grid.innerHTML = items.map((w, i) => {
     const maskId = `wc-mask-${esc(w.id)}`;
     const initials = esc(w.thumbInitials);
+    /* the card is the button that opens the project; its year and tags
+       stay available as the button's description */
+    const metaId = `wc-meta-${esc(w.id)}`;
+    const tagsId = `wc-tags-${esc(w.id)}`;
     /* three stacked layers: preview gallery (bottom), shade (middle),
        glass initials (top). The <i> is masked to the glyphs by the SVG mask,
        so the frosted material lands on the letters themselves. */
     return `
-    <div class="work-card reveal-up" data-work-id="${esc(w.id)}" data-cursor="view">
+    <div class="work-card reveal-up" data-work-id="${esc(w.id)}" data-cursor="view"
+         role="button" tabindex="0" aria-label="${escAttr(openLabel(w.title))}" aria-describedby="${metaId} ${tagsId}">
       <div class="work-card__thumb ${esc(w.thumbStyle)}${w.thumb ? ' has-still' : ''}"${previewAttr(w, 'data-preview')}>
         ${w.thumb ? `<img class="work-card__still" src="${esc(w.thumb)}" alt="" loading="lazy" decoding="async">` : ''}
         <div class="work-card__preview" aria-hidden="true"></div>
@@ -374,8 +389,8 @@ function renderWorks(ws, sectionSel) {
           <i class="work-card__glass" style="-webkit-mask:url(#${maskId});mask:url(#${maskId})"></i>
         </span>
       </div>
-      <div class="work-card__row"><h3>${esc(w.title)}</h3><span class="mono">${esc(w.year)}</span></div>
-      <p class="work-card__tags mono">${esc(w.tags)}</p>
+      <div class="work-card__row"><h3>${esc(w.title)}</h3><span class="mono" id="${metaId}">${esc(w.year)}</span></div>
+      <p class="work-card__tags mono" id="${tagsId}">${esc(w.tags)}</p>
     </div>`;
   }).join('');
 }
@@ -467,19 +482,25 @@ function renderServices(s) {
   const list = qs(S.servicesList);
   if (list && s.rows) {
     list.innerHTML = s.rows.map(row => {
-      const extIcon = row.behavior === 'external' ? ' \u21d7' : '';
-      const dataAttrs = row.behavior === 'detail'
-        ? ` data-service-id="${esc(row.idx)}"`
-        : row.behavior === 'external'
-        ? ` data-service-external="${esc(row.url)}" data-service-target="${row.targetBlank ? '_blank' : '_self'}"`
-        : '';
-      return `
-        <li class="svc-row" data-cursor="plus"${dataAttrs}${previewAttr(row)}>
+      const body = `
           <span class="svc-row__idx mono">${esc(row.idx)}</span>
           <h3>${esc(row.title)}</h3>
-          <p class="svc-row__tags mono">${esc(row.tags)}</p>
-          <span class="svc-row__arrow" aria-hidden="true">\u2192</span>
-        </li>`;
+          <p class="svc-row__tags mono"${row.behavior === 'detail' ? ` id="svc-tags-${escAttr(row.idx)}"` : ''}>${esc(row.tags)}</p>
+          <span class="svc-row__arrow" aria-hidden="true">\u2192</span>`;
+      const common = `class="svc-row" data-cursor="plus"${previewAttr(row)}`;
+      /* the <li> keeps the list a list; the row inside is the control:
+         a button for a row that opens its overlay, a link for one that leaves */
+      let rowHTML;
+      if (row.behavior === 'detail') {
+        rowHTML = `<div ${common} data-service-id="${escAttr(row.idx)}" role="button" tabindex="0"
+          aria-label="${escAttr(openLabel(row.title))}" aria-describedby="svc-tags-${escAttr(row.idx)}">${body}</div>`;
+      } else if (row.behavior === 'external' && row.url) {
+        const target = row.targetBlank ? ' target="_blank" rel="noopener"' : '';
+        rowHTML = `<a ${common} href="${escAttr(row.url)}"${target}>${body}</a>`;
+      } else {
+        rowHTML = `<div ${common}>${body}</div>`;
+      }
+      return `<li class="services__item">${rowHTML}</li>`;
     }).join('');
   }
 }
@@ -547,10 +568,17 @@ function renderSectionThemes(sections) {
 /* hidden containers for work/service expansions */
 function renderHiddenContainers() {
   const main = document.querySelector('main') || document.body;
+  /* each overlay is a modal dialog named by the title its module renders */
+  const dialog = (el, titleId) => {
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-labelledby', titleId);
+  };
   if (!document.querySelector('.work-expanded')) {
     const el = document.createElement('div');
     el.className = 'work-expanded';
     el.setAttribute('aria-hidden', 'true');
+    dialog(el, 'work-expanded-title');
     el.innerHTML = '<div class="work-expanded__inner"></div>';
     main.appendChild(el);
   }
@@ -558,6 +586,7 @@ function renderHiddenContainers() {
     const el = document.createElement('div');
     el.className = 'service-expanded';
     el.setAttribute('aria-hidden', 'true');
+    dialog(el, 'service-expanded-title');
     el.innerHTML = '<div class="service-expanded__inner"></div>';
     main.appendChild(el);
   }
@@ -565,13 +594,14 @@ function renderHiddenContainers() {
     const el = document.createElement('div');
     el.className = 'contact-modal';
     el.setAttribute('aria-hidden', 'true');
+    dialog(el, 'contact-modal-title');
     const waMsg = "Hi Zen! I came across your portfolio website https://zen.kuanzhehuang.com/ and I'm interested in hiring you.";
     const waHref = `https://wa.me/60182862739?text=${encodeURIComponent(waMsg)}`;
     el.innerHTML = `
       <div class="contact-modal__backdrop"></div>
       <div class="contact-modal__panel">
         <button class="contact-modal__close" aria-label="Close">&times;</button>
-        <h2 class="contact-modal__title">Let's talk</h2>
+        <h2 class="contact-modal__title" id="contact-modal-title">Let's talk</h2>
         <form class="contact-modal__form" novalidate>
           <div class="contact-modal__field">
             <label class="mono" for="cm-name">Name <span class="required">*</span></label>
@@ -619,3 +649,11 @@ function startClock(tz) {
 /* helpers */
 function qs(sel) { return document.querySelector(sel); }
 function esc(str) { if (!str) return ''; const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
+/* esc() leaves quotes alone, so a value inside a quoted attribute needs this */
+function escAttr(str) { return esc(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+
+/* accessible names for the elements that open an overlay */
+function openLabel(name) { return name ? `Open ${name} details` : 'Open details'; }
+function caseName(cs) {
+  return (cs.work && cs.work.title) || `${cs.titleLine1 || ''}${cs.titleLine2 || ''}`.trim();
+}

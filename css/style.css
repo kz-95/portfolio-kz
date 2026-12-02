@@ -96,10 +96,20 @@ em {
   text-transform: uppercase;
 }
 
+/* keyboard focus: an accent ring. On the ink sections of the day theme the
+   accent is too dark to read (under 3:1), so the lighter accent rings there. */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring, var(--accent));
   outline-offset: 3px;
   border-radius: 2px;
+}
+.case,
+.contact {
+  --focus-ring: var(--accent-lite);
+}
+body.dark .case,
+body.dark .contact {
+  --focus-ring: var(--accent);
 }
 
 /* ── shared atoms ─────────────────────────────────────────── */
@@ -2132,14 +2142,39 @@ body.dark .mhs-browser {
 .work-expanded__close:hover {
   background: var(--accent);
 }
+/* The row scrolls sideways, so it clips whatever leaves its box. Padding gives
+   the hover lift, its glow and the focus ring room; the negative margins keep
+   the cards exactly where they sit without it (net +0.25rem below, as before). */
 .work-expanded__others {
   display: flex;
   gap: 1rem;
   overflow-x: auto;
-  padding-bottom: 0.25rem;
+  padding: 14px 16px calc(20px + 0.25rem);
+  margin: -14px -16px -20px;
   flex-shrink: 0;
-  width: 100%;
-  justify-content: center;
+  width: calc(100% + 32px);
+}
+/* centred while the cards fit; once they overflow the auto margins drop to 0,
+   so the row scrolls from its first card (justify-content: center would push
+   the first cards past the left edge, out of reach) */
+.work-expanded__other-card:first-child {
+  margin-left: auto;
+}
+.work-expanded__other-card:last-child {
+  margin-right: auto;
+}
+/* a real <button>: drop the UA chrome. :where() keeps the reset at zero
+   specificity, so the .thumb-* artwork classes still paint the card. */
+:where(.work-expanded__other-card) {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  line-height: inherit;
+  color: inherit;
+  text-align: center;
 }
 .work-expanded__other-card {
   flex-shrink: 0;
@@ -2156,13 +2191,13 @@ body.dark .mhs-browser {
 .work-expanded__other-card:hover {
   transform: scale(1.05);
 }
-.work-expanded__other-card span {
+.work-expanded__other-initials {
   font-family: var(--font-display);
   font-weight: 560;
   font-size: 1.4rem;
   color: rgba(241, 241, 236, 0.92);
 }
-.work-expanded__other-card p {
+.work-expanded__other-title {
   font-size: 0.75rem;
   color: rgba(241, 241, 236, 0.7);
   margin-top: 0.3rem;
@@ -3422,4 +3457,44 @@ iframe.svc-preview__el {
   .fixer__stage {
     height: 176px;
   }
+}
+
+/* ── keyboard focus on the overlay triggers ──────────────── */
+
+/* Tab scrolls a trigger only just into view, which would leave its ring under
+   the fixed nav or past the bottom edge; keep a margin clear around it */
+.work-card,
+.case__stage,
+.ks-splash,
+.svc-row {
+  scroll-margin: 96px 0 32px;
+}
+
+/* work cards: the ring follows the thumb's corners around the whole card */
+.work-card:focus-visible {
+  outline-offset: 8px;
+  border-radius: 16px;
+}
+/* case study 01: the ring sits on the browser mockup, under the phone */
+.case__stage:focus-visible {
+  outline: none;
+}
+.case__stage:focus-visible .mhs-browser {
+  outline: 2px solid var(--focus-ring, var(--accent));
+  outline-offset: 6px;
+}
+/* case study 02: the splash keeps its own corners */
+.ks-splash:focus-visible {
+  outline-offset: 6px;
+  border-radius: 14px;
+}
+/* service rows: the ring sits inside the row, clear of its neighbours */
+.svc-row:focus-visible {
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+/* "other work" cards in the overlay */
+.work-expanded__other-card:focus-visible {
+  outline-offset: 3px;
+  border-radius: 12px;
 }
