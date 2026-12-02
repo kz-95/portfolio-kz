@@ -40,6 +40,9 @@ function renderAll(d) {
 }
 
 function fireDomReady() {
+  /* main.js is a module and can finish loading after this fires (its imports
+     are fetched after parsing ends), so it checks this flag as well */
+  window.__domReady = true;
   document.dispatchEvent(new CustomEvent('dom:ready'));
 }
 
@@ -323,15 +326,15 @@ function renderAbout(a) {
   const bio = about.querySelector(`${S.aboutCopy} > p`);
   if (bio) bio.innerHTML = a.bio;
 
-  const portraitArt = about.querySelector('.about__portrait-art');
-  if (portraitArt && a.portrait) {
-    portraitArt.style.backgroundImage = `url(${a.portrait})`;
-    portraitArt.style.backgroundSize = 'cover';
-    portraitArt.style.backgroundPosition = a.portraitPosition || 'center 20%';
-  }
-
-  const caption = about.querySelector(`${S.aboutPortrait} .mono`);
+  const caption = about.querySelector('.about__caption');
   if (caption) caption.textContent = a.portraitCaption;
+
+  /* "Now building" line under the ZEN panel */
+  const now = about.querySelector('.about__now');
+  if (now && a.now) {
+    now.innerHTML = `<span class="about__now-dot" aria-hidden="true"></span>${esc(a.now)}`;
+    now.hidden = false;
+  }
 
   const resume = about.querySelector('.about__resume');
   if (resume) {

@@ -72,7 +72,7 @@
     "ctaSecondary": { "label": "Featured work", "href": "#work" },
     "scrollText": "SCROLL"
   },
-  "bandText": "FULL STACK \u25c6 AGENTIC AI \u25c6 GAME DEV \u25c6 3D \u25c6 VFX \u25c6 UNITY \u25c6 ANGULAR \u25c6 REACT \u25c6 GLSL \u25c6 HLSL \u25c6 SHADER \u25c6 REST API \u25c6 FRONTEND \u25c6 BACKEND ",
+  "bandText": "FULL STACK \u25c6 AGENTIC AI \u25c6 GAME DEV \u25c6 3D \u25c6 VFX \u25c6 UNITY \u25c6 ANGULAR \u25c6 REACT \u25c6 NEXT.JS \u25c6 PWA \u25c6 SEO \u25c6 GLSL \u25c6 HLSL \u25c6 SHADER \u25c6 REST API \u25c6 FRONTEND \u25c6 BACKEND ",
   "caseStudy": {
     "id": "my-home-servicer",
     "sectionLabel": "(01) - FEATURED CASE STUDY",
@@ -100,16 +100,16 @@
       "url": "https://myhomeservicer.pages.dev"
     },
     "gallery": [
-      { "src": "img/mhs-browser.png", "caption": "Marketplace landing - homeowners browse and request quotes across 30+ service categories." },
-      { "src": "img/mhs-customer.png", "caption": "Customer portal with the AI Help Assistant answering booking questions in real time." },
-      { "src": "img/mhs-servicer.png", "caption": "Servicer dashboard - earnings, active jobs, and payout tracking at a glance." },
-      { "src": "img/mhs-admin.png", "caption": "Admin console - platform-wide revenue, escrow, and review queues in one view." },
-      { "src": "img/mhs-phone.png", "caption": "Fully responsive - the entire booking flow scales from desktop to mobile." },
+      { "src": "img/mhs-browser.webp", "caption": "Marketplace landing - homeowners browse and request quotes across 30+ service categories." },
+      { "src": "img/mhs-customer.webp", "caption": "Customer portal with the AI Help Assistant answering booking questions in real time." },
+      { "src": "img/mhs-servicer.webp", "caption": "Servicer dashboard - earnings, active jobs, and payout tracking at a glance." },
+      { "src": "img/mhs-admin.webp", "caption": "Admin console - platform-wide revenue, escrow, and review queues in one view." },
+      { "src": "img/mhs-phone.webp", "caption": "Fully responsive - the entire booking flow scales from desktop to mobile." },
       { "type": "youtube", "id": "LmWT_AoDC6I", "caption": "Financial Report generator - live walkthrough, part 1." },
       { "type": "youtube", "id": "d8G5VhHBY4k", "caption": "Financial Report generator - live walkthrough, part 2." }
     ],
-    "mockupBrowser": "img/mhs-browser.png",
-    "mockupPhone": "img/mhs-phone.png",
+    "mockupBrowser": "img/mhs-browser.webp",
+    "mockupPhone": "img/mhs-phone.webp",
     "stats": [
       { "value": 4, "label": "gated role layers" },
       { "value": 7, "label": "service verticals" },
@@ -121,20 +121,38 @@
     "sectionLabel": "(02) - SELECTED WORKS",
     "items": [
       {
-        "id": "quickbeak",
-        "title": "QuickBeak",
-        "year": "MAY 2026",
-        "tags": "OFFLINE TOOL \u00b7 AI \u00b7 BUG TRACKER",
-        "thumbStyle": "thumb-invoice",
-        "thumbInitials": "QB",
-        "url": "https://quickbeak.com/QuickBeak",
+        "id": "offtripfx",
+        "title": "OffTripFX",
+        "year": "NOV 2026",
+        "tags": "OFFLINE PWA \u00b7 TRAVEL MONEY \u00b7 SPLIT BILLS",
+        "thumbStyle": "thumb-fx",
+        "thumbInitials": "FX",
+        "url": "https://kzfx.zen95-kz.workers.dev/",
         "gallery": [
-          { "src": "img/quickbeak-1.png", "caption": "Bug board - cycle status with a tap, filter by category, and export to Markdown, JSON, or CSV." },
-          { "src": "img/quickbeak-2.png", "caption": "Sync & Collaborate - share one offline list through a private Google Sheet; your API key never leaves the device." },
-          { "src": "img/quickbeak-3.png", "caption": "Rich bug editor - Magic Tidy rewrites messy notes into a clean report using your chosen AI model." }
+          { "src": "img/offtripfx-1.webp", "fit": "contain", "bg": "#0f1117", "caption": "Convert every currency at once, track a trip against its budget, and settle who owes who - all with no internet." },
+          { "src": "img/offtripfx-2.webp", "fit": "contain", "bg": "#0f1117", "caption": "Money changer sell rates, a per-day budget ring, and insights on where the money went." }
         ],
-        "description": "Offline-first AI bug tracker built as a developer tool. Search, categorize, and resolve bugs without an internet connection.",
-        "liveUrl": "https://quickbeak.com/QuickBeak"
+        "description": "Offline travel money app in a single HTML file. It converts any currency at the money changer's sell rate, tracks trips with budgets, split bills and settle-up, and installs as an app that keeps working with no signal. Number boxes do sums, every bill locks its rate when added, and a trip exports as text, Markdown, CSV or JSON.",
+        "liveUrl": "https://kzfx.zen95-kz.workers.dev/",
+        "liveLabel": "Open the app"
+      },
+      {
+        "id": "operatives-site",
+        "title": "Operatives Site",
+        "year": "AUG 2026",
+        "tags": "GAME WEBSITE \u00b7 NEXT.JS \u00b7 SEO \u00b7 8 LANGUAGES",
+        "thumbStyle": "thumb-ops",
+        "thumbInitials": "OR",
+        "url": "https://operativesrevolve.com/",
+        "gallery": [
+          { "src": "img/operatives-site-1.webp", "fit": "contain", "bg": "#100d0b", "caption": "Moved off Google Sites to a custom static Next.js build, with every old link and press email still working." },
+          { "src": "img/operatives-site-2.webp", "fit": "contain", "bg": "#100d0b", "caption": "A clearer flow: a one-line pitch, then two obvious calls to action - play the free demo or wishlist on Steam." },
+          { "src": "img/operatives-site-3.webp", "fit": "contain", "bg": "#100d0b", "caption": "Eight languages in one hreflang cluster, with the same layout on phones." },
+          { "src": "img/operatives-site-4.webp", "fit": "contain", "bg": "#100d0b", "caption": "An FAQ written for search and AI answers, backed by VideoGame and Organization structured data." }
+        ],
+        "description": "Helped a friend move the official site of OPERATIVES: Revolve, the MDEC-funded roguelike deckbuilder by Enigma Equation, off Google Sites onto a custom static Next.js site for full SEO control: per-page meta, JSON-LD, sitemap, eight languages and press kits, plus a cleaner flow with obvious calls to action.",
+        "liveUrl": "https://operativesrevolve.com/",
+        "liveLabel": "Visit the site"
       },
       {
         "id": "senang-invoice",
@@ -145,12 +163,28 @@
         "thumbInitials": "SI",
         "url": "https://senang-invoice.vercel.app/",
         "gallery": [
-          { "src": "img/senang-1.png", "caption": "Snap a receipt, speak your items, or type them in - MyInvois submission handled for you." },
-          { "src": "img/senang-2.png", "caption": "The painful MyInvois portal way vs. the Senang way - one path is not." },
-          { "src": "img/senang-3.png", "caption": "Private, local-first, MyInvois-valid - UBL 2.1 output with QR code, free to use." }
+          { "src": "img/senang-1.webp", "caption": "Snap a receipt, speak your items, or type them in - MyInvois submission handled for you." },
+          { "src": "img/senang-2.webp", "caption": "The painful MyInvois portal way vs. the Senang way - one path is not." },
+          { "src": "img/senang-3.webp", "caption": "Private, local-first, MyInvois-valid - UBL 2.1 output with QR code, free to use." }
         ],
         "description": "Local-first Malaysian e-invoice app that turns a photo, voice note, or quick input into MyInvois-valid invoices. AI auto-classifies line items and submits to IRBM in one click, generating a QR code and PDF instantly - all while data stays on your device.",
         "liveUrl": "https://senang-invoice.vercel.app/"
+      },
+      {
+        "id": "quickbeak",
+        "title": "QuickBeak",
+        "year": "MAY 2026",
+        "tags": "OFFLINE TOOL \u00b7 AI \u00b7 BUG TRACKER",
+        "thumbStyle": "thumb-invoice",
+        "thumbInitials": "QB",
+        "url": "https://quickbeak.com/QuickBeak",
+        "gallery": [
+          { "src": "img/quickbeak-1.webp", "caption": "Bug board - cycle status with a tap, filter by category, and export to Markdown, JSON, or CSV." },
+          { "src": "img/quickbeak-2.webp", "caption": "Sync & Collaborate - share one offline list through a private Google Sheet; your API key never leaves the device." },
+          { "src": "img/quickbeak-3.webp", "caption": "Rich bug editor - Magic Tidy rewrites messy notes into a clean report using your chosen AI model." }
+        ],
+        "description": "Offline-first AI bug tracker built as a developer tool. Search, categorize, and resolve bugs without an internet connection.",
+        "liveUrl": "https://quickbeak.com/QuickBeak"
       },
       {
         "id": "zen-resume",
@@ -162,9 +196,9 @@
         "url": "https://kze.dpdns.org/",
         "gallery": [
           { "type": "video", "src": "vid/zen-resume-1.mp4", "caption": "Booting WebGL intro into the filterable project gallery - full walkthrough." },
-          { "src": "img/zen-resume-1.png", "caption": "A WebGL boot intro opens into the single-page portfolio - ZEN KUAN, front and center." },
-          { "src": "img/zen-resume-2.png", "caption": "About - six years across the stack, from indie studios to structured MNC." },
-          { "src": "img/zen-resume-3.png", "caption": "Featured case study and selected works in one filterable, playful gallery." }
+          { "src": "img/zen-resume-1.webp", "caption": "A WebGL boot intro opens into the single-page portfolio - ZEN KUAN, front and center." },
+          { "src": "img/zen-resume-2.webp", "caption": "About - six years across the stack, from indie studios to structured MNC." },
+          { "src": "img/zen-resume-3.webp", "caption": "Featured case study and selected works in one filterable, playful gallery." }
         ],
         "description": "Interactive resume and portfolio for a creative full-stack developer. A WebGL booting intro opens into a filterable project gallery spanning game, shader, 3D, and web work - all in one playful single-page experience.",
         "liveUrl": "https://kze.dpdns.org/"
@@ -183,15 +217,33 @@
         "thumbInitials": "KS",
         "url": "https://github.com/kz-95/kz-skills",
         "gallery": [
-          { "src": "img/kzskills-poster.png", "fit": "contain", "bg": "#efedea", "caption": "Every rule ships a wrong and a right sample side by side, plus a browser check that fails the wrong one." },
+          { "type": "video", "src": "vid/kzskills-hero.mp4", "full": true, "loop": true, "caption": "Each rule shown wrong, caught by its browser check with the real output, then fixed and clean." },
           { "type": "video", "src": "vid/kzskills-improvements.mp4", "full": true, "loop": true, "bg": "#efedea", "caption": "Usability: a filter is a panel, a required field says so early, and a panel can always be closed." },
           { "type": "video", "src": "vid/kzskills-de-ai.mp4", "full": true, "loop": true, "bg": "#efedea", "caption": "De-AI: what makes an interface look machine-made, and the fix for each tell." },
-          { "type": "video", "src": "vid/kzskills-charts.mp4", "full": true, "loop": true, "bg": "#efedea", "caption": "Charts: a highlight follows the mark, aggregates use the right operation, and time charts ship range presets." }
+          { "type": "video", "src": "vid/kzskills-charts.mp4", "full": true, "loop": true, "bg": "#efedea", "caption": "Charts: a highlight follows the mark, aggregates use the right operation, and time charts ship range presets." },
+          { "src": "img/kzskills-poster.webp", "fit": "contain", "bg": "#efedea", "caption": "Every rule ships a wrong and a right sample side by side, plus a browser check that fails the wrong one." }
         ],
-        "description": "UI rules for AI coding agents, with checks that measure them. 57 UI rules, 21 chart rules and 16 principles in eight installable Claude Code skills, each rule paired with a browser check that fails the mistake.",
+        "description": "UI rules for AI coding agents, with checks that measure them. 94 rules and 16 principles in thirteen skills, each rule paired with one of twelve browser checks that fails the mistake. Works with Claude Code, Cursor, Codex and any agent that reads files. Measured on eight tasks, agents using it introduced 8 and 2.5 check failures where the same agents without it introduced 48 and 54.",
         "liveUrl": "https://kz-95.github.io/kz-skills/reference/ui-rules-visual.html",
         "liveLabel": "See the rules live",
         "repoUrl": "https://github.com/kz-95/kz-skills"
+      },
+      {
+        "id": "gif-anywhere",
+        "title": "GIF Anywhere",
+        "year": "OCT 2026",
+        "tags": "CHROME EXTENSION \u00b7 OPEN SOURCE \u00b7 MIT",
+        "thumbStyle": "thumb-gif",
+        "thumbInitials": "GA",
+        "url": "https://chromewebstore.google.com/detail/gif-anywhere/cejidccgkhakbcolkioeglodpgkogadj",
+        "gallery": [
+          { "type": "video", "src": "vid/gifanywhere-demo.mp4", "full": true, "loop": true, "bg": "#1e1f22", "caption": "Click into any message box, press the GIF button or Alt+G, search, and the GIF lands like a pasted image." },
+          { "src": "img/gifanywhere-1.webp", "fit": "contain", "bg": "#1e1f22", "caption": "The picker runs in an extension frame, so strict sites cannot block the previews. Tick Link to send the Tenor link instead." }
+        ],
+        "description": "A GIF button in every text box. Search Tenor and drop a GIF into Discord, WhatsApp, X, ChatGPT and more; it is pasted like a copied image, with a per-site Link option. No account and no tracking: only searches leave the browser. Published on the Chrome Web Store.",
+        "liveUrl": "https://chromewebstore.google.com/detail/gif-anywhere/cejidccgkhakbcolkioeglodpgkogadj",
+        "liveLabel": "Add to Chrome",
+        "repoUrl": "https://github.com/kz-95/GIF-Anywhere"
       },
       {
         "id": "kz-harness",
@@ -202,9 +254,9 @@
         "thumbInitials": "KH",
         "url": "https://github.com/kz-95/kz-harness",
         "gallery": [
-          { "src": "img/kzharness-1.png", "fit": "contain", "bg": "#0f1117", "caption": "One Windows app for Claude Code, Codex, DeepSeek, API-key models and local models." },
-          { "src": "img/kzharness-2.png", "fit": "contain", "bg": "#0f1117", "caption": "A router picks the agent for each task, project checks verify the work, and a reviewer signs off before you see it." },
-          { "src": "img/kzharness-3.png", "fit": "contain", "bg": "#0f1117", "caption": "Everything runs on your PC; only the model calls you choose go online." }
+          { "src": "img/kzharness-1.webp", "fit": "contain", "bg": "#0f1117", "caption": "One Windows app for Claude Code, Codex, DeepSeek, API-key models and local models." },
+          { "src": "img/kzharness-2.webp", "fit": "contain", "bg": "#0f1117", "caption": "A router picks the agent for each task, project checks verify the work, and a reviewer signs off before you see it." },
+          { "src": "img/kzharness-3.webp", "fit": "contain", "bg": "#0f1117", "caption": "Everything runs on your PC; only the model calls you choose go online." }
         ],
         "description": "One desktop app for every coding agent. A router picks who handles each task, the project's own typecheck, lint, test and build verify the work, and a reviewer signs off before you see the answer. When an agent hits its usage limit, the task moves to the next one with a handoff note.",
         "repoUrl": "https://github.com/kz-95/kz-harness"
@@ -213,8 +265,6 @@
   },
   "about": {
     "sectionLabel": "(04) - ABOUT",
-    "portrait": "img/zen-portrait-transparent.png",
-    "portraitPosition": "50% 30%",
     "titleLines": [
       "Apa khabar!",
       "I'm Zen, ",
@@ -222,11 +272,12 @@
     ],
     "bio": "Six years across the spectrum. <strong>Indie studios</strong>, <strong>SME team</strong>, <strong>startup</strong>, and <strong>structured MNC</strong>. I build products end to end: Angular and React on the frontend, Node and Express on the backend, REST APIs that scale, and databases that stay out of the way. When I'm not shipping web apps, I'm deep in Unity, Unreal, Shader work, where I honed the precision I bring to every line of code.",
     "portraitCaption": "ZEN - PUCHONG, MY",
+    "now": "NOW BUILDING · BUSINESS SYSTEMS, PHASE 1.2",
     "resume": "/resume",
     "resumeLabel": "View résumé",
     "stats": [
       { "value": 6, "label": "years in the industry" },
-      { "value": 11, "label": "shipped projects" },
+      { "value": 14, "label": "shipped projects" },
       { "value": 4, "label": "languages spoken" },
       { "value": "\u221e", "label": "coffees in veins" }
     ]
@@ -240,12 +291,14 @@
         "tags": "ANGULAR \u00b7 REACT \u00b7 REST API \u00b7 NODE.JS \u00b7 TYPESCRIPT",
         "behavior": "detail",
         "gallery": [
-          { "src": "img/perfect-home-1.png", "title": "Perfect Home Outlet", "url": "https://perfect-home.com.my/", "caption": "Furniture retail platform for the Klang Valley: a 100+ model catalogue with per-model size, fabric and colour options, showroom finder and WhatsApp enquiry flow." },
-          { "src": "img/mhs-customer.png", "title": "My Home Servicer", "url": "https://myhomeservicer.pages.dev/", "caption": "Two-sided marketplace on Angular + Express, with four gated role layers and escrow-aware booking." },
-          { "src": "img/quickbeak-1.png", "title": "QuickBeak", "url": "https://quickbeak.com/", "caption": "Offline-first AI bug tracker; search, categorise and resolve bugs with no connection." },
-          { "src": "img/senang-1.png", "title": "Senang Invoice", "url": "https://senang-invoice.vercel.app/", "caption": "Local-first Malaysian e-invoicing; photo or voice in, MyInvois-valid invoice out." },
+          { "src": "img/perfect-home-1.webp", "title": "Perfect Home Outlet", "url": "https://perfect-home.com.my/", "caption": "Furniture retail platform for the Klang Valley: a 100+ model catalogue with per-model size, fabric and colour options, showroom finder and WhatsApp enquiry flow." },
+          { "src": "img/offtripfx-1.webp", "title": "OffTripFX", "url": "https://kzfx.zen95-kz.workers.dev/", "caption": "Offline travel money PWA in one HTML file: convert, budget a trip, split bills and settle up with no signal." },
+          { "src": "img/operatives-site-1.webp", "title": "Operatives: Revolve site", "url": "https://operativesrevolve.com/", "caption": "Moved a game's official site off Google Sites to static Next.js: eight languages, structured data and a clearer flow." },
+          { "src": "img/mhs-customer.webp", "title": "My Home Servicer", "url": "https://myhomeservicer.pages.dev/", "caption": "Two-sided marketplace on Angular + Express, with four gated role layers and escrow-aware booking." },
+          { "src": "img/quickbeak-1.webp", "title": "QuickBeak", "url": "https://quickbeak.com/", "caption": "Offline-first AI bug tracker; search, categorise and resolve bugs with no connection." },
+          { "src": "img/senang-1.webp", "title": "Senang Invoice", "url": "https://senang-invoice.vercel.app/", "caption": "Local-first Malaysian e-invoicing; photo or voice in, MyInvois-valid invoice out." },
           { "type": "video", "src": "vid/zen-resume-1.mp4", "title": "Zen Resume", "url": "https://kze.dpdns.org/", "caption": "Interactive WebGL resume and filterable project gallery." },
-          { "src": "img/ssg-resume-1.png", "title": "SSG Resume", "url": "https://ssg-resume.pages.dev/", "caption": "A reusable static-site resume and portfolio template (shown with placeholder content): drop in your own data and deploy." },
+          { "src": "img/ssg-resume-1.webp", "title": "SSG Resume", "url": "https://ssg-resume.pages.dev/", "caption": "A reusable static-site resume and portfolio template (shown with placeholder content): drop in your own data and deploy." },
           { "type": "video", "src": "vid/fullstack-8.mp4", "title": "Stale Resume Website", "url": "https://zen-resume.pages.dev/", "caption": "Static-site resume template with a booting WebGL intro and tag-filtered work grid." }
         ],
         "description": "End-to-end web applications - from database schema to deployment. I build products that ship.",
@@ -257,6 +310,7 @@
         "tags": "PRODUCTIVITY TOOLS \u00b7 PLUGINS \u00b7 PIPELINES \u00b7 EDITOR TOOLS",
         "behavior": "detail",
         "gallery": [
+          { "type": "video", "src": "vid/gifanywhere-demo.mp4", "title": "GIF Anywhere", "url": "https://chromewebstore.google.com/detail/gif-anywhere/cejidccgkhakbcolkioeglodpgkogadj", "caption": "Chrome extension that adds a GIF button to every text box and pastes the pick like a copied image." },
           { "type": "video", "src": "vid/Tools-1.mp4", "caption": "Browser toolbar injector - overlays a screenshot region and narrates the layout back to a non-vision LLM, so it knows exactly where the bug lives before fixing it." },
           { "type": "video", "src": "vid/Tools-2.mp4", "caption": "Watermark remover - samples the neighbouring pixels and floods the Gemini watermark with matching colour." },
           { "type": "video", "src": "vid/Tools-3.mp4", "caption": "Element resizer - click any element on the page and drag its size and ratio live." }
@@ -271,11 +325,11 @@
         "behavior": "detail",
         "gallery": [
           { "type": "video", "src": "vid/Game-1.mp4", "title": "Operatives: Revolve", "url": "https://store.steampowered.com/app/3004810/OPERATIVES_Revolve/", "caption": "Gameplay and systems reel - real-time 3D, VFX and tooling across shipped titles." },
-          { "src": "img/game-operatives.jpg", "title": "Operatives: Revolve", "url": "https://store.steampowered.com/app/3004810/OPERATIVES_Revolve/", "caption": "The Only Studio - roguelike deckbuilder. Technical Artist, Generalist and VFX Artist: VFX, shaders, SFX, tooling, gameplay systems and marketing assets." },
-          { "src": "img/game-moh.jpg", "title": "Medal of Honor: Above and Beyond", "url": "https://store.steampowered.com/app/1402320", "caption": "Respawn, ported at Virtuos - AAA VR action. VR porting, 3D modelling, environment art and optimisation." },
-          { "src": "img/game-crossfirex.jpg", "title": "CrossfireX", "url": "https://www.remedygames.com/games/crossfire-x", "caption": "Virtuos - 3D Modeller on environmental assets and level art." },
-          { "src": "img/game-crossfirehd.jpg", "title": "Crossfire HD", "url": "https://cfhd.cf.qq.com/", "caption": "Virtuos - 3D Modeller on high-fidelity environmental assets and textures." },
-          { "src": "img/game-fires.jpg", "title": "Fires at Midnight", "url": "https://store.steampowered.com/app/1282140", "caption": "Persona Theory Games - Unity gameplay systems, internal tooling and technical documentation." }
+          { "src": "img/game-operatives.webp", "title": "Operatives: Revolve", "url": "https://store.steampowered.com/app/3004810/OPERATIVES_Revolve/", "caption": "Enigma Equation, through an MDEC-funded contract with The Only Studio - roguelike deckbuilder, Top 40 finalist at the SEA Game Awards 2025. Technical Artist, Generalist and VFX Artist: VFX, shaders, SFX, tooling, gameplay systems and marketing assets." },
+          { "src": "img/game-moh.webp", "title": "Medal of Honor: Above and Beyond", "url": "https://store.steampowered.com/app/1402320", "caption": "Respawn, ported at Virtuos - AAA VR action. VR porting, 3D modelling, environment art and optimisation." },
+          { "src": "img/game-crossfirex.webp", "title": "CrossfireX", "url": "https://www.remedygames.com/games/crossfire-x", "caption": "Virtuos - 3D Modeller on environmental assets and level art." },
+          { "src": "img/game-crossfirehd.webp", "title": "Crossfire HD", "url": "https://cfhd.cf.qq.com/", "caption": "Virtuos - 3D Modeller on high-fidelity environmental assets and textures." },
+          { "src": "img/game-fires.webp", "title": "Fires at Midnight", "url": "https://store.steampowered.com/app/1282140", "caption": "Persona Theory Games - Unity gameplay systems, internal tooling and technical documentation." }
         ],
         "description": "AAA gameplay systems, editor tools, and real-time 3D experiences.",
         "liveUrl": ""
@@ -288,11 +342,11 @@
         "url": "https://zenkuan.carrd.co",
         "targetBlank": true,
         "hoverMedia": [
-          { "type": "image", "src": "img/vfx-16.gif", "hold": 5500 },
-          { "type": "image", "src": "img/vfx-18.gif", "hold": 4400 },
-          { "type": "image", "src": "img/vfx-04.gif", "hold": 1500 },
+          { "type": "video", "src": "vid/vfx-16.mp4", "hold": 5500 },
+          { "type": "video", "src": "vid/vfx-18.mp4", "hold": 4400 },
+          { "type": "video", "src": "vid/vfx-04.mp4", "hold": 1500 },
           { "type": "video", "src": "vid/VFX-4.mp4", "full": true },
-          { "type": "image", "src": "img/vfx-02.gif", "hold": 1700 }
+          { "type": "video", "src": "vid/vfx-02.mp4", "hold": 1700 }
         ]
       },
       {
@@ -304,8 +358,8 @@
         "targetBlank": true,
         "hoverMedia": [
           { "type": "video", "src": "vid/2D3D-1.mp4", "hold": 1800 },
-          { "type": "image", "src": "img/2d3d-pistol.gif", "hold": 1800 },
-          { "type": "image", "src": "img/2d3d-bic.gif", "hold": 1800 },
+          { "type": "video", "src": "vid/2d3d-pistol.mp4", "hold": 1800 },
+          { "type": "video", "src": "vid/2d3d-bic.mp4", "hold": 1800 },
           { "type": "video", "src": "vid/2D3D-4.mp4", "hold": 1800 }
         ]
       }

@@ -1,6 +1,8 @@
-/* main.js - GSAP, Lenis, cursor, preloader, arch shader (adapted for dom:ready) */
+/* main.js - GSAP, Lenis, cursor, preloader, hero arch shader, ZEN field loader */
+import { createContext, createProgram, createQuad, fitCanvas, sizeWatcher, themeColors, toLinear, visibleLoop, QUAD_VS } from './gl.js?v=25';
 
-document.addEventListener('dom:ready', initAll);
+if (window.__domReady) initAll();
+else document.addEventListener('dom:ready', initAll, { once: true });
 
 function initAll() {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -267,9 +269,17 @@ function initAll() {
       const ringY = gsap.quickTo(ring, 'y', { duration: 0.45, ease: 'power3.out' });
 
       window.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        if (!cursor.classList.contains('is-active')) {
+          /* first real mouse move: jump there, then follow */
+          gsap.set([dot, ring], { x: e.clientX, y: e.clientY });
+          cursor.classList.add('is-active');
+          document.documentElement.classList.add('has-cursor');
+        }
         dotX(e.clientX); dotY(e.clientY);
         ringX(e.clientX); ringY(e.clientY);
-      });
+      }, { passive: true });
+      document.documentElement.addEventListener('mouseleave', () => cursor.classList.remove('is-active'));
 
       /* FIX #1: cursor label: VIEW for viewable (big ring), CLICK for clickable (smaller ring) */
       document.querySelectorAll('[data-cursor]').forEach((el) => {
@@ -342,223 +352,28 @@ function initAll() {
   tickClock();
   setInterval(tickClock, 1000);
 
-  /* three.js arch shader */
+  /* hero arch shader */
   initArch(prefersReduced, isTouch);
-  /* about portrait iridescent shader */
-  initAboutShader(prefersReduced);
-  /* about portrait parallax follows cursor (not scroll) */
-  initPortraitParallax(prefersReduced, isTouch);
-}
-
-function initPortraitParallax(prefersReduced, isTouch) {
-  if (prefersReduced || isTouch) return;
-  const art = document.querySelector('.about__portrait-art');
-  if (!art) return;
-  let inView = false;
-  new IntersectionObserver(([e]) => (inView = e.isIntersecting), { threshold: 0 }).observe(art);
-  let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-  const AMT = 22;
-  function loop() {
-    cx += (tx - cx) * 0.08;
-    cy += (ty - cy) * 0.08;
-    if (inView) art.style.transform = `translate(${cx * AMT}px, ${cy * AMT}px)`;
-    if (Math.abs(tx - cx) > 0.0005 || Math.abs(ty - cy) > 0.0005) {
-      raf = requestAnimationFrame(loop);
-    } else {
-      raf = 0;
-    }
-  }
-  window.addEventListener('pointermove', (e) => {
-    tx = e.clientX / window.innerWidth - 0.5;
-    ty = e.clientY / window.innerHeight - 0.5;
-    if (!raf) raf = requestAnimationFrame(loop);
-  });
-}
-
-/* read theme colors from CSS vars into shader uniforms (THREE.Color) */
-function readThemeColors(THREE, uniforms) {
-  const cs = getComputedStyle(document.body);
-  const pick = (name, fallback) => (cs.getPropertyValue(name).trim() || fallback);
-  try {
-    uniforms.uAccent.value.set(pick('--accent', '#2b3ff2'));
-    uniforms.uBg.value.set(pick('--paper', '#f1f1ec'));
-    uniforms.uText.value.set(pick('--ink', '#14161b'));
-  } catch (_) { /* ignore parse errors */ }
-}
-
-async function initAboutShader(prefersReduced) {
-  if (prefersReduced) return;
-  const canvas = document.querySelector('.about__shader');
-  if (!canvas) return;
-
-  let THREE;
-  try {
-    THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js');
-  } catch {
-    return;
-  }
-
-  const holder = canvas.parentElement;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-
-  const uniforms = {
-    uTime: { value: 0 },
-    uMouse: { value: new THREE.Vector2(0.5, 0.5) },
-    uAspect: { value: 1 },
-    uAccent: { value: new THREE.Color('#2b3ff2') },
-    uBg: { value: new THREE.Color('#f1f1ec') },
-    uText: { value: new THREE.Color('#14161b') },
-  };
-  const syncTheme = () => readThemeColors(THREE, uniforms);
-  syncTheme();
-  window.addEventListener('themechange', syncTheme);
-
-  const material = new THREE.ShaderMaterial({
-    uniforms,
-    vertexShader: /* glsl */ `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = vec4(position, 1.0);
-      }`,
-    fragmentShader: /* glsl */ `
-      precision highp float;
-      varying vec2 vUv;
-      uniform float uTime;
-      uniform vec2 uMouse;
-      uniform float uAspect;
-      uniform vec3 uAccent;
-      uniform vec3 uBg;
-      uniform vec3 uText;
-
-      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
-      float noise(vec2 p) {
-        vec2 i = floor(p), f = fract(p);
-        f = f * f * (3.0 - 2.0 * f);
-        return mix(
-          mix(hash(i), hash(i + vec2(1, 0)), f.x),
-          mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-      }
-      float fbm(vec2 p) {
-        float v = 0.0, a = 0.5;
-        mat2 r = mat2(0.8, 0.6, -0.6, 0.8);
-        for (int i = 0; i < 5; i++) {
-          v += a * noise(p);
-          p = r * p * 2.0 + vec2(1.7, 4.6);
-          a *= 0.5;
-        }
-        return v;
-      }
-
-      void main() {
-        vec2 uv = vUv;
-        vec2 p = vec2(uv.x * uAspect, uv.y);
-        float t = uTime * 0.07;
-        vec2 m = (uMouse - 0.5) * 0.45;
-
-        float q = fbm(p * 1.7 + t + m);
-        float r = fbm(p * 1.7 + q * 1.5 - t * 0.7);
-        float v = fbm(p * 2.3 + r * 1.9 + m * 0.6);
-
-        /* palette derived from theme: bg -> accent -> deep accent/text */
-        vec3 cLo   = mix(uBg, uAccent, 0.12);
-        vec3 cMid  = mix(uBg, uAccent, 0.70);
-        vec3 cHi   = uAccent;
-        vec3 cDeep = mix(uAccent, uText, 0.55) * 0.55;
-
-        vec3 col = mix(cLo, cMid, smoothstep(0.08, 0.5, q));
-        col = mix(col, cHi, smoothstep(0.28, 0.72, r) * 0.92);
-        col = mix(col, cDeep, smoothstep(0.48, 0.95, v) * 0.80);
-        col = mix(col, cDeep, smoothstep(0.72, 1.0, v * r) * 0.45);
-        col = mix(col, cHi, smoothstep(0.55, 0.0, uv.y) * 0.30);
-
-        col += (uAccent - 0.5) * 0.10 * smoothstep(0.55, 1.0, uv.y) * (0.5 + 0.5 * sin(t * 2.0));
-
-        col += (hash(uv * vec2(1840.0, 1200.0) + uTime) - 0.5) * 0.04;
-
-        gl_FragColor = vec4(col, 1.0);
-      }`,
-  });
-
-  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
-
-  function resize() {
-    const w = holder.clientWidth, h = holder.clientHeight;
-    if (w === 0 || h === 0) return;
-    renderer.setSize(w, h, false);
-    uniforms.uAspect.value = w / h;
-  }
-  resize();
-  window.addEventListener('resize', resize);
-
-  const isTouch = window.matchMedia('(pointer: coarse)').matches;
-  const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
-  if (!isTouch) {
-    window.addEventListener('pointermove', (e) => {
-      mouse.tx = e.clientX / window.innerWidth;
-      mouse.ty = 1 - e.clientY / window.innerHeight;
-    });
-  }
-
-  const clock = new THREE.Clock();
-  let inView = true;
-  new IntersectionObserver(([entry]) => (inView = entry.isIntersecting), { threshold: 0 }).observe(holder);
-
-  renderer.setAnimationLoop(() => {
-    if (!inView) return;
-    mouse.x += (mouse.tx - mouse.x) * 0.04;
-    mouse.y += (mouse.ty - mouse.y) * 0.04;
-    uniforms.uMouse.value.set(mouse.x, mouse.y);
-    uniforms.uTime.value = clock.getElapsedTime();
-    renderer.render(scene, camera);
-  });
+  /* about panel: ZEN made of code glyphs (lazy, near viewport) */
+  initZenField(prefersReduced, isTouch);
 }
 
 async function initArch(prefersReduced, isTouch) {
   if (prefersReduced) return;
   const canvas = document.querySelector('.hero-arch__canvas');
   if (!canvas) return;
-
-  let THREE;
-  try {
-    THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js');
-  } catch {
-    return;
-  }
-
   const holder = canvas.parentElement;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch ? 1.25 : 1.75));
+  const gl = createContext(canvas);
+  if (!gl) return;
 
-  const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-
-  const uniforms = {
-    uTime: { value: 0 },
-    uMouse: { value: new THREE.Vector2(0.5, 0.5) },
-    uAspect: { value: 1 },
-    uAccent: { value: new THREE.Color('#2b3ff2') },
-    uBg: { value: new THREE.Color('#f1f1ec') },
-    uText: { value: new THREE.Color('#14161b') },
-  };
-  const syncTheme = () => readThemeColors(THREE, uniforms);
-  syncTheme();
-  window.addEventListener('themechange', syncTheme);
-
-  const material = new THREE.ShaderMaterial({
-    uniforms,
-    vertexShader: /* glsl */ `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = vec4(position, 1.0);
-      }`,
-    fragmentShader: /* glsl */ `
+  let prog;
+  try {
+    prog = createProgram(gl, QUAD_VS, /* glsl */ `
+      #ifdef GL_FRAGMENT_PRECISION_HIGH
       precision highp float;
+      #else
+      precision mediump float;
+      #endif
       varying vec2 vUv;
       uniform float uTime;
       uniform vec2 uMouse;
@@ -635,39 +450,57 @@ async function initArch(prefersReduced, isTouch) {
         col = mix(iridescent, col, ib);
 
         gl_FragColor = vec4(col, 1.0);
-      }`,
-  });
-
-  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
-
-  function resize() {
-    const w = holder.clientWidth, h = holder.clientHeight;
-    renderer.setSize(w, h, false);
-    uniforms.uAspect.value = w / h;
+      }`);
+  } catch (err) {
+    console.warn('[arch]', err);
+    return;
   }
-  resize();
-  window.addEventListener('resize', resize);
+  const quad = createQuad(gl);
+  const archColors = () => {
+    const c = themeColors();
+    return { accent: toLinear(c.accent), bg: toLinear(c.bg), text: toLinear(c.text) };
+  };
+  let colors = archColors();
+  window.addEventListener('themechange', () => { colors = archColors(); });
 
-  const clock = new THREE.Clock();
-  let inView = true;
-  new IntersectionObserver(([entry]) => (inView = entry.isIntersecting)).observe(holder);
-
+  const maxDpr = isTouch ? 1.25 : 1.5;
   const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
   if (!isTouch) {
     window.addEventListener('pointermove', (e) => {
       mouse.tx = e.clientX / window.innerWidth;
       mouse.ty = 1 - e.clientY / window.innerHeight;
-    });
+    }, { passive: true });
   }
 
-  renderer.setAnimationLoop(() => {
-    if (!inView) return;
+  const size = sizeWatcher(holder);
+  visibleLoop(holder, (t) => {
+    if (size.take()) fitCanvas(gl, canvas, holder, maxDpr);
     mouse.x += (mouse.tx - mouse.x) * 0.04;
     mouse.y += (mouse.ty - mouse.y) * 0.04;
-    uniforms.uMouse.value.set(mouse.x, mouse.y);
-    uniforms.uTime.value = clock.getElapsedTime();
-    renderer.render(scene, camera);
+    prog.use();
+    prog.set('uTime', t);
+    prog.set('uMouse', [mouse.x, mouse.y]);
+    prog.set('uAspect', canvas.width / canvas.height);
+    prog.set('uAccent', colors.accent);
+    prog.set('uBg', colors.bg);
+    prog.set('uText', colors.text);
+    quad.draw(prog);
   });
 
   canvas.classList.add('is-on');
+}
+
+function initZenField(prefersReduced, isTouch) {
+  const panel = document.querySelector('.zen-panel');
+  const canvas = panel?.querySelector('.zen-field');
+  if (!canvas) return;
+  /* start building only when the panel is close, so the hero loads first */
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    import('./zen-field.js?v=25')
+      .then((m) => m.mountZenField(panel, canvas, { prefersReduced, isTouch }))
+      .catch((err) => console.warn('[zen-field]', err));
+  }, { rootMargin: '600px 0px' });
+  io.observe(panel);
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kuan Zhe Huang - Junior Fullstack Web Developer</title>
+<title>Kuan Zhe Huang - Full Stack Developer</title>
 <style>
   :root{
     --ink:#161a20;
@@ -45,16 +45,6 @@
     display:flex;
     align-items:center;
     gap:30px;
-  }
-  .avatar{
-    width:140px;
-    height:140px;
-    border-radius:50%;
-    object-fit:cover;
-    object-position:50% 22%;
-    flex-shrink:0;
-    border:4px solid #ffffff;
-    box-shadow:0 3px 14px rgba(13,58,140,.28);
   }
   .head-text{flex:1;min-width:0;}
   .name{
@@ -221,7 +211,6 @@
     .page{box-shadow:none;margin:0;max-width:100%;}
 
     header{padding:4mm 14mm 6mm;}
-    .avatar{width:104px;height:104px;border-width:4px;}
     .head-row{gap:22px;}
     .name{font-size:27px;}
     .title{font-size:13.5px;margin-top:3px;}
@@ -293,10 +282,9 @@
 <div class="page">
   <header>
     <div class="head-row">
-      <img class="avatar" src="img/Profile_Picture.png" alt="Kuan Zhe Huang">
       <div class="head-text">
         <div class="name">Kuan <span>Zhe Huang</span></div>
-        <div class="title">AI Innovator | Automation | Fullstack Developer</div>
+        <div class="title">Full Stack Developer | Business Systems · AI Tooling</div>
         <div class="contact">
           <span>Puchong, Selangor, Malaysia</span>
           <span class="sep">&nbsp;·&nbsp;</span>
@@ -319,20 +307,131 @@
     <section>
       <h2>Professional Summary</h2>
       <p class="summary">
-        I build and ship full web applications end to end - Angular and clean HTML/CSS up front,
-        C# and Python behind the scenes, PostgreSQL for data. I design REST APIs, deliver clean CRUD
-        features, and deploy with Docker, Git, Cloudflare, and Railway. I solve problems fast, pick up
-        new tools quickly, and increasingly build with AI and agentic tools - Claude, n8n, and Higgsfield -
-        to automate real workflows. Driven to grow long-term and build innovative tools that help small
-        and medium businesses automate and streamline their operations.
+        Full stack developer building a retail company's business systems end to end: website, CMS and
+        internal tools today, with POS, warehouse and CRM next. Angular, React and Next.js up front,
+        Node, C# and Python behind, PostgreSQL for data, shipped on Cloudflare, Vercel and Railway.
+        I also build open-source AI tooling, such as UI rules with browser checks for coding agents, and
+        offline-first apps that keep working with no signal. Six years across games and the web, from
+        AAA studios to SME teams.
       </p>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section class="exp-section">
+      <h2>Experience</h2>
+
+      <div class="exp">
+        <div class="exp-head">
+          <div><span class="exp-role">Full Stack Developer, Business Systems</span> <span class="exp-co">- LOL Perfect Home Sdn. Bhd.</span></div>
+          <span class="exp-date">Jul 2026 – Present</span>
+        </div>
+        <ul>
+          <li>Started inside the business, working with operations and business development, to learn how sales, stock and delivery really run before building for them.</li>
+          <li>Building the company's retail platform end to end in phases. Phase 1.2 covers the public website, a CMS and internal tools such as a quotation builder with a sales order, purchase order and delivery order flow; POS is next, then WMS and CRM.</li>
+        </ul>
+      </div>
+
+      <div class="exp">
+        <div class="exp-head">
+          <div><span class="exp-role">Technical Artist / Generalist</span> <span class="exp-co">- The Only Studio Sdn. Bhd. (Contract)</span></div>
+          <span class="exp-date">Feb 2025 – Nov 2025</span>
+        </div>
+        <ul>
+          <li>Nine-month MDEC grant-funded contract on OPERATIVES: Revolve by Enigma Equation, a cinematic roguelike deckbuilder that became a Top 40 finalist at the SEA Game Awards 2025.</li>
+          <li>Built C# tools and systems that solved technical problems and streamlined the team's workflow; designed real-time effects and supported animation integration.</li>
+        </ul>
+      </div>
+
+      <div class="exp">
+        <div class="exp-head">
+          <div><span class="exp-role">3D Environment Artist</span> <span class="exp-co">- Virtuos Malaysia Sdn. Bhd.</span></div>
+          <span class="exp-date">Feb 2021 – Apr 2023</span>
+        </div>
+        <ul>
+          <li>Worked on multiple AAA projects (under NDA) and one shipped VR FPS title within a structured production pipeline.</li>
+          <li>Specialized in asset optimization and environment setup, with large-scale workflows and version control.</li>
+        </ul>
+      </div>
+
+      <div class="exp">
+        <div class="exp-head">
+          <div><span class="exp-role">Unity Developer &amp; 3D Generalist</span> <span class="exp-co">- Framemakers Creative Sdn. Bhd.</span></div>
+          <span class="exp-date">Jan 2020 – Dec 2020</span>
+        </div>
+        <ul>
+          <li>Moved into a combined developer and generalist role within a month and delivered solo Unity projects end to end.</li>
+        </ul>
+      </div>
+
+      <div class="exp">
+        <div class="exp-head">
+          <div><span class="exp-role">Unity Programmer</span> <span class="exp-co">- Persona Theory (Internship, Full-time)</span></div>
+          <span class="exp-date">Feb 2019 – Dec 2019</span>
+        </div>
+        <ul>
+          <li>Developed C# tools within Unity to improve team efficiency; represented the studio at LevelUp Play &amp; Biz and SEA Game Jam 2019.</li>
+        </ul>
+      </div>
     </section>
 
     <!-- PROJECTS -->
     <section>
       <h2>Projects</h2>
 
-      <!-- Project 1: Senang Invoice -->
+      <div class="project">
+        <div class="proj-head">
+          <div class="proj-name">OffTripFX - Offline Travel Money App <span class="proj-date">Nov 2026</span></div>
+          <div class="proj-meta">
+            <a class="proj-link" href="https://kzfx.zen95-kz.workers.dev">https://kzfx.zen95-kz.workers.dev</a>
+          </div>
+        </div>
+        <div class="proj-stackrow">
+          <div class="proj-stack">JavaScript · Single HTML File · PWA / Service Worker · Cloudflare · Playwright E2E</div>
+          <span class="proj-tag">PWA · Offline-First</span>
+        </div>
+        <ul class="star">
+          <li>Built a travel money app in one HTML file that converts any currency at the money changer's sell rate and installs as an app that keeps working with no signal.</li>
+          <li>Added trips with budgets, a spend calendar, split bills and settle-up; every bill locks its rate, and split shares are whole cents that always add up to the bill.</li>
+          <li>Covered it with Playwright end-to-end tests, including upgrades from data stored by earlier releases.</li>
+        </ul>
+      </div>
+
+      <div class="project">
+        <div class="proj-head">
+          <div class="proj-name">kz-skills - UI Rules and Checks for AI Coding Agents <span class="proj-date">Oct 2026</span></div>
+          <div class="proj-meta">
+            <a class="proj-link" href="https://github.com/kz-95/kz-skills">https://github.com/kz-95/kz-skills</a>
+          </div>
+        </div>
+        <div class="proj-stackrow">
+          <div class="proj-stack">Agent Skills (Markdown) · JavaScript Browser Checks · Python Validation · Benchmarks</div>
+          <span class="proj-tag">Open Source · AI Agents</span>
+        </div>
+        <ul class="star">
+          <li>Wrote 94 UI, motion, chart and diagram rules and 16 principles as thirteen installable skills for Claude Code, Cursor, Codex and any agent that reads files.</li>
+          <li>Paired each rule with one of twelve browser checks that fails the mistake, so an agent proves its UI work before calling it done.</li>
+          <li>Benchmarked it: on eight tasks, agents using it introduced 8 and 2.5 check failures where the same agents without it introduced 48 and 54.</li>
+        </ul>
+      </div>
+
+      <div class="project">
+        <div class="proj-head">
+          <div class="proj-name">My Home Servicer - Home Services Booking Platform <span class="proj-date">Jun 2026</span></div>
+          <div class="proj-meta">
+            <a class="proj-link" href="https://myhomeservicer.pages.dev">https://myhomeservicer.pages.dev</a>
+          </div>
+        </div>
+        <div class="proj-stackrow">
+          <div class="proj-stack">Angular · TypeScript · REST API · PostgreSQL · AI Chat Assistant · Auth &amp; Roles</div>
+          <span class="proj-tag">Fullstack · AI Assistant</span>
+        </div>
+        <ul class="star">
+          <li>Built a home-services booking platform solo in 2 months as the MyMahir cohort capstone, connecting tenants with the right SME or freelance servicer.</li>
+          <li>Made an AI chat assistant the core of booking: tenants describe the problem in plain words, and it picks the service, guides the booking and fills in the summary.</li>
+          <li>Role-aware AI across 4 user types, multi-key LLM failover, and an admin console secured by a two-layer PIN gate on database edits.</li>
+        </ul>
+      </div>
+
       <div class="project">
         <div class="proj-head">
           <div class="proj-name">Senang Invoice - AI Malaysian E-Invoice App <span class="proj-date">Jun 2026</span></div>
@@ -345,67 +444,36 @@
           <span class="proj-tag">Mobile · AI · E-Invoice</span>
         </div>
         <ul class="star">
-          <li>Built a local-first Malaysian e-invoice app that turns a photo, voice note, or quick input into MyInvois-valid invoices, aimed at SMEs who find the official e-invoicing flow slow and confusing.</li>
-          <li>Designed an AI layer that auto-classifies line items and prepares the invoice, then submits to IRBM in one click - instantly generating the validated QR code and PDF.</li>
-          <li>Kept data on the user's device (local-first) for privacy and offline use, so invoices can be drafted anywhere and pushed to IRBM when ready.</li>
-          <li>Focused the whole flow on speed and a mobile-first experience, cutting a multi-step compliance task down to a few taps for non-technical business owners.</li>
+          <li>Local-first e-invoice app that turns a photo, voice note or quick input into a MyInvois-valid invoice, built for SMEs who find the official flow slow.</li>
+          <li>AI classifies line items and submits to IRBM in one click, generating the validated QR code and PDF while data stays on the device.</li>
         </ul>
       </div>
 
-      <!-- Project 2: My Home Servicer -->
-      <div class="project">
-        <div class="proj-head">
-          <div class="proj-name">My Home Servicer - Home Services Booking Platform <span class="proj-date">Jun 2026</span></div>
-          <div class="proj-meta">
-            <a class="proj-link" href="https://myhomeservicer.pages.dev">https://myhomeservicer.pages.dev</a>
-          </div>
-        </div>
-        <div class="proj-stackrow">
-          <div class="proj-stack">Angular · TypeScript · REST API · PostgreSQL · AI Chat Assistant · Auth &amp; Roles</div>
-          <span class="proj-tag">Fullstack · AI Assistant · Database</span>
-        </div>
-        <ul class="star">
-          <li>Built a full home-services booking platform solo in 2 months (AGMO capstone), connecting tenants who don't know who to call with the right SME or freelance servicer for their home problem.</li>
-          <li>Designed an AI chat assistant as the core feature: tenants describe an issue in plain language, and the assistant categorizes it, suggests available services, guides the booking, then auto-fills a complete summary. It's basically filling the form without filling the form, driven entirely by conversation.</li>
-          <li>Engineered role-aware AI across 4 user types (Guest, Customer, Servicer, Admin) with admin-injectable knowledge bases, plus a resilient multi-key LLM system with automatic failover on a 5-second cycle to keep the assistant running when a token is exhausted.</li>
-          <li>Built a full admin operations console (account management, banning, usage graphs, AI config) secured by a two-layer PIN gate on database edits; delivered a working end-to-end product and learned to manage solo CI/CD pipeline usage after burning through build quota too fast.</li>
-        </ul>
-      </div>
-
-      <!-- Project 3: QuickBeak -->
       <div class="project">
         <div class="proj-head">
           <div class="proj-name">QuickBeak - AI-Assisted Bug &amp; Task Tracker <span class="proj-date">May 2026</span></div>
         </div>
         <div class="proj-stackrow">
-          <div class="proj-stack">HTML · CSS · JavaScript · Google Sheets · Apps Script · LLM API / Ollama · Mobile-First CSS</div>
+          <div class="proj-stack">JavaScript · Google Sheets · Apps Script · LLM API / Ollama · Mobile-First</div>
           <span class="proj-tag">Fullstack · AI Integration</span>
         </div>
         <ul class="star">
-          <li>Built this out of real frustration: while testing my own site across a desktop, a borrowed laptop, and my phone, I had no quick way to jot down a bug when a machine wasn't in front of me.</li>
-          <li>Shipped an ultra-lightweight single-file app (only about 115KB) that uses Google Sheets as its database through Apps Script, with a guided 2-minute setup (sheet link plus a secret key), so it's portable, needs zero infrastructure, and suits small teams working locally.</li>
-          <li>Added a "Magic Tidy" AI feature: you type one rough line about a bug and the LLM turns it into a clean title, category, and priority, which cuts the clicks and friction that usually make logging on a phone a pain.</li>
-          <li>Made it bring-your-own-LLM: users plug in any API key or run a local model with Ollama (documented right in the app), keeping the tool free, flexible, and privacy-friendly.</li>
-          <li>Built a mobile-first workflow with three statuses (Open, WIP, Done), easy screenshot attachment, and pull/push sync to Google Sheets so teammates can work off the same board.</li>
+          <li>Single-file bug tracker (about 115KB) that uses Google Sheets as its database, with a "Magic Tidy" step that turns one rough line into a clean title, category and priority with any LLM, local or hosted.</li>
         </ul>
       </div>
 
-      <!-- Project 4: More Projects -->
-      <div class="project page2-lead">
+      <div class="project">
         <div class="proj-head">
-          <div class="proj-name">Additional Projects <span class="proj-date">2018 – Present</span></div>
+          <div class="proj-name">Open Source &amp; Other Work <span class="proj-date">2018 – Present</span></div>
           <div class="proj-meta">
-            <a class="proj-link" href="https://kze.dpdns.org/portfolio">https://kze.dpdns.org/portfolio</a>
+            <a class="proj-link" href="https://github.com/kz-95">https://github.com/kz-95</a>
           </div>
         </div>
-        <div class="proj-stackrow">
-          <div class="proj-stack">3D &amp; Rendering · Game Dev · VFX · Web apps · Tools · AI integrations</div>
-          <span class="proj-tag">Portfolio · Updated Regularly</span>
-        </div>
         <ul class="star">
-          <li>A portfolio I've been building since 2018, showing my path from 3D modeling and rendering into game development, then VFX, and now web apps, across AAA, indie, MNC, and SME work.</li>
-          <li>Notable contributions include the Medal of Honor: Above and Beyond VR port, Operatives Revolve, the Sunway interactive project, and the Setia Alam e-brochure project.</li>
-          <li>Live demos, case studies, and source links are kept current at https://kze.dpdns.org/portfolio and https://zenkuan.carrd.co.</li>
+          <li><strong>Kz-harness</strong> (Sep 2026): desktop app that routes coding tasks between Claude Code, Codex, DeepSeek and local models, then verifies the work with the project's own checks and a reviewer.</li>
+          <li><strong>GIF Anywhere</strong> (Oct 2026): Chrome extension on the Chrome Web Store that adds a GIF button to every text box.</li>
+          <li><strong>OPERATIVES: Revolve website</strong> (2026): moved a game's official site off Google Sites to a static Next.js build with eight languages, structured data and a clearer flow.</li>
+          <li><strong>Games, 3D and VFX</strong> since 2018 across AAA, indie, MNC and SME work, including the Medal of Honor: Above and Beyond VR port. Portfolio: https://kze.dpdns.org</li>
         </ul>
       </div>
     </section>
@@ -414,76 +482,24 @@
     <section class="skills-section">
       <h2>Skills</h2>
       <ul class="plain">
-        <li><b>Languages:</b> JavaScript, TypeScript, C#, HTML5, CSS3, Python</li>
-        <li><b>Frontend:</b> Angular, Pure HTML / CSS, Responsive / Mobile-First, REST consumption</li>
-        <li><b>Backend:</b> C#, Python, REST API Design, CRUD Systems, PostgreSQL, API Integration</li>
-        <li><b>DevOps &amp; Cloud:</b> Docker, Cloudflare Pages, Railway, CI / Deployment</li>
-        <li><b>AI &amp; Automation:</b> Claude / Anthropic, Agentic AI, n8n, Higgsfield, LLM Integration, AI-Assisted Development</li>
-        <li><b>Tools &amp; Workflow:</b> Git, GitHub, Postman, VS Code</li>
-        <li><b>Core Strengths:</b> Critical Thinking, Problem Solving, Quick Learning &amp; Upskilling, Adaptability, Eager to Grow Long-Term</li>
+        <li><b>Languages:</b> JavaScript, TypeScript, C#, Python, HTML5, CSS3, GLSL</li>
+        <li><b>Frontend:</b> Angular, React, Next.js, Responsive / Mobile-First, PWA &amp; Service Workers, WebGL</li>
+        <li><b>Backend:</b> Node.js / Express, C#, Python, REST API Design, PostgreSQL, Google Apps Script</li>
+        <li><b>DevOps &amp; Cloud:</b> Docker, Cloudflare Pages / Workers, Vercel, Railway, Git, CI / Deployment</li>
+        <li><b>Quality:</b> Playwright E2E, SEO &amp; Structured Data, Performance Budgets, UI Checks</li>
+        <li><b>AI &amp; Automation:</b> Claude / Anthropic, Agentic AI, Agent Skills, n8n, Higgsfield, LLM Integration</li>
+        <li><b>Core Strengths:</b> Critical Thinking, Problem Solving, Quick Learning, Adaptability, Business Understanding</li>
+        <li><b>Spoken:</b> English (fluent), Mandarin (fluent), Malay (conversational), Cantonese (basic: understand well, speak a little)</li>
       </ul>
-    </section>
-
-    <!-- EXPERIENCE (reframed transferable) -->
-    <section class="exp-section">
-      <h2>Relevant Experience</h2>
-
-      <div class="exp">
-        <div class="exp-head">
-          <div><span class="exp-role">Technical Artist / Generalist</span> <span class="exp-co">- The Only Studio Sdn. Bhd. (Contract)</span></div>
-          <span class="exp-date">Feb 2025 – Nov 2025</span>
-        </div>
-        <ul>
-          <li>Built tools and systems with C# to solve technical problems and streamline team workflows.</li>
-          <li>Designed and implemented real-time effects and supported animation integration on a cinematic roguelike deck-builder game.</li>
-          <li>Acted as a multi-role team member, collaborating across design and engineering discussions and translating requirements into working features under deadlines.</li>
-        </ul>
-      </div>
-
-      <div class="exp">
-        <div class="exp-head">
-          <div><span class="exp-role">3D Environment Artist</span> <span class="exp-co">- Virtuos Malaysia Sdn. Bhd.</span></div>
-          <span class="exp-date">Feb 2021 – Apr 2023</span>
-        </div>
-        <ul>
-          <li>Worked on multiple AAA projects (under NDA) and one shipped VR FPS title within a structured production pipeline.</li>
-          <li>Specialized in asset optimization and environment setup, gaining deep understanding of large-scale workflows and version control.</li>
-          <li>Built collaboration and delivery discipline directly transferable to software engineering teams.</li>
-        </ul>
-      </div>
-
-      <div class="exp">
-        <div class="exp-head">
-          <div><span class="exp-role">Unity Developer &amp; 3D Generalist</span> <span class="exp-co">- Framemakers Creative Sdn. Bhd.</span></div>
-          <span class="exp-date">Jan 2020 – Dec 2020</span>
-        </div>
-        <ul>
-          <li>Adapted rapidly to new tooling within a month, transitioning into a combined developer and generalist role.</li>
-          <li>Executed solo Unity projects end to end, demonstrating strong programming and problem-solving skills.</li>
-          <li>Contributed to company portfolio work, building immersive 3D scenes and showcasing technical creativity.</li>
-        </ul>
-      </div>
-
-      <div class="exp">
-        <div class="exp-head">
-          <div><span class="exp-role">Unity Programmer</span> <span class="exp-co">- Persona Theory (Internship, Full-time)</span></div>
-          <span class="exp-date">Feb 2019 – Dec 2019</span>
-        </div>
-        <ul>
-          <li>Developed C# tools within Unity to improve team efficiency and solve recurring coding challenges.</li>
-          <li>Fostered effective communication and collaboration across the team, growing quickly as a developer.</li>
-          <li>Represented the studio at LevelUp Play &amp; Biz and participated in SEA Game Jam 2019.</li>
-        </ul>
-      </div>
     </section>
 
     <!-- EDUCATION -->
     <section class="sec-keep">
-      <h2>Education</h2>
+      <h2>Education &amp; Training</h2>
       <ul class="plain">
         <li><b>Diploma in 3D Animation</b> - Undo Academy (2017–2019)</li>
         <li><b>Foundation in Design</b> - Limkokwing (2016–2017)</li>
-        <li><b>Continuous self-learning</b> - Fullstack web development, Angular, TypeScript, PostgreSQL, AI-assisted workflows (ongoing)</li>
+        <li><b>MyMahir Full Stack Cohort</b> - AGMO (Apr – Jun 2026): full stack web development; capstone My Home Servicer</li>
       </ul>
     </section>
 
@@ -491,27 +507,15 @@
     <section class="sec-keep">
       <h2>Community Involvement &amp; Activities</h2>
       <ul class="plain two-col">
-        <li><b>Charity Bazaar Vendor</b> (2025) - ran a booth end to end; donated proceeds and leftover stock to House of Joy children's home</li>
-        <li><b>AGMO Training</b> (2026) - Upskilling Program</li>
+        <li><b>Charity Bazaar Vendor</b> (2025) - ran a booth and donated proceeds to House of Joy children's home</li>
         <li><b>Level Up KL</b> (2025) - Representative</li>
         <li><b>Level Up KL Play</b> (2024) - Booth Assistant</li>
         <li><b>Global Game Jam</b> (2023) - 3D Artist / Animator</li>
         <li><b>Virtuos Internal Game Jam</b> (2022) - 3D Artist / Animator</li>
         <li><b>SEA Game Jam</b> (2019) - Programmer</li>
-        <li><b>Free Dev Tools</b> (2026) - sharing free tools on GitHub for the community</li>
-        <li><b>Active Roadmap</b> (2026) - QuickBeak &amp; HR Scorer (ongoing side projects)</li>
       </ul>
     </section>
 
-    <!-- LANGUAGES -->
-    <section class="sec-keep" style="margin-bottom:0">
-      <h2>Languages</h2>
-      <ul class="plain">
-        <li><b>English</b> - Fluent</li>
-        <li><b>Mandarin</b> - Fluent</li>
-        <li><b>Malay</b> - Conversational</li>
-      </ul>
-    </section>
   </main>
 </div>
 

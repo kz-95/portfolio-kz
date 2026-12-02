@@ -30,12 +30,13 @@ A data-driven, single-page portfolio with WebGL shaders, smooth scrolling, dark 
 
 | Layer | Tech |
 |---|---|
-| **Animation** | [GSAP 3.13](https://gsap.com) + ScrollTrigger - preloader, reveals, parallax, counters |
-| **Smooth Scroll** | [Lenis 1.1](https://lenis.darkroom.engineering) |
-| **WebGL** | [Three.js](https://threejs.org) (ESM, dynamic import) - hero-arch flow-field shader |
-| **Routing** | Custom hash-based SPA router with history |
+| **Animation** | [GSAP 3.13](https://gsap.com) + ScrollTrigger + Flip, self-hosted in `vendor/` - preloader, reveals, parallax, counters |
+| **Smooth Scroll** | [Lenis 1.1](https://lenis.darkroom.engineering), self-hosted in `vendor/` |
+| **WebGL** | Plain WebGL 1 through `js/gl.js` (no library) - hero-arch flow-field shader and the ZEN code-glyph field |
+| **Routing** | Custom path router (`/work/:id`, `/services/:id`, `/contact`) with history |
 | **Data** | `data.json` - all content, driven through `render.js` |
-| **Fonts** | Fraunces, Archivo, Space Mono, DM Serif Display, Outfit (Google Fonts) |
+| **Fonts** | Fraunces, Archivo, Space Mono (Google Fonts) |
+| **Media** | WebP stills and H.264 MP4 clips; no GIFs |
 | **Contact** | Formspree - async submission with inline status |
 
 ## Project Structure
@@ -44,6 +45,7 @@ A data-driven, single-page portfolio with WebGL shaders, smooth scrolling, dark 
 .
 ├── index.html              # Single-page shell - sections populated at runtime
 ├── data.json               # All content, copy, links, and gallery data
+├── kzh-resume.html         # Printable resume, served at /resume
 ├── vercel.json             # SPA rewrites for clean URLs
 ├── css/
 │   └── style.css           # Full stylesheet - custom properties, animations, responsive
@@ -51,14 +53,20 @@ A data-driven, single-page portfolio with WebGL shaders, smooth scrolling, dark 
 │   ├── data.js             # Fetches & hydrates data.json
 │   ├── selectors.js        # DOM reference cache
 │   ├── render.js           # Data → DOM rendering engine
-│   ├── router.js           # Hash-based SPA router
+│   ├── router.js           # Path router for /work/:id, /services/:id, /contact
 │   ├── contact-modal.js    # Contact form logic & Formspree integration
 │   ├── work-detail.js      # Case-study lightbox overlay
 │   ├── service-detail.js   # Service description lightbox
+│   ├── work-cards.js       # Selected Works card hover previews
+│   ├── hover-preview.js    # Service row hover previews
 │   ├── hacker-decode.js    # Glitch/decode text animation
-│   ├── theme.js            # Dark/light toggle with system preference detection
-│   └── main.js             # Entry - GSAP, Lenis, Three.js arch, cursor, preloader
-├── img/                    # Portrait, mockups, placeholder gallery
+│   ├── theme.js            # Dark/light toggle, remembered in localStorage
+│   ├── gl.js               # Tiny WebGL helpers (context, programs, visible-only loop)
+│   ├── zen-field.js        # About panel: ZEN drawn as code glyphs, lazy-loaded
+│   └── main.js             # Entry - GSAP, Lenis, hero arch shader, cursor, preloader
+├── vendor/                 # Self-hosted gsap, ScrollTrigger, Flip, lenis
+├── img/                    # Mockups and gallery stills (WebP)
+├── vid/                    # Gallery and hover clips (MP4)
 ├── tools/
 │   └── dev-save-server.mjs # Local dev-server for the CSS-override resizer
 └── run.bat                 # Windows one-click launcher
@@ -69,8 +77,8 @@ A data-driven, single-page portfolio with WebGL shaders, smooth scrolling, dark 
 **Prerequisites:** Node.js ≥ 18 (for `npx serve`), or Python 3, or VS Code Live Server.
 
 ```sh
-git clone https://github.com/kz-95/beautiful-website.git
-cd beautiful-website
+git clone https://github.com/kz-95/portfolio-kz.git
+cd portfolio-kz
 ```
 
 ### Option A - `run.bat` (Windows)
@@ -136,16 +144,17 @@ Key design tokens live in `css/style.css` as custom properties and in `data.json
 
 ## Features
 
-- **WebGL hero arch** - three.js flow-field fragment shader, mouse-reactive + scroll-parallaxed, falls back to CSS gradient
-- **Dual theme** - system-preference detection with manual toggle, persisted in `localStorage`
+- **WebGL hero arch** - flow-field fragment shader, mouse-reactive + scroll-parallaxed, falls back to CSS gradient
+- **ZEN field** - the about panel draws ZEN as ASCII code glyphs that dissolve through code, a cube and a spark; the cursor pushes and heats them. One draw call, runs only while visible, 30 fps when idle
+- **Dual theme** - manual toggle, persisted in `localStorage`
 - **Animated preloader** - percentage counter with GSAP-driven curtain reveal
 - **Smooth scroll** - Lenis with directional awareness and nav choreography
-- **SPA routing** - hash-based router with push-state history, deep-linkable work & service detail overlays
+- **SPA routing** - path router with push-state history, deep-linkable work & service detail overlays
 - **Magnetic cursor** - context-aware labels (view, drag, open) on interactive targets
 - **Scroll-triggered reveals** - GSAP ScrollTrigger with staggered text, image, and stat animations
 - **Responsive** - 375 px through desktop, full-screen mobile nav with animated burger
 - **Contact modal** - Formspree-powered, no redirect, inline success/error states
-- **`prefers-reduced-motion`** - disables WebGL, preloader, and scroll reveals
+- **`prefers-reduced-motion`** - disables the hero shader, preloader and scroll reveals; the ZEN field draws one still frame
 - **Dev tooling** - local-only CSS-override resizer with save-server (never shipped; gitignored)
 
 ## Contact
