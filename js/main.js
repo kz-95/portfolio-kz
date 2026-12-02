@@ -1,5 +1,5 @@
 /* main.js - GSAP, Lenis, cursor, preloader, hero arch shader, ZEN field loader */
-import { createContext, createProgram, createQuad, fitCanvas, sizeWatcher, themeColors, toLinear, visibleLoop, QUAD_VS } from './gl.js?v=37';
+import { createContext, createProgram, createQuad, fitCanvas, sizeWatcher, themeColors, toLinear, visibleLoop, QUAD_VS } from './gl.js?v=38';
 
 if (window.__domReady) initAll();
 else document.addEventListener('dom:ready', initAll, { once: true });
@@ -515,7 +515,7 @@ function initZenField(prefersReduced, isTouch) {
   const io = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     io.disconnect();
-    import('./zen-field.js?v=37')
+    import('./zen-field.js?v=38')
       .then((m) => m.mountZenField(panel, canvas, { prefersReduced, isTouch }))
       .catch((err) => console.warn('[zen-field]', err));
   }, { rootMargin: '600px 0px' });

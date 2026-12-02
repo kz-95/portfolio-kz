@@ -136,10 +136,8 @@
         raf = 0;
         if (video.readyState >= 1 && Math.abs(video.currentTime - target) > 0.01) video.currentTime = target;
       };
-      video.addEventListener('loadeddata', () => {
-        media.classList.add('has-video');
-        ScrollTrigger.refresh();
-      }, { once: true });
+      /* the video sits over the poster at the same size, so nothing moves */
+      video.addEventListener('loadeddata', () => media.classList.add('has-video'), { once: true });
       ScrollTrigger.create({
         trigger: stage, start: 'top 80%', end: 'bottom 35%', scrub: true,
         onUpdate(self) {
