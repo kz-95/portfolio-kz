@@ -10,7 +10,7 @@
    canvas is transparent. It only runs while visible, drops to 30 fps when
    idle, and draws one still frame under reduced motion. */
 
-import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=64';
+import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=65';
 
 const RAMP = '.:-=+*#%@';          /* edge -> core density */
 const CODE = '01<>/{};=[]';        /* glyphs inside solid areas and in the dust */
@@ -106,44 +106,50 @@ function buildAtlas() {
   return c;
 }
 
-/* SYSTEMS: a gear in the middle and three nodes circulating round it, joined
-   by arrows. Sizes in a W x H box; the thickness copy sits off by (ox, oy).
-   Each cycle the ring steps one node round and the gear one tooth back, both
-   easing in and out. */
+/* How far a shape's back sits from its front: the side wall is swept between
+   them, and only the front follows the tilt, so the wall stretches like the
+   side of a solid. The cube is already drawn in depth, so it has none. */
+const WALL_STEPS = 6;
+function EXTRUDE(spec, W, H) {
+  if ((typeof spec === 'string' ? spec : spec.id) === '3D') return null;
+  const u = Math.min(W, H * 0.8);
+  return { ox: u * 0.04, oy: u * 0.032 };
+}
+
+/* SYSTEMS: a gear in the middle and three nodes orbiting round it, joined by
+   arrows. The ring orbits on and on, its speed surging and easing; the gear
+   turns the other way. */
 function SYS(W, H) {
   const u = Math.min(W * 0.9, H * 0.64);
   return {
     cx: W / 2, cy: H * 0.48,
     gR: u * 0.25, gr: u * 0.19, hole: u * 0.095, teeth: 8,
     oR: u * 0.42, node: u * 0.095, arc: u * 0.04,
-    ox: u * 0.04, oy: u * 0.032,
     nodes: 3,
-    step: [-(Math.PI * 2) / 8, (Math.PI * 2) / 3],   /* per cycle: the gear (a tooth back), the ring (a node on) */
-    period: 2.2,                                     /* seconds a cycle takes, the step and a rest */
+    spin: [-0.38, 0.62],                 /* rad/s: the gear, the ring */
+    surge: [0.12, 0.18],                 /* how far each runs ahead and falls back (rad) */
+    period: 2.6,                         /* seconds per surge */
   };
 }
 
-/* Which part a SYSTEMS point is on: 1 gear, 2 ring, 3 and 4 their thickness
-   copies; 0 for anything else or another shape */
-function sysPart(spec, x, y, W, H) {
+/* Which part a SYSTEMS point is on, 1 the gear or 2 the ring, judged from
+   the centre of its own layer (depth d, 0 front to 1 back); 0 otherwise */
+function sysPart(spec, x, y, W, H, d) {
   if ((typeof spec === 'string' ? spec : spec.id) !== 'SYSTEMS') return 0;
-  const L = SYS(W, H);
-  const part = (px, py) => {
-    const d = Math.hypot(px, py);
-    if (d <= L.gR * 1.06) return 1;
-    if (Math.abs(d - L.oR) <= L.node * 1.35) return 2;
-    return 0;
-  };
-  const f = part(x - L.cx, y - L.cy);
-  if (f) return f;
-  const b = part(x - L.cx - L.ox, y - L.cy - L.oy);
-  return b ? b + 2 : 0;
+  const L = SYS(W, H), E = EXTRUDE(spec, W, H);
+  const r = Math.hypot(x - L.cx - E.ox * d, y - L.cy - E.oy * d);
+  if (r <= L.gR * 1.06) return 1;
+  if (Math.abs(r - L.oR) <= L.node * 1.35) return 2;
+  return 0;
 }
 
-/* Draw one shape into a W x H canvas (white on transparent). */
-function drawShape(ctx, spec, W, H) {
+/* Draw one shape into a W x H canvas (white on transparent), shifted by
+   (sx, sy) for the copies that make its side wall. */
+function drawShape(ctx, spec, W, H, sx = 0, sy = 0) {
   const name = typeof spec === 'string' ? spec : spec.id;
   ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  ctx.translate(sx, sy);
   ctx.fillStyle = '#fff';
   ctx.strokeStyle = '#fff';
   ctx.textAlign = 'center';
@@ -229,103 +235,121 @@ function drawShape(ctx, spec, W, H) {
     ctx.font = `700 ${size}px "Space Mono", ui-monospace, monospace`;
     ctx.fillText(text, cx, H * 0.47 + size * 0.34);
   } else if (name === 'SYSTEMS') {
-    /* a gear with three nodes circulating round it, joined by arrows; a dimmer
-       duplicate swept down and to the right gives it thickness. The shader
-       turns the gear and circulates the ring (see SYS and spin()). */
+    /* a gear with three nodes orbiting round it, joined by arrows a tone
+       lower; the nodes are shaded like spheres, brightest in the middle, so
+       they look the same from any point of their orbit. The shader turns the
+       gear and the ring (see SYS and spin()). */
     const L = SYS(W, H);
-    const drawAll = (c, sx, sy, solid) => {
-      const X = L.cx + sx, Y = L.cy + sy;
-      c.fillStyle = '#fff';
-      c.strokeStyle = '#fff';
-      /* the gear */
-      c.globalAlpha = 1;
-      c.beginPath();
-      const step = (Math.PI * 2) / L.teeth;
-      for (let i = 0; i < L.teeth; i++) {
-        const a0 = i * step;
-        [[a0 - step * 0.5, L.gr], [a0 - step * 0.22, L.gr], [a0 - step * 0.14, L.gR], [a0 + step * 0.14, L.gR], [a0 + step * 0.22, L.gr]].forEach(([ang, rad], k) => {
-          const x = X + Math.cos(ang) * rad, y = Y + Math.sin(ang) * rad;
-          i === 0 && k === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
-        });
-      }
-      c.closePath();
-      c.fill();
-      c.globalCompositeOperation = 'destination-out';
-      c.beginPath();
-      c.arc(X, Y, L.hole, 0, Math.PI * 2);
-      c.fill();
-      c.globalCompositeOperation = 'source-over';
-      /* the arrows, a tone lower, clockwise from node to node */
-      c.globalAlpha = solid ? 1 : 0.62;
-      c.lineWidth = L.arc;
-      c.lineCap = 'butt';
-      const gap = (L.node * 1.9) / L.oR;
-      const seg = (Math.PI * 2) / L.nodes;
-      for (let i = 0; i < L.nodes; i++) {
-        const from = -Math.PI / 2 + i * seg + gap;
-        const to = -Math.PI / 2 + (i + 1) * seg - gap;
-        const head = (L.arc * 3.2) / L.oR;
-        c.beginPath();
-        c.arc(X, Y, L.oR, from, to - head * 0.6);
-        c.stroke();
-        /* the arrowhead, pointing along the ring */
-        const tip = [X + Math.cos(to) * L.oR, Y + Math.sin(to) * L.oR];
-        const back = to - head;
-        const bx = X + Math.cos(back) * L.oR, by = Y + Math.sin(back) * L.oR;
-        const nx = Math.cos(back), ny = Math.sin(back);
-        const w = L.arc * 1.9;
-        c.beginPath();
-        c.moveTo(tip[0], tip[1]);
-        c.lineTo(bx + nx * w, by + ny * w);
-        c.lineTo(bx - nx * w, by - ny * w);
-        c.closePath();
-        c.fill();
-      }
-      /* the nodes */
-      c.globalAlpha = 1;
-      for (let i = 0; i < L.nodes; i++) {
-        const ang = -Math.PI / 2 + (i * Math.PI * 2) / L.nodes;
-        c.beginPath();
-        c.arc(X + Math.cos(ang) * L.oR, Y + Math.sin(ang) * L.oR, L.node, 0, Math.PI * 2);
-        c.fill();
-      }
-      c.globalAlpha = 1;
-    };
-    /* the thickness: the whole mark swept from the back to the front, laid in dim */
-    const wall = document.createElement('canvas');
-    wall.width = W; wall.height = H;
-    const wc = wall.getContext('2d');
-    for (let i = 6; i >= 1; i--) drawAll(wc, (L.ox * i) / 6, (L.oy * i) / 6, true);
-    ctx.globalAlpha = 0.4;
-    ctx.drawImage(wall, 0, 0);
+    const X = L.cx, Y = L.cy;
+    /* the gear */
+    ctx.beginPath();
+    const step = (Math.PI * 2) / L.teeth;
+    for (let i = 0; i < L.teeth; i++) {
+      const a0 = i * step;
+      [[a0 - step * 0.5, L.gr], [a0 - step * 0.22, L.gr], [a0 - step * 0.14, L.gR], [a0 + step * 0.14, L.gR], [a0 + step * 0.22, L.gr]].forEach(([ang, rad], k) => {
+        const x = X + Math.cos(ang) * rad, y = Y + Math.sin(ang) * rad;
+        i === 0 && k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(X, Y, L.hole, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    /* the arrows, clockwise from node to node */
+    ctx.globalAlpha = 0.62;
+    ctx.lineWidth = L.arc;
+    ctx.lineCap = 'butt';
+    const gap = (L.node * 1.9) / L.oR;
+    const seg = (Math.PI * 2) / L.nodes;
+    for (let i = 0; i < L.nodes; i++) {
+      const from = -Math.PI / 2 + i * seg + gap;
+      const to = -Math.PI / 2 + (i + 1) * seg - gap;
+      const head = (L.arc * 3.2) / L.oR;
+      ctx.beginPath();
+      ctx.arc(X, Y, L.oR, from, to - head * 0.6);
+      ctx.stroke();
+      const back = to - head;
+      const bx = X + Math.cos(back) * L.oR, by = Y + Math.sin(back) * L.oR;
+      const nx = Math.cos(back), ny = Math.sin(back), w = L.arc * 1.9;
+      ctx.beginPath();
+      ctx.moveTo(X + Math.cos(to) * L.oR, Y + Math.sin(to) * L.oR);
+      ctx.lineTo(bx + nx * w, by + ny * w);
+      ctx.lineTo(bx - nx * w, by - ny * w);
+      ctx.closePath();
+      ctx.fill();
+    }
+    /* the nodes */
     ctx.globalAlpha = 1;
-    drawAll(ctx, 0, 0, false);
+    for (let i = 0; i < L.nodes; i++) {
+      const ang = -Math.PI / 2 + i * seg;
+      const nx = X + Math.cos(ang) * L.oR, ny = Y + Math.sin(ang) * L.oR;
+      const g = ctx.createRadialGradient(nx, ny, 0, nx, ny, L.node);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.55, 'rgba(255,255,255,0.92)');
+      g.addColorStop(1, 'rgba(255,255,255,0.5)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(nx, ny, L.node, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#fff';
   }
+  ctx.restore();
 }
 
 /* Sample a shape onto the glyph lattice: cells with enough coverage become targets. */
 function sampleShape(spec, cols, rows, rand) {
   const S = 6;                       /* supersampling per cell */
-  const c = document.createElement('canvas');
-  c.width = cols * S;
-  c.height = rows * S;
-  const ctx = c.getContext('2d', { willReadFrequently: true });
-  drawShape(ctx, spec, c.width, c.height);
-  const data = ctx.getImageData(0, 0, c.width, c.height).data;
+  const W = cols * S, H = rows * S;
+  /* how much of each cell the shape covers, drawn shifted by (sx, sy) */
+  const cover = (sx, sy) => {
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    drawShape(ctx, spec, W, H, sx, sy);
+    const data = ctx.getImageData(0, 0, W, H).data;
+    const cov = new Float32Array(cols * rows);
+    for (let r = 0; r < rows; r++) {
+      for (let q = 0; q < cols; q++) {
+        let sum = 0;
+        for (let y = 0; y < S; y++) {
+          const row = (r * S + y) * W;
+          for (let x = 0; x < S; x++) sum += data[(row + q * S + x) * 4 + 3];
+        }
+        cov[r * cols + q] = sum / (S * S * 255);
+      }
+    }
+    return cov;
+  };
+  const front = cover(0, 0);
+  const E = EXTRUDE(spec, W, H);
+  const copies = [];
+  if (E) for (let k = 1; k <= WALL_STEPS; k++) copies.push(cover((E.ox * k) / WALL_STEPS, (E.oy * k) / WALL_STEPS));
   const out = [];
   for (let r = 0; r < rows; r++) {
     for (let q = 0; q < cols; q++) {
-      let sum = 0;
-      for (let y = 0; y < S; y++) {
-        const row = (r * S + y) * c.width;
-        for (let x = 0; x < S; x++) sum += data[(row + q * S + x) * 4 + 3];
+      const i = r * cols + q;
+      const cov = front[i];
+      let ch, a, d = 0;
+      if (cov >= 0.2) {
+        /* the front face: dense glyphs, as on the cube's lit face */
+        if (cov > 0.82 && rand() < 0.55) ch = CODE[Math.floor(rand() * CODE.length)];
+        else ch = RAMP[Math.min(RAMP.length - 1, Math.floor(cov * RAMP.length))];
+        a = 0.6 + 0.4 * cov;
+      } else {
+        /* the side wall: the nearest copy that covers this cell gives its depth;
+           mid-density glyphs, as on the cube's shaded faces */
+        const k = copies.findIndex((c) => c[i] >= 0.25);
+        if (k < 0) continue;
+        d = (k + 1) / WALL_STEPS;
+        ch = RAMP[3 + Math.floor(rand() * 3)];
+        a = 0.7 - 0.14 * d;
       }
-      const cov = sum / (S * S * 255);
-      if (cov < 0.2) continue;
-      let ch;
-      if (cov > 0.82 && rand() < 0.55) ch = CODE[Math.floor(rand() * CODE.length)];
-      else ch = RAMP[Math.min(RAMP.length - 1, Math.floor(cov * RAMP.length))];
-      out.push({ x: (q + 0.5) / cols, y: (r + 0.5) / rows, g: ATLAS_CHARS.indexOf(ch), a: 0.6 + 0.4 * cov, part: sysPart(spec, (q + 0.5) * S, (r + 0.5) * S, c.width, c.height) });
+      out.push({ x: (q + 0.5) / cols, y: (r + 0.5) / rows, g: ATLAS_CHARS.indexOf(ch), a, d, part: sysPart(spec, (q + 0.5) * S, (r + 0.5) * S, W, H, d) });
     }
   }
   /* shuffle so glyphs fly to unrelated places during a dissolve */
@@ -342,9 +366,10 @@ const VS = /* glsl */ `
 precision highp float;
 attribute vec4 aS01;
 attribute vec4 aS23;
-attribute vec4 aS4G; /* xy: shape 4 target, z: shape 4 glyph + alpha */
+attribute vec4 aS4G; /* xy: shape 4 target, z: shape 4 glyph + alpha, w: SYSTEMS part x2 + shape 4 depth */
 attribute vec4 aGA;  /* shapes 0-3: glyph index + alpha (integer + fraction) */
 attribute vec4 aR;
+attribute vec4 aDZ;  /* shapes 0-3: depth, 0 the front face to 1 the back of the wall */
 uniform float uFrom;
 uniform float uTo;
 uniform float uMorph;
@@ -361,8 +386,9 @@ uniform vec2 uVel;     /* the cursor's speed, panel units per second */
 uniform float uSys;    /* which shape slot is SYSTEMS, -1 if none */
 uniform vec2 uSpinC;   /* its centre (panel units) */
 uniform vec2 uSpinOff; /* where its thickness copy's centre sits off that */
-uniform vec2 uSpinW;   /* turn per cycle, radians: x the gear, y the ring */
-uniform float uSpinP;  /* seconds per cycle */
+uniform vec2 uSpinW;   /* turn speeds, rad/s: x the gear, y the ring */
+uniform vec2 uSpinA;   /* how far each surges ahead and falls back, radians */
+uniform float uSpinP;  /* seconds per surge */
 uniform float uBlast;  /* omni explosion progress 0..1, 0 when idle */
 uniform vec2 uBlastC;  /* explosion centre, panel coords (y down) */
 varying mediump float vGlyph;
@@ -385,16 +411,19 @@ vec3 push(vec2 px, vec2 m, float w) {
   return vec3(d / max(dist, 1.0) * f * uRadius * 0.5, f);
 }
 
-/* turn a SYSTEMS point (aS4G.w: 1 gear, 2 ring, 3-4 their thickness copies) */
-vec2 spin(vec2 p) {
-  float id = aS4G.w;
-  float ring = mod(id - 1.0, 2.0);
-  vec2 c = uSpinC + uSpinOff * step(2.5, id);
-  /* a step that eases in and out, then a rest, every cycle */
-  float cyc = uTime / uSpinP;
-  float m = clamp(fract(cyc) / 0.62, 0.0, 1.0);
-  float eased = m < 0.5 ? 4.0 * m * m * m : 1.0 - pow(-2.0 * m + 2.0, 3.0) * 0.5;
-  float ang = (floor(cyc) + eased) * mix(uSpinW.x, uSpinW.y, ring);
+float sysPart() { return floor(aS4G.w * 0.5 + 0.001); }
+float pickD(float i) {
+  float d4 = aS4G.w - 2.0 * sysPart();
+  return aDZ.x * wt(i, 0.0) + aDZ.y * wt(i, 1.0) + aDZ.z * wt(i, 2.0) + aDZ.w * wt(i, 3.0) + d4 * wt(i, 4.0);
+}
+
+/* turn a SYSTEMS point round its layer's centre: the gear (part 1) one way,
+   the ring (part 2) the other, each surging ahead and easing back */
+vec2 spin(vec2 p, float part, float depth) {
+  float ring = step(1.5, part);
+  vec2 c = uSpinC + uSpinOff * depth;
+  float surge = sin(6.28318 * uTime / uSpinP);
+  float ang = mix(uSpinW.x * uTime - uSpinA.x * surge, uSpinW.y * uTime + uSpinA.y * surge, ring);
   vec2 d = (p - c) * uRes;
   float cs = cos(ang), sn = sin(ang);
   d = vec2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);
@@ -404,9 +433,10 @@ vec2 spin(vec2 p) {
 void main() {
   vec2 a = pick(uFrom);
   vec2 b = pick(uTo);
-  if (aS4G.w > 0.5) {
-    if (abs(uFrom - uSys) < 0.5) a = spin(a);
-    if (abs(uTo - uSys) < 0.5) b = spin(b);
+  float part = sysPart();
+  if (part > 0.5) {
+    if (abs(uFrom - uSys) < 0.5) a = spin(a, part, pickD(uFrom));
+    if (abs(uTo - uSys) < 0.5) b = spin(b, part, pickD(uTo));
   }
   /* the dissolve sweeps left to right with some jitter */
   float delay = clamp(a.x * 0.6 + aR.y * 0.4, 0.0, 1.0) * 0.45;
@@ -418,13 +448,14 @@ void main() {
   p += vec2(sin(uTime * 0.9 + aR.x * 6.28), cos(uTime * 0.7 + aR.x * 4.7)) * 0.0016;
 
   vec2 px = p * uRes;
-  /* the shape tilts as one card toward the pointer (or with the phone's
-     tilt), in perspective about the panel's centre, so its glyphs move
-     together; the dim background glyphs (alpha well under the shape's 0.6)
-     stay where they are */
+  /* the shape's front tilts as one card toward the pointer (or with the
+     phone's tilt), in perspective about the panel's centre, while its back
+     stays put: the side wall between them stretches like the side of a solid.
+     The dim background glyphs (alpha well under the shape's) stay too. */
   float gaFrom = pickGA(uFrom);
   float gaTo = pickGA(uTo);
-  float tiltK = smoothstep(0.25, 0.55, mix(fract(gaFrom), fract(gaTo), e));
+  float depth = mix(pickD(uFrom), pickD(uTo), e);
+  float tiltK = smoothstep(0.2, 0.4, mix(fract(gaFrom), fract(gaTo), e)) * (1.0 - depth);
   vec2 q = px - 0.5 * uRes;
   float ay = uTilt.x * 0.22;                     /* turn about the vertical axis */
   float ax = -uTilt.y * 0.18;                    /* and about the horizontal one */
@@ -559,10 +590,10 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
 
   function startWebGL(gl) {
     let prog, tex, buf, attribs;
-    const STRIDE = 20; /* floats per particle: 5 x vec4 */
+    const STRIDE = 24; /* floats per particle: 6 x vec4 */
     let count = 0, cellCss = 9, data = null, lost = false;
     /* the SYSTEMS shape's slot, its centre, thickness offset and turn speeds */
-    let sys = -1, sysU = { c: [0.5, 0.5], off: [0, 0], w: [0, 0], p: 1 };
+    let sys = -1, sysU = { c: [0.5, 0.5], off: [0, 0], w: [0, 0], a: [0, 0], p: 1 };
 
     /* GPU objects; rebuilt from the same data after a lost context returns */
     function initGL() {
@@ -576,7 +607,7 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       buf = gl.createBuffer();
-      attribs = ['aS01', 'aS23', 'aS4G', 'aGA', 'aR'].map((n) => prog.attrib(n));
+      attribs = ['aS01', 'aS23', 'aS4G', 'aGA', 'aR', 'aDZ'].map((n) => prog.attrib(n));
       if (data) {
         gl.bindBuffer(gl.ARRAY_BUFFER, buf);
         gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
@@ -594,8 +625,8 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       while (list.length < MAX_STEPS) list.push(list[list.length - 1]);
       const shapes = list.map((st) => sampleShape(st, cols, rows, rand));
       sys = list.findIndex((st) => (typeof st === 'string' ? st : st.id) === 'SYSTEMS');
-      const L = SYS(cols, rows);
-      sysU = { c: [L.cx / cols, L.cy / rows], off: [L.ox / cols, L.oy / rows], w: L.step, p: L.period };
+      const L = SYS(cols, rows), E = EXTRUDE('SYSTEMS', cols, rows);
+      sysU = { c: [L.cx / cols, L.cy / rows], off: [E.ox / cols, E.oy / rows], w: L.spin, a: L.surge, p: L.period };
       const real = Math.max(...shapes.map((s) => s.length));
       /* nothing sampled means canvas readback is blocked or blanked */
       if (!real) throw new Error('blank-sampling');
@@ -613,9 +644,11 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
         const t = shapes.map((s) => s[i] || dust());
         const o = i * STRIDE;
         arr.set([t[0].x, t[0].y, t[1].x, t[1].y, t[2].x, t[2].y, t[3].x, t[3].y], o);
-        arr.set([t[4].x, t[4].y, pack(t[4]), (sys >= 0 && t[sys].part) || 0], o + 8);
+        /* w: the SYSTEMS part (x2) plus shape 4's depth */
+        arr.set([t[4].x, t[4].y, pack(t[4]), ((sys >= 0 && t[sys].part) || 0) * 2 + (t[4].d || 0)], o + 8);
         arr.set([pack(t[0]), pack(t[1]), pack(t[2]), pack(t[3])], o + 12);
         arr.set([rand(), rand(), rand(), rand()], o + 16);
+        arr.set([t[0].d || 0, t[1].d || 0, t[2].d || 0, t[3].d || 0], o + 20);
       }
       data = arr;
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -720,6 +753,7 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       prog.set('uSpinC', sysU.c);
       prog.set('uSpinOff', sysU.off);
       prog.set('uSpinW', sysU.w);
+      prog.set('uSpinA', sysU.a);
       prog.set('uSpinP', sysU.p);
       prog.set('uBlast', blast);
       prog.set('uBlastC', [0.5, 0.5]);
