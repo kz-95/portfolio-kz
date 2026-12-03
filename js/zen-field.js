@@ -10,7 +10,7 @@
    canvas is transparent. It only runs while visible, drops to 30 fps when
    idle, and draws one still frame under reduced motion. */
 
-import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=65';
+import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=66';
 
 const RAMP = '.:-=+*#%@';          /* edge -> core density */
 const CODE = '01<>/{};=[]';        /* glyphs inside solid areas and in the dust */
@@ -450,19 +450,22 @@ void main() {
   vec2 px = p * uRes;
   /* the shape's front tilts as one card toward the pointer (or with the
      phone's tilt), in perspective about the panel's centre, while its back
-     stays put: the side wall between them stretches like the side of a solid.
-     The dim background glyphs (alpha well under the shape's) stay too. */
+     stays put: the side wall between them stretches like the side of a solid. */
   float gaFrom = pickGA(uFrom);
   float gaTo = pickGA(uTo);
   float depth = mix(pickD(uFrom), pickD(uTo), e);
   float tiltK = smoothstep(0.2, 0.4, mix(fract(gaFrom), fract(gaTo), e)) * (1.0 - depth);
+  /* (the dim background glyphs drift the other way, below) */
   vec2 q = px - 0.5 * uRes;
   float ay = uTilt.x * 0.22;                     /* turn about the vertical axis */
   float ax = -uTilt.y * 0.18;                    /* and about the horizontal one */
   float x1 = q.x * cos(ay), z1 = -q.x * sin(ay);
   float y2 = q.y * cos(ax) - z1 * sin(ax), z2 = q.y * sin(ax) + z1 * cos(ax);
   float fl = uRes.y * 1.6;                       /* focal length */
+  float shapeK = smoothstep(0.2, 0.4, mix(fract(gaFrom), fract(gaTo), e));
   px = mix(px, 0.5 * uRes + vec2(x1, y2) * (fl / (fl - z2)) + uTilt * uRes.y * 0.018, tiltK);
+  /* the background glyphs drift a little the other way: parallax depth */
+  px -= uTilt * uRes.y * 0.014 * (1.0 - shapeK);
   /* wake: glyphs near the cursor are swept along with its motion */
   float wake = (1.0 - smoothstep(0.0, uRadius * 1.6, length(px - uM0 * uRes))) * uMStr;
   px += uVel * uRes * wake * (0.035 + 0.03 * aR.y);
