@@ -447,6 +447,7 @@ function previewAttr(row, attr) {
     if (m.id) o.id = m.id;          /* youtube */
     if (m.full) o.full = true;      /* play right through, no cap */
     if (m.hold) o.hold = m.hold;    /* explicit dwell (a gif knows its own length; we don't) */
+    if (m.start) o.start = m.start; /* seconds to skip, so a preview opens on motion */
     return o;
   }).filter(m => m.s || m.id);
 

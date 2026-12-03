@@ -655,7 +655,12 @@
         "behavior": "detail",
         "gallery": [
           {
-            "src": "img/perfect-home-1.webp",
+            "type": "video",
+            "src": "vid/perfect-home-scroll.mp4",
+            "poster": "img/perfect-home-scroll-poster.webp",
+            "start": 0.7,
+            "hold": 5200,
+            "loop": true,
             "title": "Perfect Home Outlet",
             "url": "https://perfect-home.com.my/",
             "caption": "Furniture retail platform for the Klang Valley: a 100+ model catalogue with per-model size, fabric and colour options, showroom finder and WhatsApp enquiry flow."
@@ -672,16 +677,21 @@
             "caption": "The launch splash: a plane unzips the launch screen into the night sky, then FX opens onto the app."
           },
           {
+            "type": "video",
+            "src": "vid/operatives-site-scroll.mp4",
+            "poster": "img/operatives-site-scroll-poster.webp",
+            "start": 0.7,
+            "hold": 5200,
+            "loop": true,
+            "title": "Operatives: Revolve site",
+            "url": "https://operativesrevolve.com/",
+            "caption": "Moved a game's official site off Google Sites to static Next.js: eight languages, structured data and a clearer flow."
+          },
+          {
             "src": "img/offtripfx-1.webp",
             "title": "OffTripFX",
             "url": "https://kzfx.zen95-kz.workers.dev/",
             "caption": "Offline travel money PWA in one HTML file: convert, budget a trip, split bills and settle up with no signal."
-          },
-          {
-            "src": "img/operatives-site-1.webp",
-            "title": "Operatives: Revolve site",
-            "url": "https://operativesrevolve.com/",
-            "caption": "Moved a game's official site off Google Sites to static Next.js: eight languages, structured data and a clearer flow."
           },
           {
             "src": "img/quickbeak-1.webp",
@@ -720,25 +730,26 @@
         "gallery": [
           {
             "type": "video",
-            "src": "vid/gifanywhere-demo.mp4",
-            "title": "GIF Anywhere",
-            "url": "https://chromewebstore.google.com/detail/gif-anywhere/cejidccgkhakbcolkioeglodpgkogadj",
-            "caption": "Chrome extension that adds a GIF button to every text box and pastes the pick like a copied image."
+            "src": "vid/kzskills-hero.mp4",
+            "poster": "img/kzskills-poster.webp",
+            "start": 4.2,
+            "hold": 6500,
+            "title": "kz-skills",
+            "url": "https://github.com/kz-95/kz-skills",
+            "caption": "UI rules for AI coding agents, each with a browser check that measures it: the rule, what breaks, and the check that proves it."
           },
           {
             "type": "video",
-            "src": "vid/Tools-1.mp4",
-            "caption": "Browser toolbar injector - overlays a screenshot region and narrates the layout back to a non-vision LLM, so it knows exactly where the bug lives before fixing it."
+            "src": "vid/gifanywhere-demo.mp4",
+            "title": "GIF Anywhere",
+            "url": "https://chromewebstore.google.com/detail/gif-anywhere/cejidccgkhakbcolkioeglodpgkogadj",
+            "caption": "Chrome extension that adds a GIF button to every text box and pastes the pick like a copied image.",
+            "start": 3.0
           },
           {
             "type": "video",
             "src": "vid/Tools-2.mp4",
             "caption": "Watermark remover - samples the neighbouring pixels and floods the Gemini watermark with matching colour."
-          },
-          {
-            "type": "video",
-            "src": "vid/Tools-3.mp4",
-            "caption": "Element resizer - click any element on the page and drag its size and ratio live."
           }
         ],
         "description": "Custom tools that accelerate workflows and eliminate repetitive tasks.",

@@ -43,7 +43,8 @@ document.addEventListener('dom:ready', function () {
     let el;
     if (item.t === 'video') {
       el = document.createElement('video');
-      el.src = item.s;
+      /* a media fragment skips a slow opening; the file (and its cache) is the same */
+      el.src = item.start ? `${item.s}#t=${item.start}` : item.s;
       el.muted = true;
       el.loop = false;          /* play it through once, then move on */
       el.playsInline = true;
