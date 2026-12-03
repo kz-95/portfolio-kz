@@ -10,7 +10,7 @@
    canvas is transparent. It only runs while visible, drops to 30 fps when
    idle, and draws one still frame under reduced motion. */
 
-import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=70';
+import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=71';
 
 const RAMP = '.:-=+*#%@';          /* edge -> core density */
 const CODE = '01<>/{};=[]';        /* glyphs inside solid areas and in the dust */
@@ -723,8 +723,8 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
           rest.t = t;
           rest.x += (x - rest.x) * k;
           rest.y += (y - rest.y) * k;
-          tiltTo[0] = clamp1((x - rest.x) / 10);
-          tiltTo[1] = clamp1((y - rest.y) / 10);
+          tiltTo[0] = clamp1((x - rest.x) / 8);
+          tiltTo[1] = clamp1((y - rest.y) / 8);
         };
         const listen = () => window.addEventListener('deviceorientation', onTilt, { passive: true });
         if (typeof DeviceOrientationEvent.requestPermission === 'function') {
