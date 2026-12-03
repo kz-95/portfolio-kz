@@ -10,7 +10,7 @@
    canvas is transparent. It only runs while visible, drops to 30 fps when
    idle, and draws one still frame under reduced motion. */
 
-import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=69';
+import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=70';
 
 const RAMP = '.:-=+*#%@';          /* edge -> core density */
 const CODE = '01<>/{};=[]';        /* glyphs inside solid areas and in the dust */
@@ -457,15 +457,15 @@ void main() {
   float tiltK = smoothstep(0.2, 0.4, mix(fract(gaFrom), fract(gaTo), e)) * (1.0 - depth);
   /* (the dim background glyphs drift the other way, below) */
   vec2 q = px - 0.5 * uRes;
-  float ay = uTilt.x * 0.22;                     /* turn about the vertical axis */
-  float ax = -uTilt.y * 0.18;                    /* and about the horizontal one */
+  float ay = uTilt.x * 0.38;                     /* turn about the vertical axis (~22 deg) */
+  float ax = -uTilt.y * 0.32;                    /* and about the horizontal one (~18 deg) */
   float x1 = q.x * cos(ay), z1 = -q.x * sin(ay);
   float y2 = q.y * cos(ax) - z1 * sin(ax), z2 = q.y * sin(ax) + z1 * cos(ax);
   float fl = uRes.y * 1.6;                       /* focal length */
   float shapeK = smoothstep(0.2, 0.4, mix(fract(gaFrom), fract(gaTo), e));
-  px = mix(px, 0.5 * uRes + vec2(x1, y2) * (fl / (fl - z2)) + uTilt * uRes.y * 0.018, tiltK);
+  px = mix(px, 0.5 * uRes + vec2(x1, y2) * (fl / (fl - z2)) + uTilt * uRes.y * 0.04, tiltK);
   /* the background glyphs drift a little the other way: parallax depth */
-  px -= uTilt * uRes.y * 0.014 * (1.0 - shapeK);
+  px -= uTilt * uRes.y * 0.03 * (1.0 - shapeK);
   /* wake: glyphs near the cursor are swept along with its motion */
   float wake = (1.0 - smoothstep(0.0, uRadius * 1.6, length(px - uM0 * uRes))) * uMStr;
   px += uVel * uRes * wake * (0.035 + 0.03 * aR.y);
@@ -706,7 +706,7 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
       }, { passive: true });
       if (isTouch && 'DeviceOrientationEvent' in window) {
         /* tilt is measured from where the phone has been held lately: that
-           resting angle follows within a couple of seconds, so any way of
+           resting angle follows within a few seconds, so any way of
            holding it works and only movement tilts the shape (as parallax
            wallpapers do); in landscape the axes turn with the screen */
         const rest = { x: 0, y: 0, t: 0 };
@@ -719,12 +719,12 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
           else if (turn === 180) { x = -e.gamma; y = -e.beta; }
           const t = performance.now();
           if (!rest.t) { rest.x = x; rest.y = y; rest.t = t; }
-          const k = Math.min(1, (t - rest.t) / 2500);
+          const k = Math.min(1, (t - rest.t) / 4000);
           rest.t = t;
           rest.x += (x - rest.x) * k;
           rest.y += (y - rest.y) * k;
-          tiltTo[0] = clamp1((x - rest.x) / 14);
-          tiltTo[1] = clamp1((y - rest.y) / 14);
+          tiltTo[0] = clamp1((x - rest.x) / 10);
+          tiltTo[1] = clamp1((y - rest.y) / 10);
         };
         const listen = () => window.addEventListener('deviceorientation', onTilt, { passive: true });
         if (typeof DeviceOrientationEvent.requestPermission === 'function') {
