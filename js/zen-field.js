@@ -10,7 +10,7 @@
    canvas is transparent. It only runs while visible, drops to 30 fps when
    idle, and draws one still frame under reduced motion. */
 
-import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=68';
+import { createContext, createProgram, fitCanvas, sizeWatcher, themeColors, visibleLoop } from './gl.js?v=69';
 
 const RAMP = '.:-=+*#%@';          /* edge -> core density */
 const CODE = '01<>/{};=[]';        /* glyphs inside solid areas and in the dust */
@@ -696,6 +696,7 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
     /* parallax target: the mouse anywhere on the page, or the phone's tilt */
     const tilt = [0, 0], tiltTo = [0, 0], vel = [0, 0], prevT = [0.5, -1];
     const clamp1 = (v) => Math.max(-1, Math.min(1, v));
+    if (debug) window.__zenTilt = { tilt, tiltTo };   /* for checking the tilt by hand */
     if (!prefersReduced) {
       window.addEventListener('pointermove', (e) => {
         if (e.pointerType !== 'mouse') return;
@@ -704,10 +705,26 @@ export function mountZenField(panel, canvas, { prefersReduced, isTouch }) {
         tiltTo[1] = clamp1((e.clientY - (r.top + r.height / 2)) / (innerHeight * 0.5));
       }, { passive: true });
       if (isTouch && 'DeviceOrientationEvent' in window) {
+        /* tilt is measured from where the phone has been held lately: that
+           resting angle follows within a couple of seconds, so any way of
+           holding it works and only movement tilts the shape (as parallax
+           wallpapers do); in landscape the axes turn with the screen */
+        const rest = { x: 0, y: 0, t: 0 };
         const onTilt = (e) => {
           if (e.gamma == null || e.beta == null) return;
-          tiltTo[0] = clamp1(e.gamma / 25);
-          tiltTo[1] = clamp1((e.beta - 45) / 25);   /* a phone is held about 45 degrees up */
+          const turn = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+          let x = e.gamma, y = e.beta;
+          if (turn === 90) { x = e.beta; y = -e.gamma; }
+          else if (turn === -90 || turn === 270) { x = -e.beta; y = e.gamma; }
+          else if (turn === 180) { x = -e.gamma; y = -e.beta; }
+          const t = performance.now();
+          if (!rest.t) { rest.x = x; rest.y = y; rest.t = t; }
+          const k = Math.min(1, (t - rest.t) / 2500);
+          rest.t = t;
+          rest.x += (x - rest.x) * k;
+          rest.y += (y - rest.y) * k;
+          tiltTo[0] = clamp1((x - rest.x) / 14);
+          tiltTo[1] = clamp1((y - rest.y) / 14);
         };
         const listen = () => window.addEventListener('deviceorientation', onTilt, { passive: true });
         if (typeof DeviceOrientationEvent.requestPermission === 'function') {
