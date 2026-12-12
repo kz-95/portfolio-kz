@@ -1170,13 +1170,13 @@ body.dark .mhs-phone__screen {
   grid-template-columns: repeat(3, 1fr);
   gap: clamp(1.2rem, 3vw, 2.5rem);
 }
-/* AI tooling: two wide cards whose media is 16:9, right after Selected Works */
-.works--tooling {
+/* AI & Automation comes first with wide 16:9 media; Selected Works follows it
+   with no second section gap, so the two lists read as one run of work */
+.works--tooling + .works {
   padding-top: 0;
 }
-/* two columns of wide cards for AI Tooling, and for any list of two or four
-   (three columns would leave the last card alone on its row) */
-.works--tooling .works__grid,
+/* two columns for a list of two or four (three columns would leave the last
+   card alone on its row); three cards keep three columns */
 .works__grid[data-cards="2"],
 .works__grid[data-cards="4"] {
   grid-template-columns: repeat(2, 1fr);
@@ -2678,7 +2678,8 @@ iframe.svc-preview__el {
   object-position: center top;
 }
 /* composed slides opt out per gallery item ("fit": "contain") */
-.work-expanded__gallery .carousel__slide > img.is-contain {
+.work-expanded__gallery .carousel__slide > img.is-contain,
+.service-expanded__gallery .carousel__slide > img.is-contain {
   object-fit: contain;
   object-position: center;
 }

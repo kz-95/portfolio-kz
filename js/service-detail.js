@@ -202,7 +202,7 @@ document.addEventListener('dom:ready', function () {
              ${ttl ? `<b class="carousel__title">${esc(ttl)}</b>` : ''}
              ${cap ? `<span class="work-expanded__desc">${esc(cap)}</span>` : ''}
            </span>
-           ${url ? `<a class="work-expanded__live" href="${esc(url)}" target="_blank" rel="noopener">Visit live site <span class="work-expanded__live-arrow" aria-hidden="true">→</span></a>` : ''}
+           ${url ? `<a class="work-expanded__live" href="${esc(url)}" target="_blank" rel="noopener">${slideLinkLabel(url)} <span class="work-expanded__live-arrow" aria-hidden="true">→</span></a>` : ''}
          </figcaption>`
       : '';
 
@@ -224,7 +224,11 @@ document.addEventListener('dom:ready', function () {
       /* NOT loading="lazy": the slides are built while the modal is still
          display:none, so a lazy image never becomes "visible" and is never
          fetched - the slide just renders as an empty box. */
-      media = `<img src="${esc(galSrc(item))}" alt="${esc(title)} preview" decoding="async">`;
+      /* "fit": "contain" keeps a composed 16:9 slide whole (with "bg" in the
+         letterbox) instead of the top-anchored cover crop, as in work-detail.js */
+      const fitAttr = item && item.fit === 'contain' ? ' class="is-contain"' : '';
+      const imgBg = item && item.bg ? ` style="background:${esc(item.bg)}"` : '';
+      media = `<img src="${esc(galSrc(item))}"${fitAttr}${imgBg} alt="${esc(title)} preview" decoding="async">`;
     }
     return `<figure class="carousel__slide">${media}${capHTML}</figure>`;
   }

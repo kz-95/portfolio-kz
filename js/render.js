@@ -629,6 +629,12 @@ function ghIcon(url) {
 }
 window.ghIcon = ghIcon;
 
+/* a carousel slide's link says where it goes: a repository is not a live site */
+function slideLinkLabel(url) {
+  return ghIcon(url) ? `${ghIcon(url)}View on GitHub` : 'Visit live site';
+}
+window.slideLinkLabel = slideLinkLabel;
+
 /* a picture given once, or as { light, dark } to follow the site's theme */
 function themed(v) {
   return typeof v === 'string' ? { light: v, dark: v } : { light: v.light || v.dark, dark: v.dark || v.light };

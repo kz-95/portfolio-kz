@@ -30,10 +30,10 @@
     }
   },
   "meta": {
-    "title": "Kuan Zhe Huang (ZEN) - Creative Full Stack Developer, Puchong",
-    "description": "Kuan Zhe Huang (ZEN) is a Creative Full Stack Developer based in Puchong, Selangor - building end-to-end products where engineering meets art direction. Specialising in Angular, React, Unity, 3D & VFX.",
-    "ogTitle": "Kuan Zhe Huang (ZEN) - Creative Full Stack Developer",
-    "ogDescription": "End-to-end builds where engineering meets art direction. Based in Puchong, Selangor."
+    "title": "Kuan Zhe Huang (ZEN) - Full Stack & AI Automation Developer, Puchong",
+    "description": "Kuan Zhe Huang (ZEN) is a Full Stack & AI Automation Developer in Puchong, Selangor, building business systems end to end and AI tools that check their own work. Angular, React, Node.js, TypeScript, LLM integration and multi-agent automation.",
+    "ogTitle": "Kuan Zhe Huang (ZEN) - Full Stack & AI Automation Developer",
+    "ogDescription": "Business systems and AI automation, built end to end and verified. Based in Puchong, Selangor."
   },
   "global": {
     "availability": "",
@@ -106,7 +106,7 @@
     }
   },
   "hero": {
-    "eyebrow": "PORTFOLIO © 2026 · CREATIVE FULL STACK DEVELOPER · PUCHONG, SELANGOR",
+    "eyebrow": "PORTFOLIO © 2026 · FULL STACK & AI AUTOMATION · PUCHONG, SELANGOR",
     "nameLine1": "ZEN",
     "nameLine2": "KUAN",
     "tag": "End-to-end builds where engineering meets art direction - from Puchong to anywhere.",
@@ -120,7 +120,7 @@
     },
     "scrollText": "SCROLL"
   },
-  "bandText": "FULL STACK ◆ AGENTIC AI ◆ GAME DEV ◆ 3D ◆ VFX ◆ UNITY ◆ ANGULAR ◆ REACT ◆ NEXT.JS ◆ PWA ◆ SEO ◆ GLSL ◆ HLSL ◆ SHADER ◆ REST API ◆ FRONTEND ◆ BACKEND ",
+  "bandText": "FULL STACK ◆ AI AUTOMATION ◆ AGENTIC AI ◆ MULTI-AGENT ◆ LLM INTEGRATION ◆ ANGULAR ◆ REACT ◆ NODE.JS ◆ TYPESCRIPT ◆ NEXT.JS ◆ PWA ◆ REST API ◆ GAME DEV ◆ 3D ◆ VFX ◆ UNITY ◆ GLSL ◆ HLSL ◆ SHADER ◆ SEO ",
   "caseStudy": {
     "id": "offtripfx",
     "sectionLabel": "(01) - FEATURED CASE STUDY",
@@ -258,15 +258,15 @@
   },
   "caseStudy2": {
     "id": "kz-skills",
-    "sectionLabel": "(02) - CASE STUDY · AI TOOLING",
+    "sectionLabel": "(02) - CASE STUDY · AI & AUTOMATION",
     "titleLine1": "kz",
     "titleLine2": "skills",
     "titleJoin": " ",
     "subtitle": "UI rules for AI coding agents, with checks that measure them.",
     "problem": "AI agents ship the same interface mistakes, confidently, and a screenshot rarely shows them. Each rule here names the mistake, what breaks, and the browser check that fails it.",
     "points": [
-      "94 rules and 16 principles in thirteen installable skills for Claude Code, Cursor, Codex and any agent that reads files.",
-      "Twelve browser checks that measure the page instead of judging a screenshot.",
+      "98 rules and 16 principles in thirteen installable skills for Claude Code, Cursor, Codex and any agent that reads files.",
+      "Fourteen browser checks that measure the page instead of judging a screenshot.",
       "Open source, stack-neutral and style-neutral."
     ],
     "bench": [
@@ -296,7 +296,7 @@
       "url": "kz-95.github.io/kz-skills",
       "wordmark": "img/kzskills-wordmark.webp",
       "cmd": "npx skills add kz-95/kz-skills",
-      "out": "+ 13 skills · 94 rules · 12 checks",
+      "out": "+ 13 skills · 98 rules · 14 checks",
       "rules": [
         {
           "id": "T1",
@@ -338,7 +338,7 @@
       "gallery": [
         {
           "type": "video",
-          "src": "vid/kzskills-hero.mp4",
+          "src": "vid/kzskills-hero-v2.mp4",
           "full": true,
           "loop": true,
           "caption": "Each rule shown wrong, caught by its browser check with the real output, then fixed and clean."
@@ -374,14 +374,14 @@
           "caption": "Every rule ships a wrong and a right sample side by side, plus a browser check that fails the wrong one."
         }
       ],
-      "description": "UI rules for AI coding agents, with checks that measure them. 94 rules and 16 principles in thirteen skills, each rule paired with one of twelve browser checks that fails the mistake. Works with Claude Code, Cursor, Codex and any agent that reads files. Measured on eight tasks, agents using it introduced 8 and 2.5 check failures where the same agents without it introduced 48 and 54.",
+      "description": "UI rules for AI coding agents, with checks that measure them. 98 rules and 16 principles in thirteen skills, each rule paired with one of fourteen browser checks that fails the mistake. Works with Claude Code, Cursor, Codex and any agent that reads files. Measured on eight tasks, agents using it introduced 8 and 2.5 check failures where the same agents without it introduced 48 and 54.",
       "liveUrl": "https://kz-95.github.io/kz-skills/reference/ui-rules-visual.html",
       "liveLabel": "See the rules live",
       "repoUrl": "https://github.com/kz-95/kz-skills"
     }
   },
   "works": {
-    "sectionLabel": "(03) - SELECTED WORKS",
+    "sectionLabel": "(04) - SELECTED WORKS · FULL STACK",
     "items": [
       {
         "id": "perfect-home",
@@ -464,57 +464,34 @@
         "liveLabel": "Visit the site"
       },
       {
-        "id": "senang-invoice",
-        "title": "Senang Invoice",
-        "year": "JUN 2026",
-        "tags": "MOBILE APP · E-INVOICE SOLUTION · SME HELPER",
-        "thumbStyle": "thumb-resume",
-        "thumbInitials": "SI",
-        "thumb": "img/thumbs/senang-invoice.webp",
-        "url": "https://senang-invoice.vercel.app/",
+        "id": "gif-anywhere",
+        "title": "GIF Anywhere",
+        "year": "OCT 2026",
+        "tags": "CHROME EXTENSION · OPEN SOURCE · MIT",
+        "thumbStyle": "thumb-gif",
+        "thumbInitials": "GA",
+        "thumb": "img/thumbs/gif-anywhere.webp",
+        "url": "https://chromewebstore.google.com/detail/gif-anywhere/cejidccgkhakbcolkioeglodpgkogadj",
         "gallery": [
           {
-            "src": "img/senang-1.webp",
-            "caption": "Snap a receipt, speak your items, or type them in - MyInvois submission handled for you."
+            "type": "video",
+            "src": "vid/gifanywhere-demo.mp4",
+            "full": true,
+            "loop": true,
+            "bg": "#1e1f22",
+            "caption": "Click into any message box, press the GIF button or Alt+G, search, and the GIF lands like a pasted image."
           },
           {
-            "src": "img/senang-2.webp",
-            "caption": "The painful MyInvois portal way vs. the Senang way - one path is not."
-          },
-          {
-            "src": "img/senang-3.webp",
-            "caption": "Private, local-first, MyInvois-valid - UBL 2.1 output with QR code, free to use."
+            "src": "img/gifanywhere-1.webp",
+            "fit": "contain",
+            "bg": "#1e1f22",
+            "caption": "The picker runs in an extension frame, so strict sites cannot block the previews. Tick Link to send the Tenor link instead."
           }
         ],
-        "description": "Local-first Malaysian e-invoice app that turns a photo, voice note, or quick input into MyInvois-valid invoices. AI auto-classifies line items and submits to IRBM in one click, generating a QR code and PDF instantly - all while data stays on your device.",
-        "liveUrl": "https://senang-invoice.vercel.app/"
-      },
-      {
-        "id": "quickbeak",
-        "title": "QuickBeak",
-        "year": "MAY 2026",
-        "tags": "OFFLINE TOOL · AI · BUG TRACKER",
-        "thumbStyle": "thumb-invoice",
-        "thumbInitials": "QB",
-        "thumb": "img/thumbs/quickbeak.webp",
-        "url": "https://quickbeak.com/",
-        "gallery": [
-          {
-            "src": "img/quickbeak-1.webp",
-            "caption": "Bug board - cycle status with a tap, filter by category, and export to Markdown, JSON, or CSV."
-          },
-          {
-            "src": "img/quickbeak-2.webp",
-            "caption": "Sync & Collaborate - share one offline list through a private Google Sheet; your API key never leaves the device."
-          },
-          {
-            "src": "img/quickbeak-3.webp",
-            "caption": "Rich bug editor - Magic Tidy rewrites messy notes into a clean report using your chosen AI model."
-          }
-        ],
-        "description": "Single-file, offline-first issue tracker for indie developers: bugs, suggestions and feedback in one place. A local AI tidies rough notes so the text never leaves your machine, teams sync through a Google Sheet they own, and it installs with one line on Windows, macOS or Linux.",
-        "liveUrl": "https://quickbeak.com/",
-        "liveLabel": "Visit quickbeak.com"
+        "description": "A GIF button in every text box. Search Tenor and drop a GIF into Discord, WhatsApp, X, ChatGPT and more; it is pasted like a copied image, with a per-site Link option. No account and no tracking: only searches leave the browser. Published on the Chrome Web Store.",
+        "liveUrl": "https://chromewebstore.google.com/detail/gif-anywhere/cejidccgkhakbcolkioeglodpgkogadj",
+        "liveLabel": "Add to Chrome",
+        "repoUrl": "https://github.com/kz-95/GIF-Anywhere"
       },
       {
         "id": "zen-resume",
@@ -546,43 +523,13 @@
     ]
   },
   "tooling": {
-    "sectionLabel": "(04) - AI TOOLING · OPEN SOURCE",
+    "sectionLabel": "(03) - AI & AUTOMATION",
     "items": [
-      {
-        "id": "gif-anywhere",
-        "title": "GIF Anywhere",
-        "year": "OCT 2026",
-        "tags": "CHROME EXTENSION · OPEN SOURCE · MIT",
-        "thumbStyle": "thumb-gif",
-        "thumbInitials": "GA",
-        "thumb": "img/thumbs/gif-anywhere.webp",
-        "url": "https://chromewebstore.google.com/detail/gif-anywhere/cejidccgkhakbcolkioeglodpgkogadj",
-        "gallery": [
-          {
-            "type": "video",
-            "src": "vid/gifanywhere-demo.mp4",
-            "full": true,
-            "loop": true,
-            "bg": "#1e1f22",
-            "caption": "Click into any message box, press the GIF button or Alt+G, search, and the GIF lands like a pasted image."
-          },
-          {
-            "src": "img/gifanywhere-1.webp",
-            "fit": "contain",
-            "bg": "#1e1f22",
-            "caption": "The picker runs in an extension frame, so strict sites cannot block the previews. Tick Link to send the Tenor link instead."
-          }
-        ],
-        "description": "A GIF button in every text box. Search Tenor and drop a GIF into Discord, WhatsApp, X, ChatGPT and more; it is pasted like a copied image, with a per-site Link option. No account and no tracking: only searches leave the browser. Published on the Chrome Web Store.",
-        "liveUrl": "https://chromewebstore.google.com/detail/gif-anywhere/cejidccgkhakbcolkioeglodpgkogadj",
-        "liveLabel": "Add to Chrome",
-        "repoUrl": "https://github.com/kz-95/GIF-Anywhere"
-      },
       {
         "id": "kz-harness",
         "title": "Kz-harness",
         "year": "SEP 2026",
-        "tags": "DESKTOP APP · MULTI-AGENT · ELECTRON",
+        "tags": "MULTI-AGENT · ORCHESTRATION · DESKTOP APP",
         "thumbStyle": "thumb-harness",
         "thumbInitials": "KH",
         "thumb": "img/thumbs/kz-harness.webp",
@@ -607,8 +554,61 @@
             "caption": "Everything runs on your PC; only the model calls you choose go online."
           }
         ],
-        "description": "One desktop app for every coding agent. A router picks who handles each task, the project's own typecheck, lint, test and build verify the work, and a reviewer signs off before you see the answer. When an agent hits its usage limit, the task moves to the next one with a handoff note.",
+        "description": "Orchestrates coding agents and verifies their work. A router hands each task to Claude Code, Codex, DeepSeek or a local model, the project's own typecheck, lint, test and build check the result, and a reviewer signs off before you see it. When an agent hits its usage limit, the task moves to the next one with a handoff note.",
         "repoUrl": "https://github.com/kz-95/kz-harness"
+      },
+      {
+        "id": "senang-invoice",
+        "title": "Senang Invoice",
+        "year": "JUN 2026",
+        "tags": "AI EXTRACTION · E-INVOICE · MYINVOIS",
+        "thumbStyle": "thumb-resume",
+        "thumbInitials": "SI",
+        "thumb": "img/thumbs/senang-invoice.webp",
+        "url": "https://senang-invoice.vercel.app/",
+        "gallery": [
+          {
+            "src": "img/senang-1.webp",
+            "caption": "Snap a receipt, speak your items, or type them in - MyInvois submission handled for you."
+          },
+          {
+            "src": "img/senang-2.webp",
+            "caption": "The painful MyInvois portal way vs. the Senang way - one path is not."
+          },
+          {
+            "src": "img/senang-3.webp",
+            "caption": "Private, local-first, MyInvois-valid - UBL 2.1 output with QR code, free to use."
+          }
+        ],
+        "description": "AI turns a photo, a voice note or a quick line into classified invoice items and submits them to MyInvois (IRBM) in one click, with the QR code and PDF made on the spot. Local-first: the data stays on the device.",
+        "liveUrl": "https://senang-invoice.vercel.app/"
+      },
+      {
+        "id": "quickbeak",
+        "title": "QuickBeak",
+        "year": "MAY 2026",
+        "tags": "LLM INTEGRATION · LOCAL AI · BUG TRACKER",
+        "thumbStyle": "thumb-invoice",
+        "thumbInitials": "QB",
+        "thumb": "img/thumbs/quickbeak.webp",
+        "url": "https://quickbeak.com/",
+        "gallery": [
+          {
+            "src": "img/quickbeak-1.webp",
+            "caption": "Bug board - cycle status with a tap, filter by category, and export to Markdown, JSON, or CSV."
+          },
+          {
+            "src": "img/quickbeak-2.webp",
+            "caption": "Sync & Collaborate - share one offline list through a private Google Sheet; your API key never leaves the device."
+          },
+          {
+            "src": "img/quickbeak-3.webp",
+            "caption": "Rich bug editor - Magic Tidy rewrites messy notes into a clean report using your chosen AI model."
+          }
+        ],
+        "description": "Magic Tidy turns one rough line into a clean title, category and priority with any LLM, local or hosted, so the text can stay on your machine. A single-file, offline-first tracker for bugs, suggestions and feedback; teams sync through a Google Sheet they own, and it installs with one line on Windows, macOS or Linux.",
+        "liveUrl": "https://quickbeak.com/",
+        "liveLabel": "Visit quickbeak.com"
       }
     ]
   },
@@ -619,7 +619,7 @@
       "I'm Zen, ",
       "build things where code meets craft."
     ],
-    "bio": "Six years across the spectrum. <strong>Indie studios</strong>, <strong>SME team</strong>, <strong>startup</strong>, and <strong>structured MNC</strong>. I build products end to end: Angular and React on the frontend, Node and Express on the backend, REST APIs that scale, and databases that stay out of the way. When I'm not shipping web apps, I'm deep in Unity, Unreal, Shader work, where I honed the precision I bring to every line of code.",
+    "bio": "Six years across the spectrum. <strong>Indie studios</strong>, <strong>SME team</strong>, <strong>startup</strong>, and <strong>structured MNC</strong>. I build products end to end: Angular and React on the frontend, Node and Express on the backend, REST APIs that scale, and databases that stay out of the way. I also build AI automation: multi-agent pipelines and LLM features, where I design, direct, review and verify what the AI produces. When I'm not shipping web apps, I'm deep in Unity, Unreal, Shader work, where I honed the precision I bring to every line of code.",
     "portraitCaption": "ZEN - PUCHONG, MY",
     "now": "NOW BUILDING · BUSINESS SYSTEMS, PHASE 1.2",
     "activity": "https://raw.githubusercontent.com/kz-95/portfolio-kz/data/activity.json",
@@ -724,19 +724,27 @@
       },
       {
         "idx": "02",
-        "title": "Tool Creation & Automation",
-        "tags": "PRODUCTIVITY TOOLS · PLUGINS · PIPELINES · EDITOR TOOLS",
+        "title": "AI Automation & Tools",
+        "tags": "AGENTIC AI · LLM INTEGRATION · MULTI-AGENT · WORKFLOW AUTOMATION",
         "behavior": "detail",
         "gallery": [
           {
             "type": "video",
-            "src": "vid/kzskills-hero.mp4",
+            "src": "vid/kzskills-hero-v2.mp4",
             "poster": "img/kzskills-poster.webp",
             "start": 4.2,
             "hold": 6500,
             "title": "kz-skills",
             "url": "https://github.com/kz-95/kz-skills",
             "caption": "UI rules for AI coding agents, each with a browser check that measures it: the rule, what breaks, and the check that proves it."
+          },
+          {
+            "src": "img/kzharness-2.webp",
+            "fit": "contain",
+            "bg": "#0f1117",
+            "title": "Kz-harness",
+            "url": "https://github.com/kz-95/kz-harness",
+            "caption": "Multi-agent orchestration: a router picks the agent for each task, project checks verify the work, and a reviewer signs off before you see it."
           },
           {
             "type": "video",
@@ -752,7 +760,7 @@
             "caption": "Watermark remover - samples the neighbouring pixels and floods the Gemini watermark with matching colour."
           }
         ],
-        "description": "Custom tools that accelerate workflows and eliminate repetitive tasks.",
+        "description": "Multi-agent pipelines, LLM features and custom tools that take repetitive work off people, with checks that prove the result.",
         "liveUrl": ""
       },
       {

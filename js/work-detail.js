@@ -300,7 +300,7 @@ document.addEventListener('dom:ready', function () {
              ${ttl ? `<b class="carousel__title">${esc(ttl)}</b>` : ''}
              ${cap ? `<span class="work-expanded__desc">${esc(cap)}</span>` : ''}
            </span>
-           ${url ? `<a class="work-expanded__live" href="${esc(url)}" target="_blank" rel="noopener">Visit live site <span class="work-expanded__live-arrow" aria-hidden="true">→</span></a>` : ''}
+           ${url ? `<a class="work-expanded__live" href="${esc(url)}" target="_blank" rel="noopener">${slideLinkLabel(url)} <span class="work-expanded__live-arrow" aria-hidden="true">→</span></a>` : ''}
          </figcaption>`
       : '';
 
