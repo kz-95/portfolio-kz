@@ -15,7 +15,7 @@ document.addEventListener('dom:ready', function () {
   const emailErr  = modal.querySelector('.contact-modal__error[data-for="email"]');
   const waLink    = modal.querySelector('.contact-modal__alt a');
   const WA_NUMBER = '60182862739';
-  const WA_SITE   = 'https://zen.kuanzhehuang.com/';
+  const WA_SITE   = 'https://kuanzhehuang.com/';
 
   function updateWhatsApp() {
     if (!waLink) return;

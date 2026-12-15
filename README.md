@@ -6,12 +6,12 @@
 </p>
 
 <p align="center">
-  <strong>Creative Full Stack Developer</strong> · Puchong, Selangor, Malaysia<br/>
-  <em>End-to-end builds where engineering meets art direction.</em>
+  <strong>Business Systems Analyst</strong> · Puchong, Selangor, Malaysia<br/>
+  <em>AI-assisted retail systems: quotation, CMS and POS, built from inside the business.</em>
 </p>
 
 <p align="center">
-  <a href="https://zen.kuanzhehuang.com"><img src="https://img.shields.io/badge/Live-zen.kuanzhehuang.com-2b3ff2?style=flat-square" alt="Live Site" /></a>
+  <a href="https://kuanzhehuang.com"><img src="https://img.shields.io/badge/Live-kuanzhehuang.com-2b3ff2?style=flat-square" alt="Live Site" /></a>
   <a href="https://github.com/kz-95/beautiful-website"><img src="https://img.shields.io/badge/Source-GitHub-14161b?style=flat-square&logo=github" alt="GitHub" /></a>
   <a href="https://www.linkedin.com/in/zenkuan/"><img src="https://img.shields.io/badge/LinkedIn-zenkuan-0a66c2?style=flat-square&logo=linkedin" alt="LinkedIn" /></a>
 </p>
@@ -45,7 +45,7 @@ A data-driven, single-page portfolio with WebGL shaders, smooth scrolling, dark 
 .
 ├── index.html              # Single-page shell - sections populated at runtime
 ├── data.json               # All content, copy, links, and gallery data
-├── kzh-resume.html         # Printable resume, served at /resume
+├── resume.html             # Printable resume, served at /resume
 ├── vercel.json             # SPA rewrites for clean URLs
 ├── css/
 │   └── style.css           # Full stylesheet - custom properties, animations, responsive
@@ -120,7 +120,7 @@ vercel        # preview
 vercel --prod # production
 ```
 
-**Live:** [zen.kuanzhehuang.com](https://zen.kuanzhehuang.com)
+**Live:** [kuanzhehuang.com](https://kuanzhehuang.com)
 
 ### Cloudflare Pages
 
@@ -186,8 +186,6 @@ Run the tests with `node --test scripts/activity.test.mjs`.
 - **Email:** [coffeeinveins@gmail.com](mailto:coffeeinveins@gmail.com)
 - **LinkedIn:** [linkedin.com/in/zenkuan](https://www.linkedin.com/in/zenkuan/)
 - **GitHub:** [github.com/kz-95](https://github.com/kz-95)
-- **ArtStation:** [kze.artstation.com](https://kze.artstation.com)
-- **Instagram:** [@zen.k.z](https://www.instagram.com/zen.k.z/)
 
 ---
 

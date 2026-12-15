@@ -21,3 +21,6 @@ Thumbs.db
 
 # Node (if ever added)
 node_modules/
+
+# Cloudflare wrangler local dev output
+.wrangler/

@@ -468,7 +468,8 @@ function renderServices(s) {
   const list = qs(S.servicesList);
   if (list && s.rows) {
     list.innerHTML = s.rows.map(row => {
-      const extIcon = row.behavior === 'external' ? ' \u21d7' : '';
+      /* an external row opens another site: a diagonal arrow says so */
+      const arrow = row.behavior === 'external' ? '\u2197' : '\u2192';
       const dataAttrs = row.behavior === 'detail'
         ? ` data-service-id="${esc(row.idx)}"`
         : row.behavior === 'external'
@@ -479,7 +480,7 @@ function renderServices(s) {
           <span class="svc-row__idx mono">${esc(row.idx)}</span>
           <h3>${esc(row.title)}</h3>
           <p class="svc-row__tags mono">${esc(row.tags)}</p>
-          <span class="svc-row__arrow" aria-hidden="true">\u2192</span>
+          <span class="svc-row__arrow" aria-hidden="true">${arrow}</span>
         </li>`;
     }).join('');
   }
@@ -566,7 +567,7 @@ function renderHiddenContainers() {
     const el = document.createElement('div');
     el.className = 'contact-modal';
     el.setAttribute('aria-hidden', 'true');
-    const waMsg = "Hi Zen! I came across your portfolio website https://zen.kuanzhehuang.com/ and I'm interested in hiring you.";
+    const waMsg = "Hi Zen! I came across your portfolio website https://kuanzhehuang.com/ and I'm interested in hiring you.";
     const waHref = `https://wa.me/60182862739?text=${encodeURIComponent(waMsg)}`;
     el.innerHTML = `
       <div class="contact-modal__backdrop"></div>

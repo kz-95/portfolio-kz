@@ -1,4 +1,5 @@
-/resume    /kzh-resume.html    200
-/work/*    /index.html    200
-/services/*    /index.html    200
-/contact    /index.html    200
+/kzh-resume    /resume    301
+/kzh-resume.html    /resume    301
+/work/*    /    200
+/services/*    /    200
+/contact    /    200

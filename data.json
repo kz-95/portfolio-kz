@@ -30,10 +30,10 @@
     }
   },
   "meta": {
-    "title": "Kuan Zhe Huang (ZEN) - Creative Full Stack Developer, Puchong",
-    "description": "Kuan Zhe Huang (ZEN) is a Creative Full Stack Developer based in Puchong, Selangor - building end-to-end products where engineering meets art direction. Specialising in Angular, React, Unity, 3D & VFX.",
-    "ogTitle": "Kuan Zhe Huang (ZEN) - Creative Full Stack Developer",
-    "ogDescription": "End-to-end builds where engineering meets art direction. Based in Puchong, Selangor."
+    "title": "Kuan Zhe Huang (Zen) - Business Systems Analyst, Puchong",
+    "description": "Kuan Zhe Huang (Zen) is a Business Systems Analyst in Puchong, Selangor, building AI-assisted retail systems: quotation, CMS and POS, mapped from inside the business before they are built.",
+    "ogTitle": "Kuan Zhe Huang (Zen) - Business Systems Analyst",
+    "ogDescription": "AI-assisted retail systems: quotation, CMS and POS, built from inside the business. Puchong, Selangor."
   },
   "global": {
     "availability": "",
@@ -77,11 +77,11 @@
       "navTheme": "dark"
     },
     "case": {
-      "id": "work",
+      "id": "offtripfx",
       "navTheme": "light"
     },
     "works": {
-      "id": "",
+      "id": "work",
       "navTheme": "dark"
     },
     "tooling": {
@@ -106,10 +106,10 @@
     }
   },
   "hero": {
-    "eyebrow": "PORTFOLIO © 2026 · CREATIVE FULL STACK DEVELOPER · PUCHONG, SELANGOR",
+    "eyebrow": "PORTFOLIO © 2026 · BUSINESS SYSTEMS ANALYST · PUCHONG, SELANGOR",
     "nameLine1": "ZEN",
     "nameLine2": "KUAN",
-    "tag": "End-to-end builds where engineering meets art direction - from Puchong to anywhere.",
+    "tag": "Business systems and AI automation for retail, built from inside the business.",
     "ctaPrimary": {
       "label": "Get in touch",
       "href": "#contact"
@@ -120,10 +120,10 @@
     },
     "scrollText": "SCROLL"
   },
-  "bandText": "FULL STACK ◆ AGENTIC AI ◆ GAME DEV ◆ 3D ◆ VFX ◆ UNITY ◆ ANGULAR ◆ REACT ◆ NEXT.JS ◆ PWA ◆ SEO ◆ GLSL ◆ HLSL ◆ SHADER ◆ REST API ◆ FRONTEND ◆ BACKEND ",
+  "bandText": "BUSINESS SYSTEMS ◆ AI AUTOMATION ◆ QUOTATION ◆ CMS ◆ POS ◆ PROCESS MAPPING ◆ PROFIT & CASH FLOW ◆ DATA HUB ◆ AGENTIC AI ◆ ANGULAR ◆ REACT ◆ NEXT.JS ◆ POSTGRESQL ◆ REST API ",
   "caseStudy": {
     "id": "offtripfx",
-    "sectionLabel": "(01) - FEATURED CASE STUDY",
+    "sectionLabel": "(02) - CASE STUDY · OFFLINE APP",
     "titleLine1": "OffTrip",
     "titleLine2": "FX",
     "subtitle": "Travel money that keeps working with no signal.",
@@ -258,15 +258,15 @@
   },
   "caseStudy2": {
     "id": "kz-skills",
-    "sectionLabel": "(02) - CASE STUDY · AI TOOLING",
+    "sectionLabel": "(03) - CASE STUDY · AI TOOLING",
     "titleLine1": "kz",
     "titleLine2": "skills",
     "titleJoin": " ",
     "subtitle": "UI rules for AI coding agents, with checks that measure them.",
     "problem": "AI agents ship the same interface mistakes, confidently, and a screenshot rarely shows them. Each rule here names the mistake, what breaks, and the browser check that fails it.",
     "points": [
-      "94 rules and 16 principles in thirteen installable skills for Claude Code, Cursor, Codex and any agent that reads files.",
-      "Twelve browser checks that measure the page instead of judging a screenshot.",
+      "99 rules and 16 principles in thirteen installable skills for Claude Code, Cursor, Codex and any agent that reads files.",
+      "Fourteen browser checks that measure the page instead of judging a screenshot.",
       "Open source, stack-neutral and style-neutral."
     ],
     "bench": [
@@ -296,7 +296,7 @@
       "url": "kz-95.github.io/kz-skills",
       "wordmark": "img/kzskills-wordmark.webp",
       "cmd": "npx skills add kz-95/kz-skills",
-      "out": "+ 13 skills · 94 rules · 12 checks",
+      "out": "+ 13 skills · 99 rules · 14 checks",
       "rules": [
         {
           "id": "T1",
@@ -374,25 +374,25 @@
           "caption": "Every rule ships a wrong and a right sample side by side, plus a browser check that fails the wrong one."
         }
       ],
-      "description": "UI rules for AI coding agents, with checks that measure them. 94 rules and 16 principles in thirteen skills, each rule paired with one of twelve browser checks that fails the mistake. Works with Claude Code, Cursor, Codex and any agent that reads files. Measured on eight tasks, agents using it introduced 8 and 2.5 check failures where the same agents without it introduced 48 and 54.",
+      "description": "UI rules for AI coding agents, with checks that measure them. 99 rules and 16 principles in thirteen skills, each rule paired with one of fourteen browser checks that fails the mistake. Works with Claude Code, Cursor, Codex and any agent that reads files. Measured on eight tasks, agents using it introduced 8 and 2.5 check failures where the same agents without it introduced 48 and 54.",
       "liveUrl": "https://kz-95.github.io/kz-skills/reference/ui-rules-visual.html",
       "liveLabel": "See the rules live",
       "repoUrl": "https://github.com/kz-95/kz-skills"
     }
   },
   "works": {
-    "sectionLabel": "(03) - SELECTED WORKS",
+    "sectionLabel": "(01) - FEATURED WORK",
     "items": [
       {
         "id": "perfect-home",
         "title": "Perfect Home Outlet",
         "year": "ONGOING",
-        "tags": "RETAIL WEBSITE · CATALOGUE · SHOWROOM FINDER",
+        "tags": "RETAIL BUSINESS SYSTEMS · QUOTATION · CMS · POS",
         "thumbStyle": "thumb-invoice",
         "thumbInitials": "PH",
         "thumb": "img/thumbs/perfect-home.webp",
         "url": "https://perfect-home.com.my/",
-        "description": "The public website of a Klang Valley furniture retailer: a 100+ model catalogue with size, fabric and colour options per model, a showroom finder and a WhatsApp enquiry flow. It is the first public piece of a retail system being built for the business in phases.",
+        "description": "Business systems for LOL Perfect Home, a furniture retailer with two branches, built while working the showroom floor and sales admin. A quotation and receipt tool used daily by both branches; this website, with a CMS the team updates themselves; a product database (Data Hub); a POS that takes an order from first quote to final payment, built in stages; and a profit and cash-flow model that showed management where the pressure was.",
         "liveUrl": "https://perfect-home.com.my/",
         "liveLabel": "Visit the site",
         "gallery": [
@@ -404,7 +404,7 @@
             "loop": true,
             "fit": "contain",
             "bg": "#f6f3ee",
-            "caption": "The live site, top to bottom: the pitch, the catalogue, custom orders, showrooms and the WhatsApp enquiry flow."
+            "caption": "The public website, top to bottom: the catalogue, custom orders, showrooms and the WhatsApp enquiry flow, all edited by the team through the CMS."
           },
           {
             "src": "img/perfect-home-1.webp",
@@ -467,7 +467,7 @@
         "id": "senang-invoice",
         "title": "Senang Invoice",
         "year": "JUN 2026",
-        "tags": "MOBILE APP · E-INVOICE SOLUTION · SME HELPER",
+        "tags": "PROTOTYPE · E-INVOICE · SME HELPER",
         "thumbStyle": "thumb-resume",
         "thumbInitials": "SI",
         "thumb": "img/thumbs/senang-invoice.webp",
@@ -475,18 +475,10 @@
         "gallery": [
           {
             "src": "img/senang-1.webp",
-            "caption": "Snap a receipt, speak your items, or type them in - MyInvois submission handled for you."
-          },
-          {
-            "src": "img/senang-2.webp",
-            "caption": "The painful MyInvois portal way vs. the Senang way - one path is not."
-          },
-          {
-            "src": "img/senang-3.webp",
-            "caption": "Private, local-first, MyInvois-valid - UBL 2.1 output with QR code, free to use."
+            "caption": "The prototype's landing page. Its compliance claims describe what the prototype is working towards; it has not yet been validated against MyInvois."
           }
         ],
-        "description": "Local-first Malaysian e-invoice app that turns a photo, voice note, or quick input into MyInvois-valid invoices. AI auto-classifies line items and submits to IRBM in one click, generating a QR code and PDF instantly - all while data stays on your device.",
+        "description": "Prototype of a local-first Malaysian e-invoice app: a photo, voice note or quick input becomes a draft invoice, with AI classifying the line items and generating a QR code and PDF while data stays on the device. The core flow works; it has not yet been validated against MyInvois.",
         "liveUrl": "https://senang-invoice.vercel.app/"
       },
       {
@@ -515,33 +507,6 @@
         "description": "Single-file, offline-first issue tracker for indie developers: bugs, suggestions and feedback in one place. A local AI tidies rough notes so the text never leaves your machine, teams sync through a Google Sheet they own, and it installs with one line on Windows, macOS or Linux.",
         "liveUrl": "https://quickbeak.com/",
         "liveLabel": "Visit quickbeak.com"
-      },
-      {
-        "id": "zen-resume",
-        "title": "Zen Resume",
-        "year": "APR 2026",
-        "tags": "INTERACTIVE RESUME · WEBGL · PORTFOLIO",
-        "thumbStyle": "thumb-bug",
-        "thumbInitials": "ZR",
-        "thumb": "img/thumbs/zen-resume.webp",
-        "url": "https://zen-resume.pages.dev/",
-        "gallery": [
-          {
-            "type": "video",
-            "src": "vid/fullstack-8.mp4",
-            "caption": "Booting WebGL intro into the filterable project gallery - full walkthrough."
-          },
-          {
-            "src": "img/zen-resume-boot.webp",
-            "caption": "The boot screen: the resume loads on a live WebGL grid."
-          },
-          {
-            "src": "img/zen-resume-grid.webp",
-            "caption": "The grid scans in before the profile and the project gallery open."
-          }
-        ],
-        "description": "Interactive resume and portfolio for a creative full-stack developer. A WebGL booting intro opens into a filterable project gallery spanning game, shader, 3D, and web work - all in one playful single-page experience.",
-        "liveUrl": "https://zen-resume.pages.dev/"
       }
     ]
   },
@@ -617,11 +582,11 @@
     "titleLines": [
       "Apa khabar!",
       "I'm Zen, ",
-      "build things where code meets craft."
+      "building from inside the business."
     ],
-    "bio": "Six years across the spectrum. <strong>Indie studios</strong>, <strong>SME team</strong>, <strong>startup</strong>, and <strong>structured MNC</strong>. I build products end to end: Angular and React on the frontend, Node and Express on the backend, REST APIs that scale, and databases that stay out of the way. When I'm not shipping web apps, I'm deep in Unity, Unreal, Shader work, where I honed the precision I bring to every line of code.",
+    "bio": "In 2026 I joined <strong>LOL Perfect Home</strong>, a furniture retailer with two branches, on purpose: I could build software, but I wanted to understand how a retail business really runs. I work the showroom floor, handle sales admin, and build the company's systems in the time left: <strong>quotation</strong>, a <strong>CMS</strong>, a product database and a <strong>POS</strong>. I'm strongest at mapping the process and the numbers before building, and at explaining systems to owners and sales staff in plain language. I use AI tools every day, and I check their output. Before this, six years in games, 3D and VFX, from AAA studios to SME teams.",
     "portraitCaption": "ZEN - PUCHONG, MY",
-    "now": "NOW BUILDING · BUSINESS SYSTEMS, PHASE 1.2",
+    "now": "NOW BUILDING · POS, QUOTE TO PAYMENT",
     "activity": "https://raw.githubusercontent.com/kz-95/portfolio-kz/data/activity.json",
     "zenVfx": "OPERATIVES: Revolve · Unity booth, G-Star 2026",
     "resume": "/resume",
@@ -650,8 +615,8 @@
     "rows": [
       {
         "idx": "01",
-        "title": "Full Stack Development",
-        "tags": "ANGULAR · REACT · REST API · NODE.JS · TYPESCRIPT",
+        "title": "Business Systems",
+        "tags": "PROCESS MAPPING · QUOTATION · CMS · POS · WEB APPS",
         "behavior": "detail",
         "gallery": [
           {
@@ -703,29 +668,16 @@
             "src": "img/senang-1.webp",
             "title": "Senang Invoice",
             "url": "https://senang-invoice.vercel.app/",
-            "caption": "Local-first Malaysian e-invoicing; photo or voice in, MyInvois-valid invoice out."
-          },
-          {
-            "src": "img/ssg-resume-1.webp",
-            "title": "SSG Resume",
-            "url": "https://ssg-resume.pages.dev/",
-            "caption": "A reusable static-site resume and portfolio template (shown with placeholder content): drop in your own data and deploy."
-          },
-          {
-            "type": "video",
-            "src": "vid/fullstack-8.mp4",
-            "title": "Zen Resume",
-            "url": "https://zen-resume.pages.dev/",
-            "caption": "Interactive WebGL resume: a booting intro opens into a tag-filtered project gallery."
+            "caption": "Prototype: local-first Malaysian e-invoicing, photo or voice in, draft invoice out. Not yet validated against MyInvois."
           }
         ],
-        "description": "End-to-end web applications - from database schema to deployment. I build products that ship.",
+        "description": "Quotation, CMS, product data and POS for a working retail business, mapped from the process and the numbers before anything is built, then shipped end to end.",
         "liveUrl": ""
       },
       {
         "idx": "02",
-        "title": "Tool Creation & Automation",
-        "tags": "PRODUCTIVITY TOOLS · PLUGINS · PIPELINES · EDITOR TOOLS",
+        "title": "AI Automation & Tooling",
+        "tags": "AGENTIC AI · AGENT SKILLS · LLM INTEGRATION · BROWSER EXTENSIONS",
         "behavior": "detail",
         "gallery": [
           {
@@ -752,64 +704,22 @@
             "caption": "Watermark remover - samples the neighbouring pixels and floods the Gemini watermark with matching colour."
           }
         ],
-        "description": "Custom tools that accelerate workflows and eliminate repetitive tasks.",
+        "description": "AI tools and automations that remove repetitive work, with checks that prove the output instead of trusting it.",
         "liveUrl": ""
       },
       {
         "idx": "03",
-        "title": "Game Development",
-        "tags": "UNITY · UNREAL ENGINE · C# · GAMEPLAY SYSTEMS",
-        "behavior": "detail",
-        "gallery": [
-          {
-            "type": "video",
-            "src": "vid/Game-1.mp4",
-            "title": "Operatives: Revolve",
-            "url": "https://store.steampowered.com/app/3004810/OPERATIVES_Revolve/",
-            "caption": "Gameplay and systems reel - real-time 3D, VFX and tooling across shipped titles."
-          },
-          {
-            "src": "img/game-operatives.webp",
-            "title": "Operatives: Revolve",
-            "url": "https://store.steampowered.com/app/3004810/OPERATIVES_Revolve/",
-            "caption": "Enigma Equation, through an MDEC-funded contract with The Only Studio - roguelike deckbuilder, Top 40 finalist at the SEA Game Awards 2025 and selected for the Unity booth at G-Star 2026 in Busan. Technical Artist, Generalist and VFX Artist: VFX, shaders, SFX, tooling, gameplay systems and marketing assets."
-          },
-          {
-            "src": "img/game-moh.webp",
-            "title": "Medal of Honor: Above and Beyond",
-            "url": "https://store.steampowered.com/app/1402320",
-            "caption": "Respawn, ported at Virtuos - AAA VR action. VR porting, 3D modelling, environment art and optimisation."
-          },
-          {
-            "src": "img/game-crossfirex.webp",
-            "title": "CrossfireX",
-            "url": "https://www.remedygames.com/games/crossfire-x",
-            "caption": "Virtuos - 3D Modeller on environmental assets and level art."
-          },
-          {
-            "src": "img/game-crossfirehd.webp",
-            "title": "Crossfire HD",
-            "url": "https://cfhd.cf.qq.com/",
-            "caption": "Virtuos - 3D Modeller on high-fidelity environmental assets and textures."
-          },
-          {
-            "src": "img/game-fires.webp",
-            "title": "Fires at Midnight",
-            "url": "https://store.steampowered.com/app/1282140",
-            "caption": "Persona Theory Games - Unity gameplay systems, internal tooling and technical documentation."
-          }
-        ],
-        "description": "AAA gameplay systems, editor tools, and real-time 3D experiences.",
-        "liveUrl": ""
-      },
-      {
-        "idx": "04 External Link",
-        "title": "VFX",
-        "tags": "BLENDER · UNITY · UNREAL ENGINE · C# · HLSL · GLSL · NIAGARA",
+        "title": "Games, 3D & VFX",
+        "tags": "BACKGROUND, 2019 - 2025 · AAA, INDIE & SME STUDIOS · UNITY",
         "behavior": "external",
         "url": "https://zenkuan.carrd.co",
         "targetBlank": true,
         "hoverMedia": [
+          {
+            "type": "video",
+            "src": "vid/Game-1.mp4",
+            "hold": 4000
+          },
           {
             "type": "video",
             "src": "vid/vfx-16.mp4",
@@ -822,47 +732,7 @@
           },
           {
             "type": "video",
-            "src": "vid/vfx-04.mp4",
-            "hold": 1500
-          },
-          {
-            "type": "video",
-            "src": "vid/VFX-4.mp4",
-            "full": true
-          },
-          {
-            "type": "video",
-            "src": "vid/vfx-02.mp4",
-            "hold": 1700
-          }
-        ]
-      },
-      {
-        "idx": "05 External Link",
-        "title": "2D & 3D",
-        "tags": "KRITA · 3DS MAX · MAYA · SUBSTANCE PAINTER · SUBSTANCE DESIGNER",
-        "behavior": "external",
-        "url": "https://kze.artstation.com",
-        "targetBlank": true,
-        "hoverMedia": [
-          {
-            "type": "video",
             "src": "vid/2D3D-1.mp4",
-            "hold": 1800
-          },
-          {
-            "type": "video",
-            "src": "vid/2d3d-pistol.mp4",
-            "hold": 1800
-          },
-          {
-            "type": "video",
-            "src": "vid/2d3d-bic.mp4",
-            "hold": 1800
-          },
-          {
-            "type": "video",
-            "src": "vid/2D3D-4.mp4",
             "hold": 1800
           }
         ]
@@ -871,7 +741,7 @@
   },
   "contact": {
     "sectionLabel": "(07) - CONTACT",
-    "kicker": "Have a project in mind?",
+    "kicker": "Hiring for business systems or AI automation?",
     "cta": "LET'S TALK",
     "email": "coffeeinveins@gmail.com",
     "availability": "",
@@ -883,22 +753,6 @@
       {
         "label": "GitHub",
         "url": "https://github.com/kz-95"
-      },
-      {
-        "label": "ArtStation",
-        "url": "https://kze.artstation.com"
-      },
-      {
-        "label": "VFX Carrd",
-        "url": "https://zenkuan.carrd.co"
-      },
-      {
-        "label": "YouTube",
-        "url": "https://www.youtube.com/@Zen-K"
-      },
-      {
-        "label": "Instagram",
-        "url": "https://www.instagram.com/zen.k.z/"
       }
     ],
     "formspree": {
